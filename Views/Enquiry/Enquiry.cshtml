@@ -1,0 +1,1704 @@
+﻿@using System.Data
+@model ERPSolutions.Models.Enquiry
+@{
+    ViewBag.Title = "Enquiry Form";
+}
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE">
+        <strong>Error!</strong>
+        @TempData["Errormsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong>
+        @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@{
+    await Html.RenderPartialAsync("_ReportsLayout");
+}
+<style>
+    .select2-container {
+        z-index: 9999 !important;
+    }
+
+    .select2-container--open {
+        z-index: 9999 !important;
+    }
+</style>
+
+<div id="form1" style="display:none">
+
+    <div class="panel panel-inverse">
+        <div class="panel-heading">
+            <h4 class="panel-title">Enquiry Form</h4>
+            <div class="panel-heading-btn">
+                <button type="button" class="btn btn-xs btn-icon btn-primary" id="showgrid" title="Back to List"><i class="fa fa-list"></i></button>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+            </div>
+        </div>
+
+        <div class="widget-body  panel-body">
+            <form asp-controller="Enquiry" asp-action="Enquiry" method="post" id="enqForm" data-parsley-validate="true">
+                <div class="card">
+                    <h5 class="card-header">Student Details</h5>
+                    <div class="card-body">
+                        <!-- ============ Multiple children toggle ============ -->
+                        <div class="row mb-2">
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="chkMultipleChildren">
+                                    <label class="form-check-label" for="chkMultipleChildren">
+                                        This parent has more than one child &mdash; tick to add all children in one entry
+                                    </label>
+                                </div>
+                                <!-- Add button stays hidden until "multiple students of single parent" is ticked -->
+                                <button type="button" id="addChildBtn" class="btn btn-sm btn-success mt-2" style="display:none;">
+                                    <i class="fa fa-plus"></i> Add Another Child
+                                </button>
+                                <small class="text-muted mt-1" id="multiChildHint" style="display:none;">
+                                    Children can be in the same class or different classes. Parent, address and follow-up details are entered once and shared by all children.
+                                </small>
+                            </div>
+                        </div>
+                        <!-- =================================================== -->
+                        <div class="row">
+                            <input asp-for="ID" type="hidden" id="ENQ_ID" />
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="Stu_FName">First Name <span class="text-danger">*</span></label>
+                                <input asp-for="Stu_FName" id="Stu_FName" class="form-control" placeholder="Please Enter First Name" data-parsley-required="true" />
+                            </div>
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="Stu_MName">Middle Name</label>
+                                <input asp-for="Stu_MName" id="Stu_MName" class="form-control" placeholder="Please Enter Middle Name" />
+                            </div>
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="Stu_LName">Last Name</label>
+                                <input asp-for="stu_LName" id="Stu_LName" class="form-control" placeholder="Please Enter Last Name"  />
+                            </div>
+                           
+
+                        </div>
+                        <br />
+                        <div class="row">
+                             <div class="col-sm-4 form-group">
+                                <label class="form-label" for="SDOB">DOB <i class="icon-append fa fa-calendar"></i></label>
+                                <input asp-for="Stu_DOB" id="SDOB" class="form-control" placeholder="Enter Date of Birth" />
+                            </div>
+
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="Gender">Gender</label>
+                                <select asp-for="Gender" id="Gender" class="form-select ">
+                                    <option value="-1">--Select Gender--</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="Saadhar">Aadhar Number</label>
+                                <input asp-for="Stu_AdharNo" id="Saadhar" class="form-control" placeholder="Please Enter Student Aadhar Number" maxlength="12" />
+                            </div>
+                           
+
+                        </div>
+                          <br />
+                        <div class="row">
+                           
+                              <!-- Session from topbar -->
+                              <input type="hidden" asp-for="SessionId" id="RegSession" value="" />
+
+                             <div class="col-sm-4 form-group">
+                                <label class="form-label" for="Enqclass">Class <span class="text-danger">*</span></label>
+                                <select asp-for="Enqclass" id="Aclass" class="form-select" data-parsley-required="true">
+                                    <option value="-1">Please Select  Class</option>
+                                </select>
+                            </div>
+
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="Stream">Stream <span class="text-danger">*</span></label>
+                                <select asp-for="Stream" id="AStream" class="form-select" data-parsley-required="true">
+                                    <option value="-1">Please Select Stream </option>
+                                </select>
+                            </div>
+
+                        
+
+
+                        </div>
+                        <br />
+                          <div class="row">
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="Stu_MobileNo">Contact No (For Communication) <span class="text-danger">*</span></label>
+                                <input asp-for="Stu_MobileNo" id="Stu_MobileNo" class="form-control"
+                                placeholder="Please Enter Contact Number For Communication Purpose." data-parsley-required="true"
+                                       data-parsley-type="digits"
+                                       data-parsley-pattern="^[6-9]\d{9}$"
+                                       data-parsley-pattern-message="Please enter a valid 10-digit mobile number starting with 6, 7, 8, or 9." data-parsley-trigger="keyup" maxlength="10" />
+                            </div>
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="SEmail">EmailID <span class="text-danger">*</span></label>
+                                <input asp-for="StudendEmail" id="Stu_Email" class="form-control"
+                                       placeholder="Please Enter Student EmailID" data-parsley-required="true"
+                                       data-parsley-type="email"
+                                       data-parsley-type-message="Please enter a valid email address." data-parsley-trigger="keyup" />
+                            </div>
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="Stu_AltMobile">Alternate Contact No</label>
+                                <input asp-for="Stu_AltMobile" id="Stu_AltMobile" class="form-control"
+                                       placeholder="Alternate Contact Number (optional)" maxlength="10"
+                                       oninput="this.value=this.value.replace(/[^0-9]/g,'');" />
+                            </div>
+                        </div>
+
+                        <!-- ============ Previous School (Student 1) ============ -->
+                        <hr class="my-3" />
+                        <h6 class="mb-2" style="font-weight:600;color:#3f51b5;">
+                            <i class="fa fa-school"></i> Previous School Details
+                            <small class="text-muted fw-normal" id="prevStu1Name">&mdash; Student 1</small>
+                        </h6>
+                        <div class="row">
+                            <div class="col-sm-6 form-group">
+                                <label class="form-label" for="PrevSchoolName">School Name</label>
+                                <input asp-for="PrevSchoolName" id="PrevSchoolName" class="form-control" placeholder="Please Enter Previous School Name" />
+                            </div>
+                            <div class="col-sm-6 form-group">
+                                <label class="form-label" for="PrevClass">Class</label>
+                                <input asp-for="PrevClass" id="PrevClass" class="form-control" placeholder="Enter Previous Class (e.g. 5th, 8th, 10th)" />
+                            </div>
+                        </div>
+                        <!-- =================================================== -->
+                    </div>
+                </div>
+
+                <!-- ===== Extra children (multi-child mode) ===== -->
+                <div id="extraChildren"></div>
+                <!-- Hidden template cloned for each additional child -->
+                <div id="childTemplate" class="card mb-3 child-card" style="display:none;">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0 child-title">Child</h5>
+                        <button type="button" class="btn btn-sm btn-outline-danger remove-child-btn"><i class="fa fa-trash"></i> Remove</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label">First Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control child-fname" placeholder="Please Enter First Name" />
+                            </div>
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label">Middle Name</label>
+                                <input type="text" class="form-control child-mname" placeholder="Please Enter Middle Name" />
+                            </div>
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label">Last Name</label>
+                                <input type="text" class="form-control child-lname" placeholder="Please Enter Last Name" />
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label">DOB <i class="icon-append fa fa-calendar"></i></label>
+                                <input type="text" class="form-control child-dob" placeholder="Enter Date of Birth" />
+                            </div>
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label">Gender</label>
+                                <select class="form-select child-gender">
+                                    <option value="-1">--Select Gender--</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label">Aadhar Number</label>
+                                <input type="text" class="form-control child-aadhar" placeholder="Please Enter Student Aadhar Number" maxlength="12" />
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label">Class <span class="text-danger">*</span></label>
+                                <select class="form-select child-class"><option value="-1">Please Select  Class</option></select>
+                            </div>
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label">Stream <span class="text-danger">*</span></label>
+                                <select class="form-select child-stream"><option value="-1">Please Select Stream </option></select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label">Contact No (For Communication) <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control child-mobile" placeholder="10-digit mobile number" maxlength="10" />
+                            </div>
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label">Alternate Contact No</label>
+                                <input type="text" class="form-control child-altmobile" placeholder="Alternate Contact Number (optional)" maxlength="10" />
+                            </div>
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label">EmailID <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control child-email" placeholder="Please Enter Student EmailID" />
+                            </div>
+                        </div>
+
+                        <!-- ============ Previous School (this child) ============ -->
+                        <hr class="my-3" />
+                        <div class="d-flex justify-content-between align-items-center flex-wrap mb-2">
+                            <h6 class="mb-0" style="font-weight:600;color:#3f51b5;">
+                                <i class="fa fa-school"></i> Previous School Details
+                                <small class="text-muted fw-normal child-prev-heading">&mdash;</small>
+                            </h6>
+                            <div class="form-check mb-0">
+                                <input class="form-check-input child-same-school" type="checkbox" checked>
+                                <label class="form-check-label small">Same as Student 1</label>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-6 form-group">
+                                <label class="form-label">School Name</label>
+                                <input type="text" class="form-control child-prev-school" placeholder="Please Enter Previous School Name" />
+                            </div>
+                            <div class="col-sm-6 form-group">
+                                <label class="form-label">Class</label>
+                                <input type="text" class="form-control child-prev-class" placeholder="Enter Previous Class (e.g. 5th, 8th, 10th)" />
+                            </div>
+                        </div>
+                        <!-- =================================================== -->
+                    </div>
+                </div>
+                <!-- ============================================= -->
+
+                <br />
+               
+                <div class="card">
+                    <h5 class="card-header">Father's Detail</h5>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label" for="FTitle">Title <span class="text-danger">*</span></label>
+                                <select asp-for="FatherTitle" id="FTitle" class="form-select " data-parsley-required="true">
+                                    <option value="-1">--Select Title--</option>
+                                </select>
+                            </div>
+
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label" for="Fathername">Name <span class="text-danger">*</span></label>
+                                <input asp-for="FatherName" id="Fathername" class="form-control" placeholder="Please Enter Father Name" data-parsley-required="true" />
+                            </div>
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label" for="fQualification">Qualification</label>
+                                <select asp-for="FQualification" id="fQualification" class="form-select ">
+                                    <option value="-1">--Select Qualification--</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label" for="fOccupation">Occupation</label>
+                                <select asp-for="FOccupation" id="fOccupation" class="form-select ">
+                                    <option value="-1">--Select Occupation--</option>
+                                </select>
+                            </div>
+                        </div>
+                        <br />
+                        <div class="row">
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label" for="F_ContactNo">Contact No <span class="text-danger">*</span></label>
+                                <input asp-for="F_ContactNo" id="F_ContactNo" class="form-control" placeholder="Please Enter Father Contact No." data-parsley-required="true"
+                                       data-parsley-type="digits"
+                                       data-parsley-pattern="^[6-9]\d{9}$"
+                                       data-parsley-pattern-message="Please enter a valid 10-digit mobile number starting with 6, 7, 8, or 9." data-parsley-trigger="keyup" maxlength="10" />
+                            </div>
+
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label" for="F_Email">Email-ID <span class="text-danger">*</span></label>
+                                <input asp-for="F_Email" id="F_Email" class="form-control" placeholder="Please Enter Father Email-ID" data-parsley-required="true"
+                                       data-parsley-type="email"
+                                       data-parsley-type-message="Please enter a valid email address." data-parsley-trigger="keyup" />
+                            </div>
+                            <div class="col-sm-6"></div>
+                        </div>
+
+                    </div>
+                </div>
+                <br />
+                <div class="card">
+                    <h5 class="card-header">Mother's Detail</h5>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label" for="MTitle">Title <span class="text-danger">*</span></label>
+                                <select asp-for="MotherTitle" id="MTitle" class="form-select " data-parsley-required="true">
+                                    <option value="-1">--Select Title--</option>
+                                </select>
+                            </div>
+
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label" for="MotherName">Name <span class="text-danger">*</span></label>
+                                <input asp-for="MotherName" id="MotherName" class="form-control" placeholder="Please Enter Mother Name" data-parsley-required="true" />
+                            </div>
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label" for="mQualification">Qualification</label>
+                                <select asp-for="MQualification" id="mQualification" class="form-select ">
+                                    <option value="-1">--Select Qualification--</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label" for="mOccupation">Occupation</label>
+                                <select asp-for="MOccupation" id="mOccupation" class="form-select ">
+                                    <option value="-1">--Select Occupation--</option>
+                                </select>
+                            </div>
+                        </div>
+                        <br />
+                        <div class="row">
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label" for="M_ContactNo">Contact No <span class="text-danger">*</span></label>
+                                <input asp-for="M_ContactNo" id="M_ContactNo" class="form-control" placeholder="Please Enter Mother Contact No." data-parsley-required="true"
+                                       data-parsley-type="digits"
+                                       data-parsley-pattern="^[6-9]\d{9}$"
+                                       data-parsley-pattern-message="Please enter a valid 10-digit mobile number starting with 6, 7, 8, or 9." data-parsley-trigger="keyup" maxlength="10" />
+                            </div>
+
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label" for="M_Email">Email-ID <span class="text-danger">*</span></label>
+                                <input asp-for="M_Email" id="M_Email" class="form-control" placeholder="Please Enter Mother Email-ID" data-parsley-required="true"
+                                       data-parsley-type="email"
+                                       data-parsley-type-message="Please enter a valid email address." data-parsley-trigger="keyup" />
+                            </div>
+                            <div class="col-sm-6"></div>
+                        </div>
+                    </div>
+                </div>
+                <br />
+                <br />
+                 <div class="card">
+                    <h5 class="card-header">Corresponding Address</h5>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-12 form-group">
+                                <label class="form-label" for="CAddress">Address <span class="text-danger">*</span></label>
+                                <textarea asp-for="CAddress" id="CAddress" class="form-control" rows="4" placeholder="Please Enter Corresponding Address" data-parsley-required="true"></textarea>
+                            </div>
+                        </div>
+                        <br />
+                        <div class="row">
+                            <div class="col col-4">
+                                <label class="form-label" for="ddlCountry1">Country</label>
+                                <select asp-for="CCountry" id="ddlCountry1" class="form-select">
+                                    <option value="-1">Please Select a Country</option>
+                                </select>
+                            </div>
+                            <div class="col col-4">
+                                <label class="form-label" for="ddlState1">State</label>
+                                <select asp-for="CState" id="ddlState1" class="form-select">
+                                    <option value="-1">Please Select a State</option>
+                                </select>
+
+                            </div>
+                            <div class="col col-4">
+                                <label class="form-label" for="ddlCity1">City</label>
+                                <select asp-for="CCity" id="ddlCity1" class="form-select">
+                                    <option value="-1">Please Select a City</option>
+                                </select>
+
+                            </div>
+                        </div>
+                        <br />
+                        <div class="row">
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label" for="CPost">Post</label>
+                                <input asp-for="CPost" id="CPost" class="form-control" placeholder="Please Enter Post" />
+                            </div>
+
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label" for="CThana">Thana</label>
+                                <input asp-for="CThana" id="CThana" class="form-control" placeholder="Please Enter Thana" />
+                            </div>
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label" for="CTahsil">Tahsil</label>
+                                <input asp-for="CTahsil" id="CTahsil" class="form-control" placeholder="Please Enter Tahsil" />
+                            </div>
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label" for="CPinCode">PinCode</label>
+                                @* <input asp-for="CPincode" type="number" id="CPinCode" class="form-control" placeholder="Please Enter Pin Code"
+                                       data-parsley-required="true"
+                                       data-parsley-type="digits"
+                                       data-parsley-length="[6, 6]"
+                                       data-parsley-length-message="Pin Code must be exactly 6 digits."
+                                       data-parsley-type-message="Please enter only digits for Pin Code." data-parsley-trigger="keyup" maxlength="6" /> *@
+                                <input asp-for="CPincode" id="CPinCode" class="form-control"
+                                       type="number"
+                                       placeholder="Please Enter Pin Code"
+                                       maxlength="6"
+                                       oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0,6);" />
+                            </div>
+                        </div>
+
+                        <div class="row mt-3 child-discount-row">
+                            <div class="col-sm-3">
+                                <label class="form-label d-block">Discount Allowed</label>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input child-discount-allowed" type="checkbox" value="true" />
+                                    <label class="form-check-label">Yes, allow a discount</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-3 child-discount-fields" style="display:none;">
+                                <label class="form-label">Discount Amount (₹)</label>
+                                <input type="number" min="0" step="0.01" class="form-control child-discount-amount" value="0" />
+                            </div>
+                            <div class="col-sm-6 child-discount-fields" style="display:none;">
+                                <label class="form-label">Discount Reason</label>
+                                <input type="text" maxlength="500" class="form-control child-discount-reason" placeholder="Why is this discount being given?" />
+                                <small class="text-muted">Any discount needs Admin / Super Admin confirmation.</small>
+                            </div>
+                        </div>
+                     </div>
+                  </div>
+                <br />
+                @* <div class="card">
+                      <h5 class="card-header">Other's' Details</h5>
+                    <div class="card-body">
+                        <div class="row">
+                           
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="Source">Source</label>
+                                <input asp-for="Source" id="Source" class="form-control" placeholder="Please Enter Source Name" />
+                            </div>
+
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="SubSource">Sub Source</label>
+                                <input asp-for="SubSource" id="SubSource" class="form-control" placeholder="Please Enter Sub SourceName" />
+                            </div>
+                            <div class="col-sm-4">
+                                <label class="form-label" for="TransportYes">Transport Required</label><br />
+                                <input class="form-check-input" type="radio" name="Transport" id="TransportYes" value="true">
+                                <label asp-for="Transport" class="form-check-label" for="TransportYes">Yes</label>&nbsp;&nbsp;
+
+                                <input class="form-check-input" type="radio" name="Transport" id="TransportNo" value="false">
+                                <label asp-for="Transport" class="form-check-label" for="TransportNo">No</label>
+                            </div>
+                           
+                        </div>
+                    </div>
+                </div> *@
+
+
+                <div class="card">
+      <h5 class="card-header">Other's' Details</h5>
+    <div class="card-body">
+        <div class="row">
+           
+            <div class="col-sm-4 form-group">
+                <label class="form-label" for="Source">Source</label>
+                <input asp-for="Source" id="Source" class="form-control" placeholder="Please Enter Source Name" />
+            </div>
+
+            <div class="col-sm-4 form-group">
+                <label class="form-label" for="SubSource">Sub Source</label>
+                <input asp-for="SubSource" id="SubSource" class="form-control" placeholder="Please Enter Sub SourceName" />
+            </div>
+            <div class="col-sm-4">
+                <label class="form-label" for="TransportYes">Transport Required</label><br />
+                <input class="form-check-input" type="radio" name="Transport" id="TransportYes" value="true">
+                <label asp-for="Transport" class="form-check-label" for="TransportYes">Yes</label>&nbsp;&nbsp;
+
+                <input class="form-check-input" type="radio" name="Transport" id="TransportNo" value="false">
+                <label asp-for="Transport" class="form-check-label" for="TransportNo">No</label>
+            </div>
+           
+        </div>
+
+        @* Discount for Student 1. A discount is saved as Pending and needs
+           Admin / Super Admin confirmation unless an approver is saving it. *@
+        <div class="row mt-2" id="discountRow">
+            <div class="col-sm-3">
+                <label class="form-label d-block">Discount Allowed</label>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="DiscountAllowed" name="DiscountAllowed" value="true" />
+                    <label class="form-check-label" for="DiscountAllowed">Yes, allow a discount</label>
+                </div>
+            </div>
+            <div class="col-sm-3" id="discountAmountWrap" style="display:none;">
+                <label class="form-label" for="DiscountAmount">Discount Amount (₹)</label>
+                <input type="number" min="0" step="0.01" id="DiscountAmount" name="DiscountAmount" class="form-control" value="0" />
+            </div>
+            <div class="col-sm-6" id="discountReasonWrap" style="display:none;">
+                <label class="form-label" for="DiscountReason">Discount Reason</label>
+                <input type="text" id="DiscountReason" name="DiscountReason" maxlength="500" class="form-control" placeholder="Why is this discount being given?" />
+                <small class="text-muted">A new discount is sent to the Admin / Super Admin for confirmation.</small>
+            </div>
+        </div>
+        <div class="small mt-1" id="DiscountStatusInfo"></div>
+
+        <br />
+        <div class="row">
+            <div class="col-sm-4 form-group">
+                <label class="form-label" for="EnqFollowUpDate">Next Communication Date <span class="text-danger">*</span></label>
+                <div class="input-group date" id="EnqFollowUpDateGroup">
+                    <input asp-for="FollowUpDate" autocomplete="off" id="EnqFollowUpDate" type="text" class="form-control" placeholder="Select Next Communication Date" data-parsley-required="true" />
+                    <span class="input-group-text input-group-addon"><i class="fa fa-calendar"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+                <footer>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <center>
+                                <button class="btn btn-primary" id="btnSave" type="submit" value="Save" name="FormCommand">
+                                    <i class="fa fa-save"></i>
+                                    Save
+                                </button>
+                            </center>
+                        </div>
+
+
+                    </div>
+                </footer>
+                <input type="button" id="DownloadenqPDFform" value="Download Enquiry Form" class="btn btn-primary">
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="row align-items-center">
+    <div class="col-12 d-flex justify-content-between align-items-center flex-wrap">
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-primary" id="addEnquiry"> Add Enquiry Details</button>
+            <button type="button" class="btn btn-outline-primary" id="btnShareToRegistration"
+                    title="Send an enquiry's details to the registration form">
+                <i class="fa fa-share"></i> Share to Registration
+            </button>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-success" id="ExcelDownloadEnquiry">Download Excel</button>
+        <button type="button" class="btn btn-success" id="CSVDownloadEnquiry">Download CSV</button>
+        <button type="button" class="btn btn-success" id="PDFDownloadEnquiry">Download PDF</button>
+
+        <a href="~/ExcelFile/Sample_Enquiry_FormData.xlsx" download="EnquirySheet" id="EnquirySheet" class="btn btn-success">
+            Download Sample Enquiry Sheet
+        </a>
+        <button type="button" class="btn btn-success" id="ExcelEnquiry" data-bs-toggle="modal" data-bs-target="#modalEnquiry">Upload Excel</button>
+        <button type="button" class="btn btn-primary" id="filterEnquiry">Filter</button>
+        @* Deletion needs a reason + admin approval, so the queue is reachable from here.
+           Admins verify/reject; everybody else only sees the status of their own requests. *@
+        <button type="button" class="btn btn-danger" id="btnDeleteRequests"
+                data-admin="@(ViewBag.IsEnquiryAdmin == true ? "true" : "false")">
+            @(ViewBag.IsEnquiryAdmin == true ? "Delete Requests" : "My Delete Requests")
+            <span id="deleteRequestBadge" class="badge bg-light text-dark" style="display:none;">0</span>
+        </button>
+        @if (ViewBag.IsEnquiryAdmin == true)
+        {
+            <button type="button" class="btn btn-warning" id="btnDiscountRequests"
+                    title="Confirm or refuse discounts requested by enquiry staff">
+                <i class="fa fa-percent"></i> Discount Approvals
+                <span id="discountRequestBadge" class="badge bg-light text-dark" style="display:none;">0</span>
+            </button>
+            <button type="button" class="btn btn-outline-danger" data-deleted-records="Enquiry"
+                    title="Deleted enquiries are kept, never erased">
+                <i class="fa fa-trash-alt"></i> Deleted Records
+            </button>
+        }
+        </div>
+    </div>
+
+ @*    <div class="col-sm-6 text-end">
+
+    
+           
+
+    </div> *@
+</div>
+
+@* <div class="row align-items-center" id="FilterGrid">
+    <div class="col-sm-4">
+    </div>
+
+    <div class="col-sm-6">
+<select id="ddlDynamicColumns" class="form-select d-inline-block w-50 me-2 multiple-select2" multiple data-live-search="true">
+             Columns will be loaded dynamically 
+        </select>
+        </<div>
+<div class="col-sm-2">
+        <button type="button" class="btn btn-success" id="GridFilter" data-bs-toggle="modal">Click</button>
+
+    </div>
+</div>*@
+
+@* <div class="row align-items-center" id="FilterGrid">
+    <div class="col-sm-4"></div>
+    <div class="col-sm-8 d-flex align-items-center">
+        <select id="ddlDynamicColumns" class="form-select multiple-select2 me-2" multiple data-live-search="true" style="min-width: 350px;">
+             Columns will be loaded dynamically 
+        <button type="button" class="btn btn-success" id="GridFilter" data-bs-toggle="modal">Click</button>
+    </div>
+</div> *@
+
+<!-- Modal -->
+
+
+<div class="modal fade" id="modalEnquiry">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Upload excel fiile</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+            </div>
+            <div class="modal-body">
+                            <form asp-controller="Enquiry" asp-action="UploadExcel" method="post" enctype="multipart/form-data">
+                             <label class="form-label">Upload Excel File</label>
+                             <input type="file" name="uploadFile" class="form-control" />
+               
+                   <div class="modal-footer">
+        <a href="javascript:;" class="btn btn-white" data-bs-dismiss="modal">Close</a>
+      <button class="btn btn-primary" id="btnSave" type="submit" value="Save" name="FormCommand">
+                                <i class="fa fa-save"></i>
+                                Save
+                            </button>
+      </div>
+       </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<div class="modal fade" id="AddStatus">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Add Status</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+            </div>
+            <form>
+                <div class="modal-body">
+
+                    <input asp-for="ID" id="EnquiryID" type="hidden" value="" />
+
+                    <label class="form-label" for="Enq_status">Status</label>
+                    <select asp-for="Enq_status" id="Enq_status" class="form-select">
+                        <option value="-1" selected>Please Select Status</option>
+                    </select>
+
+                    <label class="form-label" for="Enq_Remarks">Remark</label>
+                    <input asp-for="Enq_Remarks" id="Enq_Remarks" class="form-control" placeholder="Please Enter Remaks" />
+                </div>
+                <div class="modal-footer">
+                    <a href="javascript:;" class="btn btn-white" data-bs-dismiss="modal">Close</a>
+                    <input type="button" id="SaveStatus" value="ADD" class="btn btn-primary">
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<input type="hidden" id="AddActionId" value="-1" />
+
+<div class="modal fade" id="DownloadEnq">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Dowmload Reports</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+            </div>
+            <div class="modal-body">
+
+                <input id="EnquiryID" type="hidden" value="" />
+
+                <input type="button" id="DownloadenqPDF" value="Download PDF" class="btn btn-primary">
+                 <input type="button" id="DownloadenqDOC" value="Download DOC" class="btn btn-primary">
+
+                <a href="javascript:;" class="btn btn-white" data-bs-dismiss="modal">Close</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* ============================================================
+   Enquiry delete requests. A reason is mandatory and the enquiry is
+   removed only after an admin verifies (approves) the request.
+   ============================================================ *@
+<div class="modal fade" id="DeleteRequestModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Request Enquiry Deletion</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="DeleteRequestEnquiryID" value="" />
+
+                <div class="mb-2">
+                    <strong>Enquiry No:</strong> <span id="DeleteRequestEnquiryNo">-</span>
+                </div>
+                <div class="mb-2">
+                    <strong>Student:</strong> <span id="DeleteRequestStudent">-</span>
+                </div>
+
+                <label class="form-label" for="DeleteRequestReason">Reason for deletion <span class="text-danger">*</span></label>
+                <textarea id="DeleteRequestReason" class="form-control" rows="3" maxlength="1000"
+                          placeholder="Please give a specific reason why this enquiry should be deleted"></textarea>
+                <small class="text-muted">This request will be sent to the admin. The enquiry is deleted only after admin approval.</small>
+                <div id="DeleteRequestError" class="text-danger mt-2" style="display:none;"></div>
+            </div>
+            <div class="modal-footer">
+                <a href="javascript:;" class="btn btn-white" data-bs-dismiss="modal">Close</a>
+                <button type="button" id="SubmitDeleteRequest" class="btn btn-danger">Send Request</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="ShareToRegistrationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title"><i class="fa fa-share me-2"></i>Share Enquiry to Registration</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted">
+                    Sharing carries the enquiry's student, parent and class details into the registration form,
+                    where the registration fee can be entered.
+                </p>
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered align-middle">
+                        <thead>
+                            <tr>
+                                <th>Enquiry No</th>
+                                <th>Student</th>
+                                <th>Class</th>
+                                <th>Session</th>
+                                <th>Contact</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ShareableEnquiriesBody"></tbody>
+                    </table>
+                </div>
+                <div id="ShareableEnquiriesEmpty" class="text-center text-muted" style="display:none;">
+                    Every enquiry already has a registration.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="DiscountRequestsListModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h4 class="modal-title"><i class="fa fa-percent me-2"></i>Enquiry Discount Approvals</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted">A discount stays Pending until an Admin / Super Admin confirms it here.</p>
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered align-middle">
+                        <thead>
+                            <tr>
+                                <th>Enquiry No</th>
+                                <th>Student</th>
+                                <th>Class</th>
+                                <th>Discount (₹)</th>
+                                <th>Reason</th>
+                                <th>Requested By</th>
+                                <th>Requested On</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="DiscountRequestsBody"></tbody>
+                    </table>
+                </div>
+                <div id="DiscountRequestsEmpty" class="text-center text-muted" style="display:none;">
+                    No discount requests are waiting for approval.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="DeleteRequestsListModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="DeleteRequestsListTitle">Enquiry Delete Requests</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered align-middle">
+                        <thead>
+                            <tr>
+                                <th>Enquiry No</th>
+                                <th>Student</th>
+                                <th>Class</th>
+                                <th>Requested By</th>
+                                <th>Reason</th>
+                                <th>Requested On</th>
+                                <th>Status</th>
+                                <th id="DeleteRequestActionHead" style="display:none;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="DeleteRequestsBody"></tbody>
+                    </table>
+                </div>
+                <div id="DeleteRequestsEmpty" class="text-center text-muted" style="display:none;">
+                    No delete requests found.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<br />
+@*<div id="ShowFilterEnquiry" style="display:none">
+    <div class="panel panel-inverse">
+        <div class="panel-heading">
+            <h4 class="panel-title">Filter Details</h4>
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-default" data-toggle="panel-expand"><i class="fa fa-expand"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload"><i class="fa fa-redo"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+            </div>
+
+        </div>
+        <div class="panel-body">
+            <form id="EnqFilterForm">                 <div class="row">
+                <input type="hidden" id="FSession" value="" />
+                <div class="col-sm-4 form-group">
+                    <label class="form-label" for="FStream">Stream</label>
+                    <select id="FStream" class="form-select">
+                        <option value="-1">Please Select Stream </option>
+                    </select>
+                </div>
+                <div class="col-sm-4 form-group">
+                    <label class="form-label" for="Fclass">Class</label>
+                    <select id="Fclass" class="form-select">
+                        <option value="-1">Please Select  Class</option>
+                    </select>
+                </div>
+            </div>
+            <br />
+              <div class="row">
+                                   <div class="col-sm-4">
+                                  <label class="form-label" for="Fstatus">Status</label>
+                    <select id="Fstatus" class="form-select">
+                        <option value="-1" selected>Please Select Status</option>
+                    </select>
+                            </div>
+
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="FSource">Source</label>
+                                <input id="FSource" class="form-control" placeholder="Please Enter Source Name" />
+                            </div>
+
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="FSubSource">Sub Source</label>
+                                <input  id="FSubSource" class="form-control" placeholder="Please Enter Sub SourceName" />
+                            </div>
+                    
+                           
+                        </div>
+                        <br />
+                    <div class="form-group row">
+                <div class="col-sm-4">
+						 <label class="form-label">From Date</label>
+							<div class="input-group input-daterange">
+								<input type="text" class="form-control" id="startDate" name="start" placeholder="From Date" />
+							</div>
+						
+                </div>
+                 <div class="col-sm-4">
+						 <label class="form-label">To Date</label>
+							<div class="input-group input-daterange">
+				
+								<input type="text" class="form-control" id="endDate" name="end" placeholder="To Date" />
+							</div>
+						
+                </div>
+                    <div class="col-sm-4 form-group">
+                                <label class="form-label" for="FEnqType">Type</label>
+                                <select id="FEnqType" class="form-select">
+                                          <option value="">Please Select Type</option>
+                                        <option value="Online">Online</option>
+                                    <option value="Offline">Offline</option>
+                                </select>
+                            </div>
+            </div>
+            <br />
+                                <div class="row">
+                        <div class="col-sm-12">
+                            <center>
+                                <button class="btn btn-primary" id="FilterEnq" type="button" value="Save" name="FormCommand">
+                                    <i class="fa fa-save"></i>
+                                    Filter
+                                </button>
+                                <button class="btn btn-danger float-right" type="reset" value="reset">
+                                   Clear
+                                </button>
+                            </center>
+                        </div>
+
+
+                    </div>
+                    </form>
+                    <br />
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered align-middle" id="EnquiryFilter" style="display:none">
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Stu_DOB</th>
+                            <th>F_ContactNo</th>
+                            <th>F_Email</th>
+                            <th>Type</th>
+                            <th>Source</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbEnqFilter"></tbody>
+                </table>
+            </div>
+
+
+        </div>
+    </div>
+
+
+  
+</div>*@
+<div id="grid">
+    <div class="panel panel-inverse">
+        <div class="panel-heading">
+            <h4 class="panel-title">Enquiry Details</h4>
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-default" data-toggle="panel-expand"><i class="fa fa-expand"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload"><i class="fa fa-redo"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+            </div>
+
+
+
+        </div>
+        <div class="panel-body">
+                 <div id="ShowFilterEnquiry" style="display:none">
+
+            <form id="EnqFilterForm">            
+                 <div class="card">
+                    <h5 class="card-header"> Filter Details</h5>
+                    <div class="card-body">
+                     
+
+                         <div class="row">
+                <div class="col-sm-4 form-group">
+                    <input type="hidden" id="FollowupFSession" value="" />
+
+                                <div class="col-sm-4 form-group">
+                                    <label class="form-label" for="Fclass">Class</label>
+                                    <select id="Fclass" class="form-select">
+                                        <option value="-1">Please Select  Class</option>
+                                    </select>
+                                </div>
+                <div class="col-sm-4 form-group">
+                    <label class="form-label" for="FStream">Stream</label>
+                    <select id="FStream" class="form-select">
+                        <option value="-1">Please Select Stream </option>
+                    </select>
+                </div>
+            </div>
+            <br />
+              <div class="row">
+                                   <div class="col-sm-4">
+                                  <label class="form-label" for="Fstatus">Status</label>
+                    <select id="Fstatus" class="form-select">
+                        <option value="-1" selected>Please Select Status</option>
+                    </select>
+                            </div>
+
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="FSource">Source</label>
+                                <input id="FSource" class="form-control" placeholder="Please Enter Source Name" />
+                            </div>
+
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="FSubSource">Sub Source</label>
+                                <input  id="FSubSource" class="form-control" placeholder="Please Enter Sub SourceName" />
+                            </div>
+                    
+                           
+                        </div>
+                        <br />
+                    <div class="form-group row">
+                <div class="col-sm-4">
+						 <label class="form-label">From Date</label>
+							<div class="input-group input-daterange">
+								<input type="text" class="form-control" id="startDate" name="start" placeholder="From Date" />
+							</div>
+						
+                </div>
+                 <div class="col-sm-4">
+						 <label class="form-label">To Date</label>
+							<div class="input-group input-daterange">
+				
+								<input type="text" class="form-control" id="endDate" name="end" placeholder="To Date" />
+							</div>
+						
+                </div>
+                    <div class="col-sm-4 form-group">
+                                <label class="form-label" for="FEnqType">Type</label>
+                                <select id="FEnqType" class="form-select">
+                                          <option value="">Please Select Type</option>
+                                        <option value="Online">Online</option>
+                                    <option value="Offline">Offline</option>
+                                </select>
+                            </div>
+            </div>
+            <br />
+                                <div class="row">
+                        <div class="col-sm-12">
+                            <center>
+                                <button class="btn btn-primary" id="FilterEnq" type="button" value="Save" name="FormCommand">
+                                    <i class="fa fa-save"></i>
+                                    Filter
+                                </button>
+                                <button class="btn btn-danger float-right" type="reset" value="reset">
+                                   Clear
+                                </button>
+                            </center>
+                        </div>
+
+
+                    </div>
+                       </div>
+                        </div>
+               
+                    </form>
+                    <br />
+
+
+        </div>
+
+         
+          
+            <br />
+                <div class="row">
+                    <div class="col-sm-12">
+                        <center>
+                            <h5 id="capEnq">
+                                <span class="badge bg-dark rounded-0" style="border-right: 5px solid">  Edit &nbsp; : &nbsp; &nbsp;<i class="fa fa-pencil"> </i> </span>
+                                <span class="badge bg-dark rounded-0" style="border-right: 5px solid">  Status &nbsp; : &nbsp; &nbsp;<i class="fa fa-plus"> </i> </span>
+                                <span class="badge bg-dark rounded-0" style="border-right: 5px solid"> Action &nbsp; : &nbsp; &nbsp;<i class="fa fa-check"> </i> </span>
+                                <span class="badge bg-dark rounded-0" style="border-right: 5px solid"> Print Enquiry Form &nbsp; : &nbsp; &nbsp;<i class="fa fa-print"> </i> </span>
+                                <span class="badge bg-dark rounded-0" style="border-right: 5px solid"> Follow Up &nbsp; : &nbsp; &nbsp;<i class="fa fa-tasks"> </i> </span>
+                            </h5>
+                        </center>
+
+
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-10"></div>
+                    <div class="col-sm-2">
+                        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#filterModal">
+                                Open Filter Modal
+                        </button>
+                    </div>
+                </div>
+                </br>
+                            <div class="table-responsive">
+                <table class="table table-striped table-bordered align-middle" id="EnquiryData">
+                    
+                    <thead>
+                        <tr id="DynamicGridHeader"></tr>
+                    </thead>
+                    <tbody id="DynamicGridBody"></tbody>
+             
+               </table>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="filterModal" tabindex="-1" aria-labelledby="filterModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="filterModalLabel">Select Columns</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <select id="ddlDynamicColumns" class="form-select multiple-select2" multiple data-live-search="true" style="width: 100%;">
+                    @* Dynamically loaded columns *@
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="applyFilterBtn" class="btn btn-primary">Apply</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@*<div id="ShowfollowUpEnquiry" style="display:none">
+    <div class="panel panel-inverse">
+        <div class="panel-heading">
+            <h4 class="panel-title">Follow UP Details</h4>
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-default" data-toggle="panel-expand"><i class="fa fa-expand"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload"><i class="fa fa-redo"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+            </div>
+
+        </div>
+        <div class="panel-body">
+              <div class="row">
+                <div class="col-sm-11"></div>
+                <div class="col-sm-1">
+                    <button type="button" class="btn btn-primary" id="filterFollowUpE">Filter</button>
+                </div>
+            </div>
+              <form id="Form" style="display:none">              
+                  <div class="row">
+                <div class="col-sm-4 form-group">
+                    <label class="form-label" for="FFStream">Stream</label>
+                    <select id="FFStream" class="form-select">
+                        <option value="-1">Please Select Stream </option>
+                    </select>
+                </div>
+                <div class="col-sm-4 form-group">
+                    <label class="form-label" for="FFclass">Class</label>
+                    <select id="FFclass" class="form-select">
+                        <option value="-1">Please Select  Class</option>
+                    </select>
+                </div>
+                                <div class="col-sm-4">
+                         <label class="form-label">Date Ranges</label>
+                            <div class="input-group input-daterange">
+                                <input type="text" class="form-control" id="FromDate" name="start" placeholder="From Date" />
+                                <span class="input-group-text input-group-addon">to</span>
+                                <input type="text" class="form-control" id="ToDate" name="end" placeholder="To Date" />
+                            </div>
+
+                </div>
+
+                </div>
+            <br />
+                                <div class="row">
+                        <div class="col-sm-12">
+                            <center>
+                                <button class="btn btn-primary" id="FilterFollowUpEnq" type="button" value="Save" name="FormCommand">
+                                    <i class="fa fa-save"></i>
+                                    Filter
+                                </button>
+                              <button class="btn btn-danger float-right" type="reset" value="reset">
+                                   Clear
+                              </button>
+                            </center>
+                        </div>
+
+
+                   </div>
+                    </form>
+                    <br />
+
+          
+            <br />
+            <div class="row">
+                <div class="col-sm-9"></div>
+                <div class="col-sm-1 bg-danger border border-dark">Overdue</div>
+                <div class="col-sm-1 bg-light border border-dark">Today</div>
+                <div class="col-sm-1 bg-success border border-dark">Future</div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered align-middle" id="FollowUPFilter">
+                    <thead>
+                        <tr>
+                            <th>EnquiryNo</th>
+                            <th>EnquiryType</th>
+                            <th>Student Name</th>
+                            <th>DOB</th>
+                            <th>F_ContactNo</th>
+                            <th>Status</th>
+                            <th>FollowDate</th>
+                            <th>AssignTo</th>
+                                <th>Purpose</th>
+                            <th>Next Communication Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbEnqFFollowUP"></tbody>
+                </table>
+            </div>
+
+
+        </div>
+    </div>
+
+
+
+</div>*@
+
+
+
+
+<script src="~/lib/jquery/dist/jquery.js"></script>
+<script src="~/lib/isotope-layout/dist/isotope.pkgd.min.js"></script>
+@* <script src="~/js/demo/gallery.demo.js"></script>
+<script src="~/js/demo/gallery.demo.js"></script> *@
+<script src="~/js/Scripts/SetUp.js"></script>
+<script src="~/js/Scripts/Common.js"></script>
+<script src="~/js/Scripts/loader.js"></script>
+<script src="~/js/Scripts/Enquiry.js" asp-append-version="true"></script>
+<script src="~/js/Scripts/CommanBinder.js"></script>
+
+
+<script src="~/plugins/bootstrap-datepicker/dist/js/bootstrap-datepicker.js"></script>
+<script src="~/lib/lightbox2/dist/js/lightbox.min.js"></script>
+<script src="~/plugins/select2/dist/js/select2.min.js"></script>
+<script src="~/plugins/sweetalert/dist/sweetalert.min.js"></script>
+<script src="~/lib/sweetalert/dist/sweetalert.min.js"></script>
+<script src="~/plugins/parsleyjs/dist/parsley.min.js"></script>
+
+
+
+
+<link href="~/plugins/bootstrap-datepicker/dist/css/bootstrap-datepicker.css" rel="stylesheet" />
+<link href="~/lib/lightbox2/dist/css/lightbox.css" rel="stylesheet" />
+<link href="~/plugins/select2/dist/css/select2.min.css" rel="stylesheet" />
+
+
+
+
+<!-- DataTables CSS -->
+<!-- SheetJS for Excel -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<!-- jsPDF + AutoTable for PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+
+<!-- DataTables JS -->
+@* <script src="~/plugins/datatables.net/js/jquery.dataTables.min.js"></script>
+<script src="~/plugins/datatables.net-buttons/js/dataTables.buttons.min.js"></script>
+<script src="~/plugins/datatables.net-buttons/js/buttons.html5.min.js"></script>
+<script src="~/plugins/datatables.net-buttons/js/buttons.print.min.js"></script>
+<script src="~/plugins/jszip/dist/jszip.min.js"></script> <!-- for Excel -->
+<script src="~/plugins/pdfmake/build/pdfmake.min.js"></script> <!-- for PDF -->
+<script src="~/plugins/pdfmake/build/vfs_fonts.js"></script>
+
+<link href="~/plugins/datatables.net-buttons-bs5/css/buttons.bootstrap5.min.css" rel="stylesheet" /> *@
+
+
+
+<script>
+loadStatusF();
+    $('#addEnquiry').click(function() {
+        $('#form1').show();
+        $('#grid').hide();
+        $('#filterEnquiry').hide();
+        $('#ExcelEnquiry').hide();
+        $('#EnquirySheet').hide();
+        $('#ExcelDownloadEnquiry').hide();
+        $('#CSVDownloadEnquiry').hide();
+        $('#PDFDownloadEnquiry').hide();
+        $('#btnDeleteRequests').hide();
+        $('#btnDiscountRequests').hide();
+
+        // New enquiry: start with no discount.
+        $('#DiscountAllowed').prop('checked', false);
+        $('#DiscountAmount').val(0);
+        $('#DiscountReason').val('');
+        $('#DiscountStatusInfo').empty();
+        if (typeof ToggleEnquiryDiscountFields === 'function') ToggleEnquiryDiscountFields();
+
+        $('#addEnquiry').hide();
+        $('#ShowFilterEnquiry').hide();
+    $('#FilterGrid').hide();
+
+    })
+    $('#showgrid').click(function() {
+        $('#form1').hide();
+        $('#grid').show();
+        $('#addEnquiry').show();
+          $('#filterEnquiry').show();
+          $('#ExcelEnquiry').show();
+          $('#EnquirySheet').show();
+          $('#ExcelDownloadEnquiry').show();
+          $('#CSVDownloadEnquiry').show();
+          $('#PDFDownloadEnquiry').show();
+          $('#btnDeleteRequests').show();
+          $('#btnDiscountRequests').show();
+
+                  $('#FilterGrid').show();
+
+    })
+    // The theme attaches bootstrap-datepicker to jQuery only after the page scripts
+    // have finished loading, so initialise the pickers once the DOM is ready and only
+    // when the plugin is actually present. An unguarded .datepicker() call throws here
+    // and would abort everything after it on this page (including the multi-child UI).
+    function initEnquiryDatepickers() {
+        if (!(window.jQuery && jQuery.fn && typeof jQuery.fn.datepicker === 'function')) {
+            return false;
+        }
+        $("#SDOB").datepicker({
+            format: 'dd/mm/yyyy',
+            todayHighlight: true,
+            autoclose: true
+        })
+        $("#startDate").datepicker({
+            format: 'dd/mm/yyyy',
+            todayHighlight: true,
+            autoclose: true
+        })
+        $("#FromDate").datepicker({
+            format: 'dd/mm/yyyy',
+            todayHighlight: true,
+            autoclose: true
+        })
+        $("#ToDate").datepicker({
+            format: 'dd/mm/yyyy',
+            todayHighlight: true,
+            autoclose: true
+        })
+        $("#endDate").datepicker({
+            format: 'dd/mm/yyyy',
+            todayHighlight: true,
+            autoclose: true
+        })
+        $("#EnqFollowUpDate").datepicker({
+            format: 'dd/mm/yyyy',
+            startDate: new Date(),
+            todayHighlight: true,
+            autoclose: true
+        })
+        return true;
+    }
+    if (!initEnquiryDatepickers()) {
+        $(function () {
+            if (!initEnquiryDatepickers()) {
+                $(window).on('load', initEnquiryDatepickers);
+            }
+        });
+    }
+
+    $('#filterEnquiry').click(function(){
+        $('#ShowFilterEnquiry').toggle();
+    })
+
+</script>
+
+<!-- Multi-child block kept in its own script so a failure anywhere above cannot
+     stop it from wiring up (that is what previously hid the "Add Another Child" button). -->
+<script>
+    // ============================================================
+    // MULTI-CHILD ENQUIRY
+    // A single parent can register more than one child in one entry.
+    // The FIRST child uses the main Student Details fields above;
+    // each ADDITIONAL child is a cloned #childTemplate card. Parent,
+    // address and follow-up details are shared across all children.
+    // Children may be in the same class or different classes.
+    // ============================================================
+    (function () {
+        var $chk = $('#chkMultipleChildren');
+        var $addBtn = $('#addChildBtn');
+        var $hint = $('#multiChildHint');
+        var $extra = $('#extraChildren');
+        var $template = $('#childTemplate');
+
+        // The "Add" button only shows up once "multiple students of single parent" is ticked.
+        // (display is set explicitly: the hint must stay hidden until the box is ticked.)
+        $chk.on('change', function () {
+            if (this.checked) {
+                $hint.css('display', 'block');
+                $addBtn.show();
+            } else {
+                $hint.css('display', 'none');
+                $addBtn.hide();
+                $extra.empty();          // remove all extra children
+            }
+        });
+
+        // Add another child card (cloned from the hidden template).
+        $addBtn.on('click', function () {
+            // Ticking the box engages multi-child save mode (and shows the hint).
+            if (!$chk.is(':checked')) { $chk.prop('checked', true).trigger('change'); }
+
+            var $clone = $template.clone().removeAttr('id').show();
+
+            // Copy the current Class / Stream options from the main form so
+            // the child dropdowns list exactly the same choices.
+            $clone.find('.child-class').html($('#Aclass').html());
+            $clone.find('.child-stream').html($('#AStream').html());
+
+            // Enable the datepicker on this child's DOB field (only if the plugin is loaded).
+            var $childDob = $clone.find('.child-dob');
+            if (window.jQuery && jQuery.fn && typeof jQuery.fn.datepicker === 'function') {
+                $childDob.datepicker({
+                    format: 'dd/mm/yyyy',
+                    todayHighlight: true,
+                    autoclose: true
+                });
+            }
+
+            $extra.append($clone);
+            applySameSchool($clone);   // default: this child's school mirrors Student 1
+            renumberChildren();
+        });
+
+        // Remove a child card (delegated — works for cards added later).
+        $extra.on('click', '.remove-child-btn', function () {
+            $(this).closest('.child-card').remove();
+            renumberChildren();
+        });
+
+        function studentLabel($card) {
+            var name = $.trim(($card.find('.child-fname').val() || '') + ' ' +
+                              ($card.find('.child-lname').val() || ''));
+            return name || 'Student';
+        }
+
+        function renumberChildren() {
+            $extra.find('.child-card').each(function (i) {
+                var $card = $(this);
+                $card.find('.child-title').text('Child ' + (i + 2) + ' - ' + studentLabel($card)); // Child 1 is the main form
+                // Every child carries its own Previous School block, headed with that
+                // student's name, so the entries stay separate per student.
+                $card.find('.child-prev-heading').text('- ' + studentLabel($card));
+            });
+        }
+
+        // Keep the student name shown on each child's Previous School heading in sync.
+        $extra.on('input', '.child-fname, .child-lname', renumberChildren);
+
+        // Same for the first student's Previous School heading on the main form.
+        function refreshMainHeading() {
+            var name = $.trim(($('#Stu_FName').val() || '') + ' ' + ($('#Stu_LName').val() || ''));
+            $('#prevStu1Name').text('- ' + (name || 'Student 1'));
+        }
+        $('#Stu_FName, #Stu_LName').on('input', refreshMainHeading);
+        refreshMainHeading();
+
+        // ---- Previous School : "Same as Student 1" quick-copy ----
+        // Every child keeps its OWN previous-school entry (saved separately),
+        // but the box starts ticked so each child shows the SAME school as
+        // Student 1 without retyping. Untick it to type a different school for
+        // that child, which is saved as its own entry.
+        function applySameSchool($card) {
+            var same = $card.find('.child-same-school').is(':checked');
+            var $school = $card.find('.child-prev-school');
+            var $class = $card.find('.child-prev-class');
+            if (same) {
+                $school.val($.trim($('#PrevSchoolName').val() || ''));
+                $class.val($.trim($('#PrevClass').val() || ''));
+            }
+            // readonly (not disabled) so the value still posts for this child.
+            $school.prop('readonly', same);
+            $class.prop('readonly', same);
+        }
+
+        function syncSameSchoolChildren() {
+            $extra.find('.child-card').each(function () {
+                if ($(this).find('.child-same-school').is(':checked')) applySameSchool($(this));
+            });
+        }
+
+        // Untick = enter a different school for this child (separate entry).
+        $extra.on('change', '.child-same-school', function () {
+            applySameSchool($(this).closest('.child-card'));
+        });
+
+        // Discount toggle for each cloned child.
+        $extra.on('change', '.child-discount-allowed', function () {
+            $(this).closest('.child-card').find('.child-discount-fields')
+                .toggle(this.checked);
+        });
+
+        // Student 1's school changes flow through to every linked child.
+        $('#PrevSchoolName, #PrevClass').on('input', syncSameSchoolChildren);
+
+        // Collect one child's data from a cloned card into a flat map.
+        function collectChild($card) {
+            return {
+                'Stu_FName': $.trim($card.find('.child-fname').val() || ''),
+                'Stu_MName': $.trim($card.find('.child-mname').val() || ''),
+                'stu_LName': $.trim($card.find('.child-lname').val() || ''),
+                'Stu_DOB': $.trim($card.find('.child-dob').val() || ''),
+                'Gender': $card.find('.child-gender').val(),
+                'Stu_AdharNo': $.trim($card.find('.child-aadhar').val() || ''),
+                'Enqclass': $card.find('.child-class').val(),
+                'Stream': $card.find('.child-stream').val(),
+                'Stu_MobileNo': $.trim($card.find('.child-mobile').val() || ''),
+                'Stu_AltMobile': $.trim($card.find('.child-altmobile').val() || ''),
+                'StudendEmail': $.trim($card.find('.child-email').val() || ''),
+                'PrevSchoolName': $.trim($card.find('.child-prev-school').val() || ''),
+                'PrevClass': $.trim($card.find('.child-prev-class').val() || ''),
+                'DiscountAllowed': $card.find('.child-discount-allowed').is(':checked'),
+                'DiscountAmount': parseFloat($card.find('.child-discount-amount').val()) || 0,
+                'DiscountReason': $.trim($card.find('.child-discount-reason').val() || '')
+            };
+        }
+
+        // Shared parent / address / follow-up details (read once from the form).
+        function sharedFields() {
+            return {
+                'FatherTitle': $('#FTitle').val(),
+                'FatherName': $.trim($('#Fathername').val() || ''),
+                'FQualification': $('#fQualification').val(),
+                'FOccupation': $('#fOccupation').val(),
+                'F_ContactNo': $.trim($('#F_ContactNo').val() || ''),
+                'F_Email': $.trim($('#F_Email').val() || ''),
+                'MotherTitle': $('#MTitle').val(),
+                'MotherName': $.trim($('#MotherName').val() || ''),
+                'MQualification': $('#mQualification').val(),
+                'MOccupation': $('#mOccupation').val(),
+                'M_ContactNo': $.trim($('#M_ContactNo').val() || ''),
+                'M_Email': $.trim($('#M_Email').val() || ''),
+                'CAddress': $.trim($('#CAddress').val() || ''),
+                'CCountry': $('#ddlCountry1').val(),
+                'CState': $('#ddlState1').val(),
+                'CCity': $('#ddlCity1').val(),
+                'CPost': $.trim($('#CPost').val() || ''),
+                'CThana': $.trim($('#CThana').val() || ''),
+                'CTahsil': $.trim($('#CTahsil').val() || ''),
+                'CPincode': $.trim($('#CPinCode').val() || ''),
+                'Source': $.trim($('#Source').val() || ''),
+                'SubSource': $.trim($('#SubSource').val() || ''),
+                'FollowUpDate': $.trim($('#EnqFollowUpDate').val() || ''),
+                'SessionId': $.trim($('#RegSession').val() || '')
+            };
+        }
+
+        // The FIRST child = the main Student Details fields.
+        function collectMainChild() {
+            return {
+                'Stu_FName': $.trim($('#Stu_FName').val() || ''),
+                'Stu_MName': $.trim($('#Stu_MName').val() || ''),
+                'stu_LName': $.trim($('#Stu_LName').val() || ''),
+                'Stu_DOB': $.trim($('#SDOB').val() || ''),
+                'Gender': $('#Gender').val(),
+                'Stu_AdharNo': $.trim($('#Saadhar').val() || ''),
+                'Enqclass': $('#Aclass').val(),
+                'Stream': $('#AStream').val(),
+                'Stu_MobileNo': $.trim($('#Stu_MobileNo').val() || ''),
+                'Stu_AltMobile': $.trim($('#Stu_AltMobile').val() || ''),
+                'StudendEmail': $.trim($('#Stu_Email').val() || ''),
+                'PrevSchoolName': $.trim($('#PrevSchoolName').val() || ''),
+                'PrevClass': $.trim($('#PrevClass').val() || ''),
+                'DiscountAllowed': $('#DiscountAllowed').is(':checked'),
+                'DiscountAmount': parseFloat($('#DiscountAmount').val()) || 0,
+                'DiscountReason': $.trim($('#DiscountReason').val() || '')
+            };
+        }
+
+        // Basic per-child validation for cloned cards.
+        function validateChild($card, idx) {
+            var c = collectChild($card);
+            if (!c.Stu_FName) { alertChild(idx, 'First Name is required.'); $card.find('.child-fname').focus(); return false; }
+            if (!c.Enqclass || c.Enqclass === '-1') { alertChild(idx, 'Please select a Class.'); $card.find('.child-class').focus(); return false; }
+            if (!c.Stream || c.Stream === '-1') { alertChild(idx, 'Please select a Stream.'); $card.find('.child-stream').focus(); return false; }
+            if (!/^[6-9]\d{9}$/.test(c.Stu_MobileNo)) { alertChild(idx, 'Please enter a valid 10-digit Contact No.'); $card.find('.child-mobile').focus(); return false; }
+            if (!/^[^\x40\s]+\x40[^\x40\s]+\.[^\x40\s]+$/.test(c.StudendEmail)) { alertChild(idx, 'Please enter a valid Email ID.'); $card.find('.child-email').focus(); return false; }
+            return true;
+        }
+
+        function alertChild(idx, msg) {
+            if (typeof swal === 'function') { swal('Child ' + idx + ': ' + msg, '', 'warning'); }
+            else { alert('Child ' + idx + ': ' + msg); }
+        }
+
+        // Intercept Save when in multi-child mode.
+        $('#btnSave').on('click', function (e) {
+            if (!$chk.is(':checked')) return;   // single child -> normal submit
+
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            // Validate shared + first-child fields via parsley (they live in the form).
+            var parsley = $('#enqForm').parsley();
+            if (parsley) {
+                parsley.validate();
+                if (!parsley.isValid()) {
+                    var $first = $('.parsley-invalid').first();
+                    if ($first.length) { $first.focus(); $first[0].scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+                    return;
+                }
+            }
+
+            // Validate each additional child card.
+            var valid = true;
+            $extra.find('.child-card').each(function (i) {
+                if (!validateChild($(this), i + 2)) { valid = false; return false; }
+            });
+            if (!valid) return;
+
+            // Build the ordered list: Child 1 (main) + every cloned card.
+            var list = [collectMainChild()];
+            $extra.find('.child-card').each(function () { list.push(collectChild($(this))); });
+
+            var shared = sharedFields();
+
+            // Flatten to form-encoded indexed keys so MVC binds List<Enquiry>.
+            var payload = {};
+            list.forEach(function (child, i) {
+                for (var k in shared) { if (shared.hasOwnProperty(k)) payload['children[' + i + '].' + k] = shared[k]; }
+                for (var j in child) { if (child.hasOwnProperty(j)) payload['children[' + i + '].' + j] = child[j]; }
+            });
+
+            var $save = $(this);
+            var originalHtml = $save.html();
+            $save.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Saving...');
+
+            $.ajax({
+                type: 'POST',
+                url: '/Enquiry/EnquiryMulti',
+                data: payload,
+                // No dataType: jQuery parses the JSON reply automatically (content-type),
+                // and an older HTML reply still lands in success below.
+                success: function (res) {
+                    // The controller answers with JSON so the outcome is actually shown
+                    // to the user (a redirect would be followed silently by this XHR).
+                    var data = (res && typeof res === 'object') ? res : {};
+                    var msg = data.message || 'Enquiry saved successfully.';
+                    var ok = data.success !== false;
+                    $save.prop('disabled', false).html(originalHtml);
+                    try {
+                        if (typeof swal === 'function') { swal(ok ? 'Success' : 'Not saved', msg, ok ? 'success' : 'warning'); }
+                        else { alert(msg); }
+                    } catch (exAlert) { alert(msg); }
+                    setTimeout(function () { window.location.href = '/Enquiry/Enquiry'; }, 1800);
+                },
+                error: function (xhr) {
+                    $save.prop('disabled', false).html(originalHtml);
+                    var msg = 'Something went wrong while saving.';
+                    try {
+                        if (xhr.responseJSON && xhr.responseJSON.message) msg = xhr.responseJSON.message;
+                        else if (xhr.responseJSON && xhr.responseJSON.error) msg = xhr.responseJSON.error;
+                    } catch (ex) { }
+                    if (typeof swal === 'function') { swal('Error', msg, 'error'); } else { alert(msg); }
+                }
+            });
+        });
+    })();
+           
+
+    //$('#FollowUPFEnquiry').click(function () {
+    //        window.location.href = window.location.origin + "/Enquiry/";
+
+    //})
+    
+   
+
+</script>

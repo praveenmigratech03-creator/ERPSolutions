@@ -1,0 +1,252 @@
+@{
+    ViewBag.Title = "Leave Types";
+}
+
+<div class="container-fluid p-4 bg-light">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h3 class="fw-bold text-primary mb-0">Leave Types</h3>
+        <div class="d-flex gap-2 flex-wrap">
+            @if (ViewBag.CanManage == true)
+            {
+                <button type="button" class="btn btn-primary" onclick="openLeaveTypeForm(0)">
+                    <i class="fa fa-plus"></i> Add Leave Type
+                </button>
+            }
+            <a href="@Url.Action("Index", "LeaveManagement")" class="btn btn-outline-secondary">
+                <i class="fa fa-calendar-check"></i> Staff Leaves
+            </a>
+            <a href="@Url.Action("Holidays", "LeaveManagement")" class="btn btn-outline-secondary">
+                <i class="fa fa-calendar-alt"></i> Holiday Master
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header text-white fw-bold" style="background: #20252a;">
+            Available Leave Types
+        </div>
+        <div class="card-body">
+
+            <div class="alert alert-info py-2 mb-3">
+                <i class="fa fa-info-circle"></i>
+                Leave types (Casual, Sick, ...) are used when the admin records a staff leave. Deleting a type only hides it -
+                the record stays readable under <strong>Show deleted records</strong>.
+            </div>
+
+            <div class="row g-3 align-items-end mb-3">
+                <div class="col-md-6 d-flex gap-3 align-items-center">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="chkLeaveTypeDeleted" onchange="loadLeaveTypes()" />
+                        <label class="form-check-label" for="chkLeaveTypeDeleted">Show deleted records</label>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="loadLeaveTypes()">
+                        <i class="fa fa-sync"></i> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-muted mb-2"><span id="lblLeaveTypeCount"></span></div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Leave Type</th>
+                            <th>Paid</th>
+                            <th>Max / Year</th>
+                            <th>Leaves Recorded</th>
+                            <th>State</th>
+                            <th>Entered By</th>
+                            <th style="width:150px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbLeaveTypesBody">
+                        <tr><td colspan="7" class="text-center text-muted">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="LeaveTypeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="LeaveTypeModalTitle">Add Leave Type</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="LeaveTypeID" value="0" />
+                <div class="mb-3">
+                    <label class="form-label" for="LeaveTypeName">Leave Type Name <span class="text-danger">*</span></label>
+                    <input type="text" id="LeaveTypeName" class="form-control" maxlength="100" placeholder="e.g. Casual Leave" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="LeaveTypeMax">Maximum per year</label>
+                    <input type="number" id="LeaveTypeMax" class="form-control" min="0" max="365" placeholder="Leave blank for no limit" />
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="LeaveTypePaid" checked />
+                    <label class="form-check-label" for="LeaveTypePaid">Paid leave</label>
+                </div>
+                <div id="LeaveTypeError" class="text-danger mt-2" style="display:none;"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="btnSaveLeaveType">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/Scripts/Common.js" asp-append-version="true"></script>
+    <script src="~/lib/sweetalert/dist/sweetalert.min.js"></script>
+    <script>
+        var canManage = @(ViewBag.CanManage == true ? "true" : "false");
+        var leaveTypes = [];
+
+        function esc(v) {
+            return $('<div/>').text(v === null || v === undefined ? '' : v).html();
+        }
+
+        function showModal(id) {
+            var el = document.getElementById(id);
+            if (window.bootstrap && bootstrap.Modal) { new bootstrap.Modal(el).show(); }
+            else { $('#' + id).modal('show'); }
+        }
+
+        function loadLeaveTypes() {
+            var showDeleted = $('#chkLeaveTypeDeleted').is(':checked') ? 1 : 0;
+            $('#tbLeaveTypesBody').html('<tr><td colspan="7" class="text-center text-muted">Loading...</td></tr>');
+
+            $.ajax({
+                url: '/LeaveManagement/LoadLeaveTypes',
+                type: 'GET',
+                data: { showDeleted: showDeleted },
+                dataType: 'json',
+                success: function (res) {
+                    if (!res || !res.success) {
+                        $('#tbLeaveTypesBody').html('<tr><td colspan="7" class="text-center text-danger">' + esc((res && res.message) || 'Unable to load leave types.') + '</td></tr>');
+                        return;
+                    }
+
+                    leaveTypes = res.data || [];
+                    $('#lblLeaveTypeCount').text(leaveTypes.length + ' leave type(s)');
+
+                    if (!leaveTypes.length) {
+                        $('#tbLeaveTypesBody').html('<tr><td colspan="7" class="text-center text-muted">No leave types found. Add one to start recording staff leaves.</td></tr>');
+                        return;
+                    }
+
+                    var html = '';
+                    for (var i = 0; i < leaveTypes.length; i++) {
+                        var t = leaveTypes[i];
+                        var deleted = t.RecordState === 'Deleted';
+                        var paid = (t.IsPaid === true || String(t.IsPaid) === 'true' || String(t.IsPaid) === '1');
+                        var max = parseInt(t.MaxPerYear || 0, 10);
+
+                        var action;
+                        if (deleted) {
+                            action = '<span class="text-muted small">Deleted by ' + esc(t.DeletedBy) + '<br/>' + esc(t.DeletedOn) + '</span>';
+                        } else if (canManage) {
+                            action = '<button type="button" class="btn btn-sm btn-primary me-1" title="Edit" onclick="openLeaveTypeForm(' + t.LeaveTypeID + ')"><i class="fa fa-pencil"></i></button>' +
+                                     '<button type="button" class="btn btn-sm btn-outline-danger" title="Delete" onclick="deleteLeaveType(' + t.LeaveTypeID + ')"><i class="fa fa-trash"></i></button>';
+                        } else {
+                            action = '<span class="text-muted">View only</span>';
+                        }
+
+                        html += '<tr' + (deleted ? ' class="table-warning"' : '') + '>' +
+                            '<td>' + esc(t.LeaveTypeName) + '</td>' +
+                            '<td>' + (paid ? '<span class="badge bg-success">Paid</span>' : '<span class="badge bg-secondary">Unpaid</span>') + '</td>' +
+                            '<td>' + (max > 0 ? max : '<span class="text-muted">No limit</span>') + '</td>' +
+                            '<td>' + esc(t.UsedCount) + '</td>' +
+                            '<td>' + (deleted ? '<span class="badge bg-danger">Deleted</span>' : '<span class="badge bg-success">Active</span>') + '</td>' +
+                            '<td>' + esc(t.EnteredBy) + '</td>' +
+                            '<td>' + action + '</td>' +
+                            '</tr>';
+                    }
+                    $('#tbLeaveTypesBody').html(html);
+                },
+                error: function () {
+                    $('#tbLeaveTypesBody').html('<tr><td colspan="7" class="text-center text-danger">Unable to load leave types.</td></tr>');
+                }
+            });
+        }
+
+        function openLeaveTypeForm(id) {
+            var t = null;
+            for (var i = 0; i < leaveTypes.length; i++) {
+                if (leaveTypes[i].LeaveTypeID == id) { t = leaveTypes[i]; break; }
+            }
+
+            $('#LeaveTypeID').val(t ? t.LeaveTypeID : 0);
+            $('#LeaveTypeName').val(t ? t.LeaveTypeName : '');
+            $('#LeaveTypeMax').val(t && parseInt(t.MaxPerYear || 0, 10) > 0 ? t.MaxPerYear : '');
+            $('#LeaveTypePaid').prop('checked', t ? (t.IsPaid === true || String(t.IsPaid) === 'true' || String(t.IsPaid) === '1') : true);
+            $('#LeaveTypeError').hide();
+            $('#LeaveTypeModalTitle').text(t ? 'Edit Leave Type' : 'Add Leave Type');
+            showModal('LeaveTypeModal');
+        }
+
+        $('#btnSaveLeaveType').on('click', function () {
+            var name = ($('#LeaveTypeName').val() || '').trim();
+            if (!name) { $('#LeaveTypeError').text('Please enter the leave type name.').show(); return; }
+
+            var max = $('#LeaveTypeMax').val();
+            var $btn = $(this).prop('disabled', true);
+
+            $.ajax({
+                url: '/LeaveManagement/SaveLeaveType',
+                type: 'POST',
+                data: {
+                    LeaveTypeID: $('#LeaveTypeID').val() || 0,
+                    LeaveTypeName: name,
+                    IsPaid: $('#LeaveTypePaid').is(':checked'),
+                    MaxPerYear: max === '' ? null : parseInt(max, 10)
+                },
+                dataType: 'json',
+                success: function (res) {
+                    $btn.prop('disabled', false);
+                    if (res && res.success) {
+                        $('#LeaveTypeModal').modal('hide');
+                        swal('Success', res.message, 'success');
+                        loadLeaveTypes();
+                    } else {
+                        $('#LeaveTypeError').text((res && res.message) || 'Unable to save the leave type.').show();
+                    }
+                },
+                error: function () {
+                    $btn.prop('disabled', false);
+                    $('#LeaveTypeError').text('Unable to save the leave type.').show();
+                }
+            });
+        });
+
+        function deleteLeaveType(id) {
+            swal({
+                title: 'Delete this leave type?',
+                text: 'It will no longer be selectable for new leaves. Existing records stay untouched.',
+                icon: 'warning',
+                buttons: ['Cancel', 'Delete'],
+                dangerMode: true
+            }).then(function (ok) {
+                if (!ok) return;
+                $.post('/LeaveManagement/DeleteLeaveType', { id: id }, function (res) {
+                    if (res && res.success) {
+                        swal('Deleted', res.message, 'success');
+                        loadLeaveTypes();
+                    } else {
+                        swal('Error', (res && res.message) || 'Unable to delete the leave type.', 'error');
+                    }
+                });
+            });
+        }
+
+        $(function () {
+            loadLeaveTypes();
+        });
+    </script>
+}

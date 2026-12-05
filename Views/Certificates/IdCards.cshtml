@@ -1,0 +1,210 @@
+@{
+    ViewBag.Title = "Student ID Cards";
+    var sessions = ViewBag.Sessions as List<CertificateLookup> ?? new List<CertificateLookup>();
+    var classes = ViewBag.Classes as List<CertificateLookup> ?? new List<CertificateLookup>();
+    var sections = ViewBag.Sections as List<CertificateLookup> ?? new List<CertificateLookup>();
+    bool isAdmin = User.IsInRole("Admin") || User.IsInRole("Super Admin") || User.IsInRole("SuperAdmin");
+}
+
+<div class="container-fluid p-4 bg-light">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h3 class="fw-bold text-primary mb-1"><i class="fa fa-id-card me-2"></i>Student ID Cards</h3>
+            <div class="text-muted">Generate CBSE-style identity cards for a class, section or selected students.</div>
+        </div>
+        @if (isAdmin)
+        {
+            <a href="/Certificates/Design?type=IDCARD" class="btn btn-outline-primary">
+                <i class="fa fa-paint-brush"></i> Edit ID Card Design
+            </a>
+        }
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header text-white fw-bold" style="background:#20252a;">
+            <i class="fa fa-filter"></i> Select Students
+        </div>
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label">Session</label>
+                    <select id="ddlSession" class="form-select">
+                        <option value="0">All Sessions</option>
+                        @foreach (var item in sessions)
+                        {
+                            <option value="@item.Id">@item.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Class</label>
+                    <select id="ddlClass" class="form-select">
+                        <option value="0">All Classes</option>
+                        @foreach (var item in classes)
+                        {
+                            <option value="@item.Id">@item.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Section</label>
+                    <select id="ddlSection" class="form-select">
+                        <option value="0">All Sections</option>
+                        @foreach (var item in sections)
+                        {
+                            <option value="@item.Id">@item.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Search</label>
+                    <input type="text" id="txtSearch" class="form-control" placeholder="Name or admission number" />
+                </div>
+                <div class="col-md-3">
+                    <button type="button" class="btn btn-primary w-100" id="btnLoad">
+                        <i class="fa fa-search"></i> Load Students
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="fw-bold"><span id="lblCount">0</span> student(s) loaded</div>
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                <label class="form-check mb-0">
+                    <input class="form-check-input" type="checkbox" id="chkBack" />
+                    <span class="form-check-label">Also print back side</span>
+                </label>
+                <button type="button" class="btn btn-success" id="btnGenerate" disabled>
+                    <i class="fa fa-print"></i> Generate ID Cards
+                </button>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle mb-0" id="tblStudents">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width:42px;" class="text-center">
+                                <input type="checkbox" id="chkAll" title="Select all" />
+                            </th>
+                            <th style="width:60px;">Photo</th>
+                            <th>Admission No.</th>
+                            <th>Student Name</th>
+                            <th>Class / Section</th>
+                            <th>Roll No.</th>
+                            <th>Session</th>
+                            <th>Father's Name</th>
+                            <th>Contact</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentRows">
+                        <tr><td colspan="9" class="text-center text-muted py-4">Choose filters and click <strong>Load Students</strong>.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var loaded = [];
+
+            function esc(value) {
+                return $('<div/>').text(value == null ? '' : value).html();
+            }
+
+            function photoCell(path, initials) {
+                if (path) {
+                    return '<img src="' + esc(path) + '" alt="" style="width:38px;height:44px;object-fit:cover;border:1px solid #dee2e6;border-radius:4px;" />';
+                }
+                return '<span class="d-inline-flex align-items-center justify-content-center" style="width:38px;height:44px;border:1px solid #dee2e6;border-radius:4px;background:#f1f3f5;font-weight:600;color:#495057;">' + esc(initials) + '</span>';
+            }
+
+            function initials(name) {
+                var parts = (name || '').trim().split(/\s+/);
+                if (!parts.length || !parts[0]) return '?';
+                if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+                return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+            }
+
+            function updateSelection() {
+                var count = $('#studentRows .row-check:checked').length;
+                $('#btnGenerate').prop('disabled', count === 0);
+                $('#chkAll').prop('checked', loaded.length > 0 && count === loaded.length);
+            }
+
+            function loadStudents() {
+                $('#studentRows').html('<tr><td colspan="9" class="text-center text-muted py-4">Loading...</td></tr>');
+                $('#btnGenerate').prop('disabled', true);
+                $.ajax({
+                    url: '/Certificates/GetIdCardStudents',
+                    type: 'GET',
+                    data: {
+                        sessionId: $('#ddlSession').val() || 0,
+                        classId: $('#ddlClass').val() || 0,
+                        sectionId: $('#ddlSection').val() || 0,
+                        search: $('#txtSearch').val() || ''
+                    },
+                    success: function (res) {
+                        loaded = (res && res.success) ? (res.data || []) : [];
+                        $('#lblCount').text(loaded.length);
+                        if (!loaded.length) {
+                            $('#studentRows').html('<tr><td colspan="9" class="text-center text-muted py-4">' +
+                                esc((res && res.message) || 'No active students found for these filters.') + '</td></tr>');
+                            updateSelection();
+                            return;
+                        }
+                        var html = '';
+                        for (var i = 0; i < loaded.length; i++) {
+                            var s = loaded[i];
+                            html += '<tr>' +
+                                '<td class="text-center"><input type="checkbox" class="form-check-input row-check" value="' + s.admissionId + '" /></td>' +
+                                '<td>' + photoCell(s.photoPath, initials(s.studentName)) + '</td>' +
+                                '<td>' + esc(s.admissionNumber) + '</td>' +
+                                '<td class="fw-semibold">' + esc(s.studentName) + '</td>' +
+                                '<td>' + esc(s.classSection) + '</td>' +
+                                '<td>' + esc(s.rollNo) + '</td>' +
+                                '<td>' + esc(s.sessionName) + '</td>' +
+                                '<td>' + esc(s.fatherName) + '</td>' +
+                                '<td>' + esc(s.contactNo) + '</td>' +
+                                '</tr>';
+                        }
+                        $('#studentRows').html(html);
+                        updateSelection();
+                    },
+                    error: function () {
+                        loaded = [];
+                        $('#lblCount').text('0');
+                        $('#studentRows').html('<tr><td colspan="9" class="text-center text-danger py-4">Unable to load students. Please try again.</td></tr>');
+                        updateSelection();
+                    }
+                });
+            }
+
+            $('#btnLoad').on('click', loadStudents);
+            $('#txtSearch').on('keydown', function (e) {
+                if (e.key === 'Enter') { e.preventDefault(); loadStudents(); }
+            });
+
+            $('#chkAll').on('change', function () {
+                $('#studentRows .row-check').prop('checked', this.checked);
+                updateSelection();
+            });
+
+            $(document).on('change', '#studentRows .row-check', updateSelection);
+
+            $('#btnGenerate').on('click', function () {
+                var ids = $('#studentRows .row-check:checked').map(function () { return this.value; }).get();
+                if (!ids.length) { return; }
+                var url = '/Certificates/PrintIdCards?ids=' + encodeURIComponent(ids.join(',')) +
+                    '&back=' + ($('#chkBack').is(':checked') ? 'true' : 'false');
+                window.open(url, '_blank');
+            });
+        })();
+    </script>
+}

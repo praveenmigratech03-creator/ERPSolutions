@@ -1,0 +1,185 @@
+@{
+    ViewBag.Title = "Per Km Charges";
+}
+
+<div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+    <strong id="ptag"> </strong>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Per Km Charges</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+    <div class="widget-body panel-body">
+        <div class="card">
+            <h5 class="card-header">Transport Rate Per Kilometer</h5>
+            <div class="card-body">
+                <p class="text-muted mb-3">
+                    Set the charge for one kilometer. Pickup Point Master then calculates
+                    <strong>Transport Fees = Distance (Km) &times; Rate per Km</strong> automatically
+                    (you can still override the fee per pickup point).
+                </p>
+
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        <label class="form-label" for="RatePerKm">Rate per Km (&#8377;)</label>
+                        <input id="RatePerKm" name="RatePerKm" class="form-control" type="number" min="0" step="0.01"
+                               placeholder="e.g. 12.50" data-parsley-required="true" data-parsley-type="number" />
+                        <small class="text-muted" id="RatePerKmHint">No rate set for this school yet.</small>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        <label class="form-label" for="KmPreviewDistance">Try it: Distance (Km)</label>
+                        <input id="KmPreviewDistance" class="form-control" type="number" min="0" step="0.01" placeholder="e.g. 5.5" />
+                        <small class="text-muted">Calculated fee appears next to it.</small>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        <label class="form-label">Calculated Transport Fees</label>
+                        <input id="KmPreviewFee" class="form-control" type="text" readonly placeholder="Distance &times; Rate" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <h5 class="card-header">School / Route Origin</h5>
+            <div class="card-body">
+                <p class="text-muted mb-3">
+                    The pickup-point distance is measured from this address. The free
+                    <strong>OpenStreetMap</strong> geocoder finds the place and the
+                    <strong>OSRM</strong> router returns the driving distance in kilometers.
+                </p>
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-9 form-group">
+                        <label class="form-label" for="TransportOriginAddress">School Address</label>
+                        <input id="TransportOriginAddress" class="form-control" maxlength="500"
+                               placeholder="e.g. Nice Preparatory Public School, Sector 56, Noida" />
+                        <small class="text-muted" id="TransportOriginHint">No origin address saved yet.</small>
+                    </div>
+                    <div class="col-md-3 form-group">
+                         <label class="form-label">Click To Save</label>
+                        <button type="button" class="btn btn-outline-primary w-100" id="btnSaveTransportOrigin" onclick="SaveTransportOrigin()">
+                            <i class="fa fa-map-marker-alt"></i> Save Origin
+                        </button>
+                        <small class="text-muted" id="TransportOriginHint">Save Origin For calculation.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <br />
+        <footer>
+            <div class="row">
+                <div class="col-sm-12">
+                    <center>
+                        <button class="btn btn-primary" id="btnSaveKmRate" type="button" onclick="SavePerKmRate()">
+                            <i class="fa fa-save"></i> Save
+                        </button>
+                        <button class="btn btn-default float-right" type="button" onclick="ResetKmRateForm()">
+                            Clear
+                        </button>
+                    </center>
+                </div>
+            </div>
+        </footer>
+    </div>
+</div>
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Current Setting</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+    <div class="panel-body">
+        <div class="table-responsive">
+            <table class="table table-hover" id="KmRateDetails">
+                <thead>
+                    <tr>
+                        <th>Rate per Km (&#8377;)</th>
+                        <th>Entered By</th>
+                        <th>Entered Date</th>
+                        <th>Last Modified By</th>
+                        <th>Last Modified Date</th>
+                    </tr>
+                </thead>
+                <tbody id="tbKmRate"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/js/Scripts/Transport.js" asp-append-version="true"></script>
+<script src="~/plugins/parsleyjs/dist/parsley.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        Pace.stop();
+        LoadPerKmRate();
+        LoadTransportOrigin();
+        $('#RatePerKm, #KmPreviewDistance').on('input', function () { RenderKmPreview(); });
+    });
+
+    function LoadTransportOrigin() {
+        $.ajax({
+            url: '/Transport/GetTransportOrigin',
+            type: 'GET',
+            dataType: 'json',
+            success: function (data) {
+                var rows = (typeof data === 'string') ? JSON.parse(data) : data;
+                if (rows && rows.length && rows[0].OriginAddress) {
+                    $('#TransportOriginAddress').val(rows[0].OriginAddress);
+                    $('#TransportOriginHint').text('Located at ' + (rows[0].Latitude || '?') + ', ' + (rows[0].Longitude || '?') +
+                        (rows[0].UpdatedOn ? ' - updated ' + rows[0].UpdatedOn : ''));
+                } else {
+                    $('#TransportOriginHint').text('No origin address saved yet.');
+                }
+            },
+            error: function () { $('#TransportOriginHint').text('Unable to load the saved origin address.'); }
+        });
+    }
+
+    function SaveTransportOrigin() {
+        var address = ($('#TransportOriginAddress').val() || '').trim();
+        if (!address) {
+            alert('Please enter the school address.');
+            return;
+        }
+
+        var $btn = $('#btnSaveTransportOrigin').prop('disabled', true);
+        $('#TransportOriginHint').text('Locating the address...');
+
+        $.ajax({
+            url: '/Transport/SaveTransportOrigin',
+            type: 'POST',
+            data: { address: address },
+            dataType: 'json',
+            success: function (res) {
+                $btn.prop('disabled', false);
+                if (res && res.success) {
+                    $('#TransportOriginHint').text(res.message + ' Found: ' + res.displayName);
+                } else {
+                    $('#TransportOriginHint').text('Origin not saved.');
+                    alert((res && res.message) || 'Unable to save the origin address.');
+                }
+            },
+            error: function () {
+                $btn.prop('disabled', false);
+                $('#TransportOriginHint').text('Origin not saved.');
+                alert('Unable to save the origin address. Please try again.');
+            }
+        });
+    }
+
+    function ResetKmRateForm() {
+        $('#RatePerKm').val('');
+        $('#KmPreviewDistance').val('');
+        $('#KmPreviewFee').val('');
+        LoadPerKmRate();
+    }
+</script>

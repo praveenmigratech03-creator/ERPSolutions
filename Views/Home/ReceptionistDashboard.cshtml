@@ -1,0 +1,81 @@
+﻿@{
+	ViewData["Title"] = "Receptionist Dashboard";
+}
+@section Scripts {
+	<script src="~/lib/gritter/js/jquery.gritter.js"></script>
+}
+
+<!-- BEGIN breadcrumb -->
+<ol class="breadcrumb float-xl-end">
+	<li class="breadcrumb-item"><a href="javascript:;">Home</a></li>
+	<li class="breadcrumb-item active">Receptionist Dashboard</li>
+</ol>
+<!-- END breadcrumb -->
+<!-- BEGIN page-header -->
+<h1 class="page-header">Receptionist Dashboard</h1>
+<!-- END page-header -->
+
+<div class="alert alert-primary">
+    <i class="fa fa-concierge-bell me-2"></i> Welcome, Receptionist! Manage enquiries, visitors and registrations here.
+</div>
+
+<!-- BEGIN row -->
+<div class="row">
+	<!-- BEGIN col-3 -->
+	<div class="col-xl-3 col-md-6">
+		<div class="widget widget-stats bg-teal" onclick="window.location='/Enquiry/Index';">
+			<div class="stats-icon"><i class="fa fa-clipboard-list"></i></div>
+			<div class="stats-info">
+				<h4>NEW ENQUIRIES</h4>
+				<p>24</p>
+			</div>
+			<div class="stats-link">
+				<a href="javascript:;">View Detail <i class="fa fa-arrow-alt-circle-right"></i></a>
+			</div>
+		</div>
+	</div>
+	<!-- END col-3 -->
+	<!-- BEGIN col-3 -->
+	<div class="col-xl-3 col-md-6">
+		<div class="widget widget-stats bg-blue" onclick="window.location='/StudentManagement/StudentDetail';">
+			<div class="stats-icon"><i class="fa fa-user-plus"></i></div>
+			<div class="stats-info">
+				<h4>TODAY'S REGISTRATIONS</h4>
+				<p>8</p>
+			</div>
+			<div class="stats-link">
+				<a href="javascript:;">View Detail <i class="fa fa-arrow-alt-circle-right"></i></a>
+			</div>
+		</div>
+	</div>
+	<!-- END col-3 -->
+	<!-- BEGIN col-3 -->
+	<div class="col-xl-3 col-md-6">
+		<div class="widget widget-stats bg-orange" onclick="window.location='/Enquiry/FollowUp';">
+			<div class="stats-icon"><i class="fa fa-phone"></i></div>
+			<div class="stats-info">
+				<h4>FOLLOW-UPS</h4>
+				<p>15</p>
+			</div>
+			<div class="stats-link">
+				<a href="javascript:;">View Detail <i class="fa fa-arrow-alt-circle-right"></i></a>
+			</div>
+		</div>
+	</div>
+	<!-- END col-3 -->
+	<!-- BEGIN col-3 -->
+	<div class="col-xl-3 col-md-6">
+		<div class="widget widget-stats bg-green">
+			<div class="stats-icon"><i class="fa fa-handshake"></i></div>
+			<div class="stats-info">
+				<h4>VISITORS TODAY</h4>
+				<p>32</p>
+			</div>
+			<div class="stats-link">
+				<a href="javascript:;">View Detail <i class="fa fa-arrow-alt-circle-right"></i></a>
+			</div>
+		</div>
+	</div>
+	<!-- END col-3 -->
+</div>
+<!-- END row -->

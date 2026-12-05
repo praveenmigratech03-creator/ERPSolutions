@@ -1,0 +1,974 @@
+﻿@* @using System.Data
+
+@model ERPSolutions.Models.FeeType
+@{
+    ViewBag.Title = "Fee Type Master";
+}
+
+
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE">
+        <strong>Error!</strong> @TempData["Errormsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong> @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+<style>
+    .panel .panel-heading .panel-title {
+        font-size: .75rem;
+        margin: 0;
+        line-height: 1.35;
+        flex: 1;
+        color: white;
+    }
+
+    .readonly-select {
+        pointer-events: none;
+        background-color: #e9ecef;
+    }
+
+    
+</style>
+<div class="container-fluid p-4 bg-light @(ViewData.ModelState.ErrorCount > 0 ? "d-none" : "")" id="feeTypeListSection">
+
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-primary">Fee Type Management</h3>
+        <button id="btnAddFeeType" class="btn btn-primary">
+            ➕ Add Fee Type
+        </button>
+    </div>
+
+    <!-- Search -->
+    <div class="mb-3">
+        <input type="text" class="form-control w-25" placeholder="Search Fee Type">
+    </div>
+
+    <!-- Card -->
+    <div class="card shadow-sm">
+        <div class="card-header  text-white fw-bold" style="background: #20252a;">
+            Fee Type List
+        </div>
+
+
+        <div class="card-body">
+            <table class="table table-bordered align-middle text-center" id="FeeTypeDetails">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 220px;">Action</th>
+                        <th>Session</th>
+                        <th>Fee Type</th>
+                        <th>Installment</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tblFeeTypeDetail">
+                    <tr>
+                        <td>
+                            <button class="btn btn-info btn-sm text-white me-1">View</button>
+                            <button class="btn btn-warning btn-sm text-white me-1">Edit</button>
+                            <button class="btn btn-danger btn-sm">Delete</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+<div id="feeTypeSetupSection" class="@(ViewData.ModelState.ErrorCount > 0 ? "" : "d-none")">
+
+    <br />
+    <div class="col-md-2">
+
+        <button id="btnBack" class="btn btn-secondary mb-3">
+            ⬅ Back
+        </button>
+    </div>
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+        <strong id="ptag"> </strong>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Fee Type Master</h4>
+          
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+            
+        
+    <div class="widget-body panel-body">
+            <form asp-controller="FeesManagement" id="FeeTypeM"
+          asp-action="FeeType"
+          method="post"
+          class="row g-3">
+
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" asp-for="FeeTypeId" />
+        <!-- FeeType fields -->
+               
+        <div class="col-md-4">
+                    <label asp-for="AcademicSessionId" class="form-label required" style="display:none;"></label>
+            <input type="hidden" asp-for="AcademicSessionId" />
+        </div>
+
+        <div class="col-md-4">
+                    <label asp-for="FeeTypeName" class="form-label required"></label>
+                    <input asp-for="FeeTypeName" class="form-control" placeholder="Enter Fee Type" />
+                    <span asp-validation-for="FeeTypeName" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="InstallmentTypeId"></label>
+            <select asp-for="InstallmentTypeId"
+                          asp-items="@(new Microsoft.AspNetCore.Mvc.Rendering.SelectList(Model.InstallmentTypeLists, "InstallmentTypeId", "InstallmentTypeName"))"
+                            class="form-select">
+                <option value="">Select</option>
+            </select>
+                    <span asp-validation-for="InstallmentTypeId" class="text-danger"></span>
+        </div>
+        <div class="col-12">
+                    <button type="submit" id="btnSave"
+                    name="FormCommand"
+                    value="Save"
+                    class="btn btn-primary">
+                Save
+            </button>
+                    <button class="btn btn-warning" id="btnUpdate" name="FormCommand" value="Update" type="submit" style="display:none">Update</button>
+
+                    <button class="btn btn-default float-right" type="reset" onclick="Clear()" id="btClear">Clear</button>
+        </div>
+        <!-- ✅ Installments table INSIDE same form -->
+            <div id="divInstalldetail" style="display:none">
+            <div class="panel-heading" style="background: #20252a;">
+                <h4 class="panel-title">Create Installments (Monthly)</h4>
+                <div class="panel-heading-btn">
+                    <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+                </div>
+            </div>
+        <div class="col-12 mt-3">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Installment Name</th>
+                        <th>Due Date</th>
+                        <th>Invoice Date</th>
+                    </tr>
+                </thead>
+                <tbody id="tbInstallments">
+                    <!-- JS rows -->
+                </tbody>
+            </table>
+        </div>
+            </div>
+
+    </form>
+    </div>
+    </div>
+    </div>
+<div class="modal fade" id="viewFeeTypeModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+        
+
+
+            <div class="card-header d-flex justify-content-between align-items-center text-white fw-bold" style="background:#20252a;">
+                <span>Fee Type Details (View Only)</span>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            
+
+            <div class="modal-body">
+
+                <!-- Header Info -->
+                <table class="table table-bordered">
+                    <tr>
+                        <th width="30%">Academic Session</th>
+                        <td id="lblSession"></td>
+                    </tr>
+                    <tr>
+                        <th>Fee Type</th>
+                        <td id="lblFeeType"></td>
+                    </tr>
+                    <tr>
+                        <th>Installment Type</th>
+                        <td id="lblInstallType"></td>
+                    </tr>
+                </table>
+
+                
+                <div class="card-header  text-white fw-bold" style="background: #20252a;">
+                    Monthly Installments</div>
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Installment Name</th>
+                            <th>Due Date</th>
+                            <th>Invoice Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tblViewInstallments">
+                        <!-- JS Bind -->
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- include the script (place after jQuery) -->
+<script src="~/js/Scripts/FeesManagement.js"></script>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+         $(document).ready(function () {
+        Pace.stop();
+
+           loadFeeType();
+
+        $(function () {
+            setTimeout(function () { $('.TEXTMESAGE').fadeOut('fast'); }, 5000);
+        });
+         
+         })
+
+        $('#btnAddFeeType').on('click', function () {
+             $('form')[0].reset();
+            $('#feeTypeListSection').addClass('d-none');
+            $('#feeTypeSetupSection').removeClass('d-none');
+        });
+
+                $('#btnBack, #btnCancel').on('click', function () {
+
+            // 1️⃣ Hide form & show list
+            $('#feeTypeSetupSection').addClass('d-none');
+            $('#feeTypeListSection').removeClass('d-none');
+
+            // 2️⃣ Reset form fields
+            $('#FeeTypeM')[0].reset();
+
+            // 3️⃣ Clear hidden fields
+            $('#FeeTypeId').val('');
+
+            // 4️⃣ Remove validation messages (MVC + jQuery validation)
+            $('.field-validation-error').empty();
+            $('.input-validation-error').removeClass('input-validation-error');
+            $('.validation-summary-errors').empty();
+
+            // 5️⃣ Clear dynamic installments table
+            $('#tbInstallments').empty();
+
+            // 6️⃣ Hide installment section
+            $('#divInstalldetail').hide();
+
+            // 7️⃣ Reset InstallmentType readonly / disabled state
+            $('#InstallmentTypeId')
+                .removeClass('readonly-select')
+                .prop('disabled', false);
+                $('#AcademicSessionId')
+                .removeClass('readonly-select')
+                .prop('disabled', false);
+
+            // 8️⃣ Reset buttons
+            $('#btnSave').show();
+            $('#btnUpdate').hide();
+        });
+
+               $("#chkInAll, #chkInParticular").on("click", function (e) {
+
+            var feeTypeId = $("#FeeTypeId").val();
+
+            if (!feeTypeId || feeTypeId === "") {
+                e.preventDefault(); // checkbox ko check hone se roko
+
+                $('#showp').show();
+                $('#ptag').html('⚠️ Please select Fee Type first.');
+
+                // extra safety
+                $(this).prop("checked", false);
+                return false;
+            }
+        });
+
+    </script>
+} *@
+
+
+@using System.Data
+@using ERPSolutions.Models
+
+@model ERPSolutions.Models.FeeType
+@{
+    ViewBag.Title = "Fee Type Master";
+
+    var classList = (Model.ClassMasterList != null && Model.ClassMasterList.Any())
+        ? Model.ClassMasterList.ToList()
+        : new List<ClassFeeMappingVM>
+        {
+            new ClassFeeMappingVM { ClassId = 1,  ClassName = "1st"  },
+            new ClassFeeMappingVM { ClassId = 2,  ClassName = "2nd"  },
+            new ClassFeeMappingVM { ClassId = 3,  ClassName = "3rd"  },
+            new ClassFeeMappingVM { ClassId = 4,  ClassName = "4th"  },
+            new ClassFeeMappingVM { ClassId = 5,  ClassName = "5th"  },
+            new ClassFeeMappingVM { ClassId = 6,  ClassName = "6th"  },
+            new ClassFeeMappingVM { ClassId = 7,  ClassName = "7th"  },
+            new ClassFeeMappingVM { ClassId = 8,  ClassName = "8th"  },
+            new ClassFeeMappingVM { ClassId = 9,  ClassName = "9th"  },
+            new ClassFeeMappingVM { ClassId = 10, ClassName = "10th" },
+        };
+
+    var monthLabels = new[] { "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC", "JAN", "FEB", "MAR" };
+}
+
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE">
+        <strong>Error!</strong> @TempData["Errormsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong> @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="container-fluid p-2 p-md-4 @(ViewData.ModelState.ErrorCount > 0 ? "d-none" : "")" id="feeTypeListSection">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 mb-md-4">
+        <h3 class="fw-bold text-primary mb-0 flex-fill flex-md-grow-0">Fee Structure Listing</h3>
+        <button id="btnAddFeeType" class="btn btn-primary flex-shrink-0">
+            <i class="fa fa-plus"></i> Add Fee Type
+        </button>
+    </div>
+
+    <!-- Card -->
+    <div class="card shadow-sm">
+        <div class="card-header d-flex flex-wrap align-items-center gap-2 text-white fw-bold" style="background:#20252a;">
+            <span class="me-auto">Fee Type List</span>
+
+            <!-- Session from topbar cookie -->
+            <input type="hidden" id="ddlSessionFilter" value="" />
+
+            <select class="form-select form-select-sm w-auto flex-shrink-0" id="ddlClassFilter">
+                <option value="all">All Classes</option>
+                @foreach (var cls in classList)
+                {
+                    <option value="@cls.ClassId">@cls.ClassName</option>
+                }
+            </select>
+
+            <div class="input-group input-group-sm flex-fill" style="min-width:150px; max-width:320px;">
+                <span class="input-group-text"><i class="fa fa-search"></i></span>
+                <input type="text" class="form-control" id="txtSearchFeeType" placeholder="Search fee type...">
+            </div>
+
+            <div class="d-flex gap-2 flex-shrink-0">
+                <button type="button" class="btn btn-sm btn-outline-light" id="btnExportExcel" title="Export to Excel">
+                    <i class="fa fa-file-excel"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-light" id="btnExportPdf" title="Export to PDF">
+                    <i class="fa fa-file-pdf"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-light" id="btnPrintListing" title="Print">
+                    <i class="fa fa-print"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle text-center mb-0" id="FeeTypeDetails">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="min-width:160px; text-align:left;">Fee Type</th>
+                            @foreach (var m in monthLabels)
+                            {
+                                <th>@m</th>
+                            }
+                            <th>Annual</th>
+                            <th style="width:110px;">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <!-- Body is built entirely by JS (renderFeeTypeGrid) from
+                         GetFeeType?sessionId=X -->
+                    <tbody id="tblFeeTypeDetail">
+                        <tr>
+                            <td colspan="@(monthLabels.Length + 2)" class="text-center text-muted py-3">
+                                Loading...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="feeTypeSetupSection" class="@(ViewData.ModelState.ErrorCount > 0 ? "" : "d-none")">
+
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+        <strong id="ptag"> </strong>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center text-white fw-bold" style="background:#20252a;">
+            <span>Add Student Fees</span>
+            <button type="button" id="btnBack" class="btn btn-sm btn-outline-light">
+                <i class="fa fa-arrow-left"></i> Back
+            </button>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-controller="FeesManagement" id="FeeTypeM" asp-action="FeeType" method="post">
+
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" asp-for="FeeTypeId" />
+
+                <!-- Session from topbar cookie (hidden) -->
+                <input type="hidden" name="AcademicSessionId" id="ddlWizardSession" />
+
+                <!-- ============ STEP 1: Fee types & amounts ============ -->
+                <h5 class="fw-bold text-primary mb-3">Step 1 — Fee types &amp; amounts</h5>
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div id="feeTypeRows">
+                            <div class="row g-2 align-items-center mb-2 feeTypeRow">
+                                <div class="col">
+                                    <select name="FeeAmounts[0].FeeTypeId" class="form-select feeTypeSelect">
+                                        <option value="">— Select fee type —</option>
+                                        @if (Model.FeeTypeMasterList != null)
+                                        {
+                                            @foreach (var ft in Model.FeeTypeMasterList)
+                                            {
+                                                var isDisabled = ft.FeeTypeName != null &&
+                                                    ((ft.FeeTypeName.ToLower().Contains("transport")) ||
+                                                     (ft.FeeTypeName.ToLower().Contains("registration")));
+                                                if (isDisabled)
+                                                {
+                                                    <option value="@ft.FeeTypeId" disabled>@ft.FeeTypeName (Disabled)</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@ft.FeeTypeId">@ft.FeeTypeName</option>
+                                                }
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="number" step="0.01" min="0" name="FeeAmounts[0].Amount" class="form-control" placeholder="Amount" />
+                                </div>
+                                <div class="col-auto">
+                                    <button type="button" class="btn btn-outline-danger btn-sm btn-remove-row" title="Remove" style="visibility:hidden;">
+                                        <i class="fa fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" id="btnAddFeeTypeRow" class="btn btn-outline-primary btn-sm mt-2">
+                            <i class="fa fa-plus"></i> Add another fee type
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ============ STEP 2: Select months ============ -->
+                <h5 class="fw-bold text-primary mb-3">Step 2 — Select months</h5>
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <a href="javascript:void(0)" id="lnkSelectAllMonths">Select all</a>
+                            <a href="javascript:void(0)" id="lnkClearAllMonths">Clear all</a>
+                            <button type="button" class="btn btn-sm btn-outline-primary ms-auto" id="lnkEveryMonth">
+                                Every month (Apr - Mar)
+                            </button>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2" id="monthGrid">
+                            @{
+                                var months = new[] { "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar" };
+                            }
+                            @for (int i = 0; i < months.Length; i++)
+                            {
+                                <button type="button" class="btn btn-outline-secondary month-btn" data-month="@(i + 1)">@months[i]</button>
+                            }
+                        </div>
+                        <div id="monthHiddenInputs"></div>
+                    </div>
+                </div>
+
+                <!-- ============ STEP 3: Applicable classes ============ -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-primary mb-0">Step 3 — Applicable classes</h5>
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="chkAllClasses" />
+                        <label class="form-check-label fw-bold" for="chkAllClasses">All classes</label>
+                    </div>
+                </div>
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row" id="classGrid">
+                            @foreach (var cls in classList)
+                            {
+                                <div class="col-md-2 col-sm-3 col-4 mb-2">
+                                    <div class="form-check border rounded p-2">
+                                        <input type="checkbox" class="form-check-input classCheckbox" name="SelectedClasses" value="@cls.ClassId" id="cls_@cls.ClassId" />
+                                        <label class="form-check-label" for="cls_@cls.ClassId">@cls.ClassName</label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <button type="submit" id="btnSave" name="FormCommand" value="Save" class="btn btn-primary">Save Fee Structure</button>
+                    <button class="btn btn-warning" id="btnUpdate" name="FormCommand" value="Update" type="submit" style="display:none">Update</button>
+                    <button type="button" class="btn btn-outline-secondary" id="btClear">Reset Form</button>
+                    <button type="button" class="btn btn-outline-secondary ms-auto" id="btnGoListing">
+                        <i class="fa fa-list"></i> Fees Listing
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- include the script (place after jQuery) -->
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/js/Scripts/Common.js"></script>
+<script src="~/js/Scripts/FeesManagement.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        let feeRowIndex = 1;
+        var monthCols = ["APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC","JAN","FEB","MAR"];
+
+        $(document).ready(function () {
+            if (typeof Pace !== 'undefined') { Pace.stop(); }
+
+            setTimeout(function () { $('.TEXTMESAGE').fadeOut('fast'); }, 5000);
+
+            // Set session from topbar cookie
+            var cookieSessionId = getCookie('SelectedSessionId');
+            if (cookieSessionId) {
+                $('#ddlSessionFilter').val(cookieSessionId);
+                $('#AcademicSessionId').val(cookieSessionId);
+                $('#ddlWizardSession').val(cookieSessionId);
+            }
+
+            // Initial grid load using topbar session
+            loadFeeTypeGridForSession(cookieSessionId || $('#ddlSessionFilter').val());
+        });
+
+        $('#btnAddFeeType').on('click', function () {
+            $('#feeTypeListSection').addClass('d-none');
+            $('#feeTypeSetupSection').removeClass('d-none');
+            // Set wizard session from topbar cookie
+            var cookieSessionId = getCookie('SelectedSessionId');
+            if (cookieSessionId) $('#ddlWizardSession').val(cookieSessionId);
+        });
+
+        function loadFeeTypeGridForSession(sessionId) {
+            $('#tblFeeTypeDetail').html(
+                '<tr><td colspan="' + (monthCols.length + 2) + '" class="text-center text-muted py-3">Loading...</td></tr>'
+            );
+
+            $.ajax({
+                url: '/FeesManagement/GetFeeType',
+                type: 'GET',
+                data: { sessionId: sessionId },
+                success: function (response) {
+                    var rows = typeof response === 'string' ? JSON.parse(response) : response;
+                    renderFeeTypeGrid(rows || []);
+                },
+                error: function () {
+                    renderFeeTypeGrid([]);
+                }
+            });
+        }
+
+        function renderFeeTypeGrid(rows) {
+            var $tbody = $('#tblFeeTypeDetail');
+            $tbody.empty();
+
+            if (!rows.length) {
+                $tbody.append(
+                    '<tr><td colspan="' + (monthCols.length + 2) + '" class="text-center text-muted py-3">' +
+                    'No fee structure found for this session.</td></tr>'
+                );
+                return;
+            }
+
+            var groups = {};
+            rows.forEach(function (r) {
+                var key = r.ClassId;
+                if (!groups[key]) groups[key] = { className: r.ClassName, items: [] };
+                groups[key].items.push(r);
+            });
+
+            Object.keys(groups).forEach(function (classId) {
+                var grp = groups[classId];
+
+                $tbody.append(
+                    '<tr class="table-secondary fw-bold classGroupRow" data-class="' + grp.className + '">' +
+                    '<td colspan="' + (monthCols.length + 2) + '" style="text-align:left;">' +
+                    '<span class="badge bg-primary me-2">' + grp.className + '</span>' +
+                    grp.items.length + ' fee type(s)</td></tr>'
+                );
+
+                var monthTotals = monthCols.map(function () { return 0; });
+                var annualTotal = 0;
+
+                grp.items.forEach(function (item) {
+                    var rowHtml = '<tr class="feeRowItem" data-class="' + grp.className +
+                        '" data-feetype="' + (item.FeeTypeName || '').toLowerCase() +
+                        '" data-fee-type-id="' + item.FeeTypeId +
+                        '" data-class-id="' + item.ClassId + '">' +
+                        '<td style="text-align:left;">' + (item.FeeTypeName || '') + '</td>';
+
+                    var annual = 0;
+                    monthCols.forEach(function (col, i) {
+                        var raw = item[col];
+                        var amt = (raw === null || raw === undefined || raw === '') ? null : parseFloat(raw);
+                        if (amt) {
+                            monthTotals[i] += amt;
+                            annual += amt;
+                        }
+                        rowHtml += '<td>' + (amt ? '₹' + amt.toLocaleString('en-IN') : '—') + '</td>';
+                    });
+
+                    annualTotal += annual;
+                    rowHtml += '<td class="fw-bold">₹' + annual.toLocaleString('en-IN') + '</td>';
+                    rowHtml += '<td>' +
+                        '<button class="btn btn-outline-primary btn-sm me-1 btnEditFeeType" title="Edit" ' +
+                        'data-fee-type-id="' + item.FeeTypeId + '" data-class-id="' + item.ClassId + '"><i class="fa fa-pen"></i></button>' +
+                        '<button class="btn btn-outline-danger btn-sm btnDeleteFeeType" title="Delete" ' +
+                        'data-fee-type-id="' + item.FeeTypeId + '" data-class-id="' + item.ClassId + '"><i class="fa fa-trash"></i></button>' +
+                        '</td></tr>';
+
+                    $tbody.append(rowHtml);
+                });
+
+                var totalRowHtml = '<tr class="table-dark text-white fw-bold monthlyTotalRow" data-class="' + grp.className + '">' +
+                    '<td style="text-align:left;"><i class="fa fa-book"></i> Monthly Total</td>';
+                monthTotals.forEach(function (t) {
+                    totalRowHtml += '<td>' + (t > 0 ? '₹' + t.toLocaleString('en-IN') : '—') + '</td>';
+                });
+                totalRowHtml += '<td>₹' + annualTotal.toLocaleString('en-IN') + '</td><td></td></tr>';
+                $tbody.append(totalRowHtml);
+            });
+
+            applyListingFilters();
+        }
+
+        // ---------- Edit (session-aware) ----------
+        $(document).on('click', '.btnEditFeeType', function () {
+            var feeTypeId = $(this).data('fee-type-id');
+            var classId = $(this).data('class-id');
+            var sessionId = $('#ddlSessionFilter').val();
+
+            $.ajax({
+                url: '/FeesManagement/GetFeeTypeWizardById',
+                type: 'GET',
+                data: { feeTypeId: feeTypeId, classId: classId, academicSessionId: sessionId },
+                success: function (res) {
+                    if (!res.success) {
+                        alert(res.message || 'Record not found');
+                        return;
+                    }
+                    var d = res.data;
+
+                    $('#feeTypeListSection').addClass('d-none');
+                    $('#feeTypeSetupSection').removeClass('d-none');
+
+                    resetWizardForm();
+
+                    // FIX: top-level hidden FeeTypeId field was never being set here on Edit —
+                    // it stayed empty/0, which caused "Cannot insert NULL into column FeeTypeId" on Update.
+                    $('input[name=FeeTypeId]').val(d.feeTypeId);
+
+                    $('#ddlWizardSession').val(d.academicSessionId);
+                    $('#feeTypeRows select.feeTypeSelect').first().val(d.feeTypeId);
+                    $('#feeTypeRows input[type=number]').first().val(d.amount);
+
+                    (d.months || []).forEach(function (m) {
+                        $('.month-btn[data-month="' + m + '"]').addClass('active btn-primary').removeClass('btn-outline-secondary');
+                    });
+                    syncMonthHiddenInputs();
+
+                    $('.classCheckbox[value="' + classId + '"]').prop('checked', true);
+
+                    $('#btnSave').hide();
+                    $('#btnUpdate').show();
+                },
+                error: function () {
+                    alert('Failed to load record for edit.');
+                }
+            });
+        });
+
+        // ---------- Delete (session-aware) ----------
+        $(document).on('click', '.btnDeleteFeeType', function () {
+            if (!confirm('Delete this fee type row?')) return;
+
+            var feeTypeId = $(this).data('fee-type-id');
+            var classId = $(this).data('class-id');
+            var sessionId = $('#ddlSessionFilter').val();
+
+            $.ajax({
+                url: '/FeesManagement/DeleteFeeTypeWizard',
+                type: 'POST',
+                data: { feeTypeId: feeTypeId, classId: classId, academicSessionId: sessionId },
+                success: function (res) {
+                    if (res.success) {
+                        loadFeeTypeGridForSession(sessionId);
+                    } else {
+                        alert(res.message || 'Delete failed');
+                    }
+                },
+                error: function () {
+                    alert('Delete failed.');
+                }
+            });
+        });
+
+        // ---------- Listing: class filter + search ----------
+        function applyListingFilters() {
+            var selectedClass = $('#ddlClassFilter option:selected').text().trim().toLowerCase();
+            var isAll = $('#ddlClassFilter').val() === 'all';
+            var searchText = $('#txtSearchFeeType').val().trim().toLowerCase();
+
+            $('#tblFeeTypeDetail .classGroupRow, #tblFeeTypeDetail .feeRowItem, #tblFeeTypeDetail .monthlyTotalRow').each(function () {
+                var rowClass = ($(this).data('class') || '').toString().toLowerCase();
+                var classMatch = isAll || rowClass === selectedClass;
+                $(this).toggle(classMatch);
+            });
+
+            if (searchText !== '') {
+                $('#tblFeeTypeDetail .feeRowItem').each(function () {
+                    var feeType = ($(this).data('feetype') || '').toString();
+                    var classMatch = $(this).is(':visible') || isAll;
+                    $(this).toggle(classMatch && feeType.indexOf(searchText) > -1);
+                });
+            }
+        }
+
+        $('#ddlClassFilter, #txtSearchFeeType').on('change keyup', function () {
+            applyListingFilters();
+        });
+
+        $('#btnPrintListing').on('click', function () {
+            printListingTable();
+        });
+
+        $('#btnExportExcel').on('click', function () {
+            exportListingToExcel();
+        });
+
+        $('#btnExportPdf').on('click', function () {
+            exportListingToPdf();
+        });
+
+        function collectListingTableData() {
+            var head = ['Fee Type'];
+            $('#FeeTypeDetails thead th').each(function (i) {
+                var text = $(this).text().trim();
+                if (i > 0 && text !== 'Actions') head.push(text);
+            });
+
+            var body = [];
+            $('#tblFeeTypeDetail tr').each(function () {
+                if ($(this).css('display') === 'none') return;
+
+                var $row = $(this);
+                var rowData = [];
+
+                if ($row.hasClass('classGroupRow')) {
+                    rowData.push($row.find('td').text().replace(/\s+/g, ' ').trim());
+                    body.push(rowData);
+                    return;
+                }
+
+                $row.find('td').each(function (i, td) {
+                    if ($(td).find('.btn').length > 0) return;
+                    rowData.push($(td).text().trim());
+                });
+                body.push(rowData);
+            });
+
+            return { head: head, body: body };
+        }
+
+        function printListingTable() {
+            var data = collectListingTableData();
+
+            var html = '<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;font-size:12px;">';
+            html += '<thead><tr>' + data.head.map(function (h) { return '<th style="background:#20252a;color:#fff;">' + h + '</th>'; }).join('') + '</tr></thead><tbody>';
+            data.body.forEach(function (row) {
+                if (row.length === 1) {
+                    html += '<tr><td colspan="' + data.head.length + '" style="background:#e9ecef;font-weight:bold;text-align:left;">' + row[0] + '</td></tr>';
+                } else {
+                    html += '<tr>' + row.map(function (c, i) { return '<td style="text-align:' + (i === 0 ? 'left' : 'center') + ';">' + c + '</td>'; }).join('') + '</tr>';
+                }
+            });
+            html += '</tbody></table>';
+
+            var win = window.open('', '_blank');
+            win.document.write('<html><head><title>Fee Structure Listing</title></head><body>' + html + '</body></html>');
+            win.document.close();
+            win.focus();
+            win.print();
+            win.close();
+        }
+
+        function exportListingToExcel() {
+            var data = collectListingTableData();
+            var aoa = [data.head];
+            data.body.forEach(function (row) {
+                if (row.length === 1) {
+                    aoa.push([row[0]]);
+                } else {
+                    aoa.push(row);
+                }
+            });
+
+            var ws = XLSX.utils.aoa_to_sheet(aoa);
+            var wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Fee Structure');
+            XLSX.writeFile(wb, 'FeeStructureListing.xlsx');
+        }
+
+        function exportListingToPdf() {
+            var data = collectListingTableData();
+            var body = [];
+            data.body.forEach(function (row) {
+                if (row.length === 1) {
+                    var full = new Array(data.head.length).fill('');
+                    full[0] = row[0];
+                    body.push(full);
+                } else {
+                    body.push(row);
+                }
+            });
+
+            var doc = new window.jspdf.jsPDF({ orientation: 'landscape' });
+            doc.text('Fee Structure Listing', 14, 12);
+            doc.autoTable({
+                head: [data.head],
+                body: body,
+                startY: 18,
+                styles: { fontSize: 8 },
+                headStyles: { fillColor: [32, 37, 42] }
+            });
+            doc.save('FeeStructureListing.pdf');
+        }
+
+        $('#btnBack, #btnGoListing').on('click', function () {
+            $('#feeTypeSetupSection').addClass('d-none');
+            $('#feeTypeListSection').removeClass('d-none');
+            resetWizardForm();
+            loadFeeTypeGridForSession($('#ddlSessionFilter').val());
+        });
+
+        $('#btClear').on('click', function () {
+            resetWizardForm();
+        });
+
+        function resetWizardForm() {
+            $('#FeeTypeM')[0].reset();
+            $('input[name=FeeTypeId]').val('');
+            $('#ddlWizardSession').val(defaultSessionId);
+
+            $('#feeTypeRows .feeTypeRow').not(':first').remove();
+            feeRowIndex = 1;
+
+            $('.field-validation-error').empty();
+            $('.input-validation-error').removeClass('input-validation-error');
+            $('.validation-summary-errors').empty();
+
+            $('.month-btn').removeClass('active btn-primary').addClass('btn-outline-secondary');
+            $('#monthHiddenInputs').empty();
+
+            $('.classCheckbox').prop('checked', false);
+            $('#chkAllClasses').prop('checked', false);
+
+            $('#btnSave').show();
+            $('#btnUpdate').hide();
+        }
+
+        $('#btnAddFeeTypeRow').on('click', function () {
+            var $first = $('#feeTypeRows .feeTypeRow:first');
+            var $clone = $first.clone();
+
+            $clone.find('select').attr('name', 'FeeAmounts[' + feeRowIndex + '].FeeTypeId').val('');
+            $clone.find('input[type=number]').attr('name', 'FeeAmounts[' + feeRowIndex + '].Amount').val('');
+            $clone.find('.btn-remove-row').css('visibility', 'visible');
+
+            $('#feeTypeRows').append($clone);
+            feeRowIndex++;
+        });
+
+        $(document).on('click', '.btn-remove-row', function () {
+            $(this).closest('.feeTypeRow').remove();
+        });
+
+        function syncMonthHiddenInputs() {
+            $('#monthHiddenInputs').empty();
+            $('.month-btn.active').each(function () {
+                $('#monthHiddenInputs').append(
+                    '<input type="hidden" name="SelectedMonths" value="' + $(this).data('month') + '" />'
+                );
+            });
+        }
+
+        $('.month-btn').on('click', function () {
+            $(this).toggleClass('active btn-primary').toggleClass('btn-outline-secondary');
+            syncMonthHiddenInputs();
+        });
+
+        $('#lnkSelectAllMonths, #lnkEveryMonth').on('click', function () {
+            $('.month-btn').addClass('active btn-primary').removeClass('btn-outline-secondary');
+            syncMonthHiddenInputs();
+        });
+
+        $('#lnkClearAllMonths').on('click', function () {
+            $('.month-btn').removeClass('active btn-primary').addClass('btn-outline-secondary');
+            syncMonthHiddenInputs();
+        });
+
+        $('#chkAllClasses').on('change', function () {
+            $('.classCheckbox').prop('checked', $(this).is(':checked'));
+        });
+
+        $(document).on('change', '.classCheckbox', function () {
+            var total = $('.classCheckbox').length;
+            var checked = $('.classCheckbox:checked').length;
+            $('#chkAllClasses').prop('checked', total === checked);
+        });
+    </script>
+}

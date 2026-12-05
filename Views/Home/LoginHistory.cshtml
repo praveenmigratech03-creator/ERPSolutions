@@ -1,0 +1,187 @@
+@{
+    ViewData["Title"] = "Login History";
+}
+
+<style>
+    .lh-card { border: none; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); overflow: hidden; }
+    .lh-header { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; padding: 16px 24px; }
+    .lh-header h4 { margin: 0; font-weight: 700; font-size: 1.05rem; }
+    .lh-header small { opacity: 0.7; font-size: 0.78rem; }
+    .lh-body { padding: 20px; }
+    .lh-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    .lh-table th { background: #f8f9fc; color: #4a5568; font-weight: 600; padding: 10px 12px; border-bottom: 2px solid #e8ecf0; text-align: left; white-space: nowrap; }
+    .lh-table td { padding: 9px 12px; border-bottom: 1px solid #f1f3f5; color: #2d3436; vertical-align: middle; }
+    .lh-table tr:hover td { background: #f8f9fc; }
+    .badge-login { background: #d4f5e9; color: #00b894; padding: 3px 10px; border-radius: 12px; font-weight: 600; font-size: 0.72rem; }
+    .badge-logout { background: #fde2ef; color: #e74c3c; padding: 3px 10px; border-radius: 12px; font-weight: 600; font-size: 0.72rem; }
+    .badge-failed { background: #fff3cd; color: #e17055; padding: 3px 10px; border-radius: 12px; font-weight: 600; font-size: 0.72rem; }
+    .ip-cell { font-family: 'Consolas', monospace; font-size: 0.78rem; color: #6c5ce7; }
+    .time-cell { font-size: 0.78rem; color: #636e72; white-space: nowrap; }
+    .btn-clear { background: linear-gradient(135deg, #e74c3c, #c0392b); color: #fff; border: none; border-radius: 8px; padding: 7px 18px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+    .btn-clear:hover { color: #fff; transform: translateY(-1px); }
+    .stats-row { display: flex; gap: 12px; margin-bottom: 16px; }
+    .stat-box { background: #f8f9fc; border-radius: 10px; padding: 12px 16px; flex: 1; text-align: center; border: 1px solid #e8ecf0; }
+    .stat-box .num { font-size: 1.3rem; font-weight: 700; color: #667eea; }
+    .stat-box .lbl { font-size: 0.7rem; color: #8395a7; text-transform: uppercase; letter-spacing: 0.5px; }
+    .search-box { border: 2px solid #e8ecf0; border-radius: 10px; padding: 8px 14px; font-size: 0.85rem; width: 300px; max-width: 100%; }
+    .search-box:focus { border-color: #667eea; outline: none; box-shadow: 0 0 0 3px rgba(102,126,234,0.1); }
+
+    /* ---- Responsive ---- */
+    @@media (max-width: 767.98px) {
+        .lh-header { flex-wrap: wrap; row-gap: 12px; }
+        .lh-header .d-flex { width: 100%; justify-content: flex-end; }
+        .search-box { width: auto !important; flex: 1 1 200px; min-width: 0; }
+
+        .stats-row { flex-wrap: wrap; row-gap: 12px; }
+        .stat-box { flex: 1 1 calc(50% - 12px); }
+    }
+
+    @@media (max-width: 479.98px) {
+        /* very small phones: search takes the whole row, Clear Old below it */
+        .lh-header .d-flex { flex-wrap: wrap; row-gap: 8px; }
+        .search-box { flex: 1 1 100% !important; width: 100% !important; }
+    }
+
+    @@media (max-width: 575.98px) {
+        .lh-body { padding: 14px; }
+        .stat-box { padding: 10px 8px; }
+        .stat-box .num { font-size: 1.15rem; }
+    }
+</style>
+
+<div class="lh-card">
+    <div class="lh-header d-flex justify-content-between align-items-center">
+        <div>
+            <h4><i class="fas fa-shield-alt me-2"></i>Login History</h4>
+            <small>Monitor all user login/logout activity with IP addresses</small>
+        </div>
+        <div class="d-flex gap-2">
+            <input type="text" class="form-control search-box" id="lhSearch" placeholder="Search by email or IP..." oninput="filterTable()" />
+            <button class="btn btn-clear" onclick="clearOldRecords()"><i class="fas fa-trash me-1"></i>Clear Old</button>
+        </div>
+    </div>
+    <div class="lh-body">
+        <div class="stats-row">
+            <div class="stat-box"><div class="num" id="totalLogins">0</div><div class="lbl">Total Logins</div></div>
+            <div class="stat-box"><div class="num" id="todayLogins">0</div><div class="lbl">Today</div></div>
+            <div class="stat-box"><div class="num" id="onlineNow">0</div><div class="lbl">Online Now</div></div>
+            <div class="stat-box"><div class="num" id="failedAttempts">0</div><div class="lbl">Failed Attempts</div></div>
+        </div>
+        <div style="overflow-x:auto;">
+            <table class="lh-table" id="lhTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Email</th>
+                        <th>IP Address</th>
+                        <th>Login Time</th>
+                        <th>Logout Time</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                        <th>Browser</th>
+                    </tr>
+                </thead>
+                <tbody id="lhBody">
+                    <tr><td colspan="8" class="text-center py-4 text-muted">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    var allData = [];
+
+    function loadLoginHistory() {
+        $.ajax({
+            url: '/Home/GetLoginHistory',
+            type: 'GET',
+            dataType: 'json',
+            success: function (data) {
+                allData = data;
+                renderTable(data);
+                updateStats(data);
+            },
+            error: function () {
+                $('#lhBody').html('<tr><td colspan="8" class="text-center py-4 text-danger">Failed to load data</td></tr>');
+            }
+        });
+    }
+
+    function renderTable(data) {
+        var html = '';
+        if (!data || data.length === 0) {
+            html = '<tr><td colspan="8" class="text-center py-4 text-muted">No login records found</td></tr>';
+        } else {
+            data.forEach(function (row, idx) {
+                var statusClass = row.Status === 'Login' ? 'badge-login' : row.Status === 'Logout' ? 'badge-logout' : 'badge-failed';
+                var duration = '-';
+                if (row.LoginTime && row.LogoutTime && row.LogoutTime !== '-') {
+                    var login = new Date(row.LoginTime);
+                    var logout = new Date(row.LogoutTime);
+                    var diff = Math.floor((logout - login) / 1000);
+                    var hrs = Math.floor(diff / 3600);
+                    var mins = Math.floor((diff % 3600) / 60);
+                    duration = hrs > 0 ? hrs + 'h ' + mins + 'm' : mins + 'm';
+                } else if (row.Status === 'Login') {
+                    duration = '<span class="text-success fw-bold">Active</span>';
+                }
+                var browser = row.BrowserInfo ? row.BrowserInfo.substring(0, 60) + (row.BrowserInfo.length > 60 ? '...' : '') : '-';
+                html += '<tr>' +
+                    '<td>' + (idx + 1) + '</td>' +
+                    '<td><strong>' + (row.UserEmail || '') + '</strong></td>' +
+                    '<td class="ip-cell">' + (row.IPAddress || '-') + '</td>' +
+                    '<td class="time-cell">' + (row.LoginTime || '-') + '</td>' +
+                    '<td class="time-cell">' + (row.LogoutTime || '-') + '</td>' +
+                    '<td>' + duration + '</td>' +
+                    '<td><span class="' + statusClass + '">' + (row.Status || '') + '</span></td>' +
+                    '<td title="' + (row.BrowserInfo || '') + '">' + browser + '</td>' +
+                    '</tr>';
+            });
+        }
+        $('#lhBody').html(html);
+    }
+
+    function updateStats(data) {
+        var total = data.length;
+        var today = new Date().toISOString().split('T')[0];
+        var todayCount = data.filter(function (r) { return r.LoginTime && r.LoginTime.indexOf(today) === 0; }).length;
+        var online = data.filter(function (r) { return r.Status === 'Login' && r.LogoutTime === '-'; }).length;
+        var failed = data.filter(function (r) { return r.Status === 'Failed'; }).length;
+        $('#totalLogins').text(total);
+        $('#todayLogins').text(todayCount);
+        $('#onlineNow').text(online);
+        $('#failedAttempts').text(failed);
+    }
+
+    function filterTable() {
+        var q = $('#lhSearch').val().toLowerCase();
+        if (!q) { renderTable(allData); return; }
+        var filtered = allData.filter(function (r) {
+            return (r.UserEmail && r.UserEmail.toLowerCase().indexOf(q) > -1) ||
+                   (r.IPAddress && r.IPAddress.toLowerCase().indexOf(q) > -1);
+        });
+        renderTable(filtered);
+    }
+
+    function clearOldRecords() {
+        if (!confirm('Delete login records older than 90 days?')) return;
+        $.ajax({
+            url: '/Home/ClearOldAudit',
+            type: 'POST',
+            data: { days: 90 },
+            success: function (res) {
+                if (res.success) {
+                    alert(res.deleted + ' old records deleted.');
+                    loadLoginHistory();
+                }
+            }
+        });
+    }
+
+    $(document).ready(function () {
+        loadLoginHistory();
+        // Auto-refresh every 30 seconds
+        setInterval(loadLoginHistory, 30000);
+    });
+</script>

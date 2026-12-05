@@ -1,0 +1,150 @@
+@{
+    ViewBag.Title = "Offline Sync Status";
+}
+
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-primary">Offline Sync Status</h3>
+    </div>
+
+    <!-- Connection Status Card -->
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-bold">Connection Status</span>
+            <span id="connectionStatusBadge" class="badge bg-secondary">Checking...</span>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Internet Connection:</strong> <span id="internetStatus">Checking...</span></p>
+                    <p><strong>Offline Records Pending:</strong> <span id="pendingCount" class="fw-bold text-danger">0</span></p>
+                    <p><strong>Last Sync Attempt:</strong> <span id="lastSyncTime">Never</span></p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <button id="btnSyncNow" class="btn btn-primary" disabled>
+                        <i class="fa fa-sync"></i> Sync Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Records Card -->
+    <div class="card">
+        <div class="card-header">
+            <span class="fw-bold">Pending Offline Records</span>
+            <span class="badge bg-secondary ms-2" id="pendingBadge">0</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover mb-0" id="pendingRecordsTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Record ID</th>
+                            <th>Type</th>
+                            <th>Saved At</th>
+                            <th>User</th>
+                            <th>Status</th>
+                            <th>Retry</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pendingRecordsBody">
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-3">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            if (typeof Pace !== 'undefined') Pace.stop();
+
+            loadStatus();
+            setInterval(loadStatus, 10000); // Poll every 10 seconds
+        });
+
+        function loadStatus() {
+            $.ajax({
+                url: '/OfflineStatus/GetStatus',
+                type: 'GET',
+                success: function (data) {
+                    $('#internetStatus').text(data.isConnected ? 'Connected' : 'Disconnected');
+                    $('#internetStatus').removeClass('text-success text-danger').addClass(
+                        data.isConnected ? 'text-success' : 'text-danger'
+                    );
+                    $('#connectionStatusBadge').removeClass('bg-success bg-danger bg-warning bg-secondary')
+                        .addClass(data.isConnected ? 'bg-success' : 'bg-danger')
+                        .text(data.isConnected ? 'Online' : 'Offline');
+                    $('#pendingCount').text(data.pendingCount);
+                    $('#pendingBadge').text(data.pendingCount);
+
+                    $('#btnSyncNow').prop('disabled', !data.isConnected || data.pendingCount === 0);
+                }
+            });
+
+            $.ajax({
+                url: '/OfflineStatus/GetPendingRecords',
+                type: 'GET',
+                success: function (records) {
+                    var tbody = $('#pendingRecordsBody');
+                    tbody.empty();
+
+                    if (!records || records.length === 0) {
+                        tbody.html('<tr><td colspan="6" class="text-center text-muted py-3">No pending offline records.</td></tr>');
+                        return;
+                    }
+
+                    records.forEach(function (r) {
+                        var statusClass = 'bg-' + (
+                            r.SyncStatus === 'Synced' ? 'success' :
+                            r.SyncStatus === 'Syncing' ? 'warning' :
+                            'danger'
+                        );
+                        var row = '<tr>' +
+                            '<td><code>' + r.OfflineRecordId + '</code></td>' +
+                            '<td>' + r.DataType + '</td>' +
+                            '<td>' + new Date(r.SavedAt).toLocaleString() + '</td>' +
+                            '<td>' + r.UserEmail + '</td>' +
+                            '<td><span class="badge ' + statusClass + '">' + r.SyncStatus + '</span></td>' +
+                            '<td><button class="btn btn-sm btn-outline-primary btnRetrySync" data-id="' + r.Id + '">' +
+                            '<i class="fa fa-redo"></i> Retry</button></td>' +
+                            '</tr>';
+                        tbody.append(row);
+                    });
+                }
+            });
+        }
+
+        $('#btnSyncNow').on('click', function () {
+            $(this).prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Syncing...');
+
+            $.ajax({
+                url: '/OfflineStatus/SyncNow',
+                type: 'POST',
+                success: function (data) {
+                    if (data.success) {
+                        swal('Success', data.message, 'success');
+                    } else {
+                        swal('Error', data.message, 'error');
+                    }
+                    loadStatus();
+                },
+                error: function () {
+                    swal('Error', 'Sync failed. Please try again.', 'error');
+                    $('#btnSyncNow').prop('disabled', false).html('<i class="fa fa-sync"></i> Sync Now');
+                }
+            });
+        });
+
+        $(document).on('click', '.btnRetrySync', function () {
+            var id = $(this).data('id');
+            // Trigger sync by clicking the main sync button
+            $('#btnSyncNow').click();
+        });
+    </script>
+}

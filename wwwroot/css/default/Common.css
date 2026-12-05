@@ -1,0 +1,708 @@
+.fa-trash {
+    margin-left: 10px
+}
+
+/* ===== LIGHT COLORFUL SIDEBAR ===== */
+
+/* Sidebar background - light clean */
+.app-sidebar {
+    background: linear-gradient(180deg, #f8f9fc 0%, #eef1f7 50%, #e8ecf4 100%) !important;
+    border-right: 1px solid #e2e8f0 !important;
+    box-shadow: 2px 0 15px rgba(0,0,0,0.06) !important;
+    overflow: hidden !important;
+}
+
+/* Profile section - centered, fully visible */
+.app-sidebar .menu-profile {
+    padding: 0 !important;
+    margin: 0 0 18px 0 !important;
+    position: relative;
+    overflow: visible !important;
+}
+
+.app-sidebar .menu-profile-link {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    padding: 28px 16px 16px !important;
+    overflow: visible !important;
+    /* theme spreads the profile link -20px on every side (cover trick); keep
+       only the top spread (header clearance) - zero left/right so the profile
+       can never widen the sidebar / trigger a horizontal scrollbar */
+    margin: -20px 0 0 0 !important;
+}
+
+.app-sidebar .menu-profile-cover {
+    background: linear-gradient(135deg, #1e3a5f 0%, #2d6a9f 50%, #4a90d9 100%) !important;
+    opacity: 1 !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 70px !important;
+}
+
+.app-sidebar .menu-profile-image {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%) !important;
+    border: 3px solid #fff !important;
+    box-shadow: 0 4px 15px rgba(79,172,254,0.5) !important;
+    width: 50px !important;
+    height: 50px !important;
+    position: relative !important;
+    z-index: 2 !important;
+    margin-top: 22px !important;
+}
+
+.app-sidebar .menu-profile-image i {
+    color: #fff !important;
+    font-size: 1.1rem !important;
+}
+
+.app-sidebar .menu-profile-image .menu-profile-img {
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+    display: block !important;
+    background: #fff !important;
+}
+
+.app-sidebar .menu-profile-info {
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    font-size: 0.75rem !important;
+    word-break: break-word !important;
+    overflow: visible !important;
+    white-space: normal !important;
+    line-height: 1.3 !important;
+    position: relative !important;
+    z-index: 2 !important;
+    width: 100% !important;
+    text-align: center !important;
+    padding: 0 4px !important;
+    margin-top: 6px !important;
+}
+
+.app-sidebar .menu-profile-info .d-flex {
+    width: 100% !important;
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+}
+
+.app-sidebar .menu-profile-info .flex-grow-1 {
+    overflow: visible !important;
+    text-overflow: unset !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    text-align: center !important;
+    flex: 1 1 100% !important;
+}
+
+/* Menu text - single line, fully visible (no truncation) */
+.app-sidebar .menu-text {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    font-size: 0.72rem !important;
+    line-height: 1.35 !important;
+}
+
+
+
+.app-sidebar .menu-profile-info .menu-caret {
+    display: none !important;
+}
+
+/* Navigation header - hidden */
+.app-sidebar .menu-header {
+    display: none !important;
+}
+
+/* ALL top-level menu items - light styling */
+.app-sidebar > .app-sidebar-content > .menu > .menu-item > .menu-link,
+.app-sidebar .app-sidebar-content .menu > .menu-item > .menu-link {
+    color: #4a5568 !important;
+    border-radius: 12px !important;
+    margin: 3px 8px !important;
+    padding: 9px 11px !important;
+    transition: all 0.25s ease !important;
+    position: relative;
+    font-weight: 500 !important;
+    background: transparent !important;
+    white-space: nowrap !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+.app-sidebar > .app-sidebar-content > .menu > .menu-item > .menu-link:hover,
+.app-sidebar .app-sidebar-content .menu > .menu-item > .menu-link:hover {
+    background: #fff !important;
+    color: #2d3436 !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06) !important;
+    transform: translateX(4px) !important;
+}
+
+/* Menu icons - base style for ALL modules */
+.app-sidebar .menu-item .menu-icon {
+    transition: all 0.25s ease !important;
+    font-size: 0.9rem !important;
+    width: 30px !important;
+    height: 30px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 10px !important;
+    margin-right: 9px !important;
+    flex-shrink: 0 !important;
+}
+
+.app-sidebar .menu-item .menu-icon i { color: inherit !important; }
+
+/* Module-specific icon colors - using has-sub class for top-level items */
+.app-sidebar .menu-item.has-sub:nth-child(2) > .menu-link .menu-icon { color: #e17055 !important; background: #ffeaa7 !important; }
+.app-sidebar .menu-item.has-sub:nth-child(3) > .menu-link .menu-icon { color: #0984e3 !important; background: #dfe6fd !important; }
+.app-sidebar .menu-item.has-sub:nth-child(4) > .menu-link .menu-icon { color: #00b894 !important; background: #d4f5e9 !important; }
+.app-sidebar .menu-item.has-sub:nth-child(5) > .menu-link .menu-icon { color: #6c5ce7 !important; background: #e8dafe !important; }
+.app-sidebar .menu-item.has-sub:nth-child(6) > .menu-link .menu-icon { color: #00cec9 !important; background: #d1f2eb !important; }
+.app-sidebar .menu-item.has-sub:nth-child(7) > .menu-link .menu-icon { color: #e17055 !important; background: #fdebd0 !important; }
+.app-sidebar .menu-item.has-sub:nth-child(8) > .menu-link .menu-icon { color: #0984e3 !important; background: #d6eaf8 !important; }
+.app-sidebar .menu-item.has-sub:nth-child(9) > .menu-link .menu-icon { color: #fd79a8 !important; background: #fde2ef !important; }
+.app-sidebar .menu-item.has-sub:nth-child(10) > .menu-link .menu-icon { color: #00b894 !important; background: #d5f5e3 !important; }
+.app-sidebar .menu-item.has-sub:nth-child(11) > .menu-link .menu-icon { color: #6c5ce7 !important; background: #ebdef0 !important; }
+.app-sidebar .menu-item.has-sub:nth-child(12) > .menu-link .menu-icon { color: #e17055 !important; background: #fadbd8 !important; }
+.app-sidebar .menu-item.has-sub:nth-child(13) > .menu-link .menu-icon { color: #0984e3 !important; background: #d4e6f1 !important; }
+.app-sidebar .menu-item.has-sub:nth-child(14) > .menu-link .menu-icon { color: #00cec9 !important; background: #d1f2eb !important; }
+.app-sidebar .menu-item.has-sub:nth-child(15) > .menu-link .menu-icon { color: #fdcb6e !important; background: #fef9e7 !important; }
+.app-sidebar .menu-item.has-sub:nth-child(16) > .menu-link .menu-icon { color: #e17055 !important; background: #fdebd0 !important; }
+.app-sidebar .menu-item.has-sub:nth-child(17) > .menu-link .menu-icon { color: #6c5ce7 !important; background: #e8dafe !important; }
+.app-sidebar .menu-item.has-sub:nth-child(18) > .menu-link .menu-icon { color: #00b894 !important; background: #d4f5e9 !important; }
+.app-sidebar .menu-item.has-sub:nth-child(19) > .menu-link .menu-icon { color: #fd79a8 !important; background: #fde2ef !important; }
+.app-sidebar .menu-item.has-sub:nth-child(20) > .menu-link .menu-icon { color: #e17055 !important; background: #ffeaa7 !important; }
+
+/* Hover - icon pops */
+.app-sidebar .menu-item .menu-link:hover .menu-icon {
+    transform: scale(1.15) !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12) !important;
+}
+
+/* Active menu item */
+.app-sidebar .menu-item.active > .menu-link {
+    background: #fff !important;
+    color: #2d3436 !important;
+    font-weight: 700 !important;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08) !important;
+    border-left: 3px solid #667eea !important;
+    margin-left: 7px !important;
+    padding-left: 11px !important;
+}
+
+.app-sidebar .menu-item.active > .menu-link .menu-icon {
+    transform: scale(1.1) !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12) !important;
+}
+
+.app-sidebar .menu-item.active > .menu-link .menu-text {
+    font-weight: 700 !important;
+    color: #2d3436 !important;
+}
+
+/* Caret arrow */
+.app-sidebar .menu-caret {
+    transition: transform 0.25s ease !important;
+    color: #adb5bd !important;
+}
+
+.app-sidebar .menu-item.open > .menu-link .menu-caret {
+    transform: rotate(90deg);
+    color: #667eea !important;
+}
+
+/* Submenu */
+.app-sidebar .menu-submenu {
+    padding: 2px 0 !important;
+    margin: 0 10px !important;
+    border-left: 2px solid #e2e8f0 !important;
+    margin-left: 24px !important;
+}
+
+.app-sidebar .menu-submenu .menu-item .menu-link {
+    padding: 7px 14px !important;
+    margin: 2px 6px !important;
+    font-size: 0.8rem !important;
+    border-radius: 8px !important;
+    color: #636e72 !important;
+    font-weight: 400 !important;
+    background: transparent !important;
+}
+
+.app-sidebar .menu-submenu .menu-item .menu-link:hover {
+    background: #fff !important;
+    color: #2d3436 !important;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05) !important;
+}
+
+.app-sidebar .menu-submenu .menu-item.active .menu-link {
+    color: #667eea !important;
+    font-weight: 600 !important;
+    background: rgba(102,126,234,0.08) !important;
+    border-left: 2px solid #667eea !important;
+}
+
+/* Sidebar scrollbar */
+.app-sidebar .app-sidebar-content::-webkit-scrollbar {
+    width: 4px;
+}
+.app-sidebar .app-sidebar-content::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+.app-sidebar .app-sidebar-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* ===== SCROLL CONTROL: Only sidebar scrolls, main content stays fixed ===== */
+.app-sidebar .app-sidebar-content {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    height: 100% !important;
+}
+
+/* Never allow a horizontal scrollbar in the sidebar - the theme's
+   PerfectScrollbar shows an x-rail whenever menu content is wider than the
+   sidebar (it does not set suppressScrollX). Hide its x-rail/thumb: the
+   sidebar must scroll vertically only. */
+.app-sidebar .app-sidebar-content .ps__rail-x,
+.app-sidebar .app-sidebar-content .ps__thumb-x {
+    display: none !important;
+}
+
+/* Prevent body and main content from scrolling when sidebar scrolls (DESKTOP/TABLET only).
+   On phones (<768px) the page must flow and scroll naturally - the rules below
+   are deliberately scoped so the mobile layout in responsive.css can take over. */
+@media (min-width: 768px) {
+    html, body {
+        overflow: hidden !important;
+        height: 100vh !important;
+    }
+
+    .app-content {
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        height: calc(100vh - 60px) !important;
+    }
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 991px) {
+    .app-sidebar .menu-item .menu-link {
+        margin: 2px 6px !important;
+        padding: 9px 10px !important;
+    }
+    .app-sidebar .menu-item .menu-text {
+        font-size: 0.82rem !important;
+    }
+    .app-sidebar .menu-item .menu-icon {
+        width: 28px !important;
+        height: 28px !important;
+    }
+}
+
+@media (max-width: 575px) {
+    .app-sidebar .menu-item .menu-link {
+        margin: 1px 4px !important;
+        padding: 8px 8px !important;
+        border-radius: 10px !important;
+    }
+    .app-sidebar .menu-item .menu-icon {
+        width: 26px !important;
+        height: 26px !important;
+        font-size: 0.8rem !important;
+        border-radius: 8px !important;
+    }
+    .app-sidebar .menu-item .menu-text {
+        font-size: 0.78rem !important;
+    }
+    .app-sidebar .menu-submenu {
+        margin-left: 14px !important;
+    }
+}
+
+/* ===== END LIGHT COLORFUL SIDEBAR ===== */
+
+
+#preloader {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    z-index: 99999;
+    left: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #fff;
+}
+
+/* Loader Animation */
+.waviy {
+    position: relative;
+    -webkit-box-reflect: below -20px linear-gradient(transparent, rgba(0,0,0,.2));
+}
+
+    .waviy span {
+        position: relative;
+        display: inline-block;
+        font-size: 40px;
+        color: #000;
+        text-transform: uppercase;
+        animation: waviy 1s infinite;
+        animation-delay: calc(.1s * var(--i));
+    }
+
+@keyframes waviy {
+    0%, 40%, 100% {
+        transform: translateY(0);
+    }
+
+    20% {
+        transform: translateY(-20px);
+    }
+}
+
+/* ============================================================================
+   TABLE ACTION BUTTONS (highlighted pill style)
+   Used by listing grids (e.g. Student Management -> Student Detail). Rendered
+   as <button class="adm-act-btn adm-act-*"> wrapping a Font Awesome icon.
+   ============================================================================ */
+.adm-act-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    margin: 2px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    vertical-align: middle;
+    transition: background-color .15s ease, box-shadow .15s ease, transform .1s ease;
+}
+
+    .adm-act-btn:focus-visible {
+        outline: 2px solid #94a3b8;
+        outline-offset: 1px;
+    }
+
+    .adm-act-btn:active {
+        transform: scale(.92);
+    }
+
+/* Edit — amber */
+.adm-act-btn.adm-act-edit {
+    background: #FFF7E6;
+    border-color: #F59E0B;
+    color: #B45309;
+}
+
+    .adm-act-btn.adm-act-edit:hover {
+        background: #F59E0B;
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(245, 158, 11, .45);
+    }
+
+/* View / document — blue */
+.adm-act-btn.adm-act-view {
+    background: #EFF6FF;
+    border-color: #3B82F6;
+    color: #1D4ED8;
+}
+
+    .adm-act-btn.adm-act-view:hover {
+        background: #3B82F6;
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(59, 130, 246, .45);
+    }
+
+/* Delete — red */
+.adm-act-btn.adm-act-delete {
+    background: #FEF2F2;
+    border-color: #EF4444;
+    color: #B91C1C;
+}
+
+    .adm-act-btn.adm-act-delete:hover {
+        background: #EF4444;
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(239, 68, 68, .45);
+    }
+
+/* Revert to Registration — teal */
+.adm-act-btn.adm-act-revert {
+    background: #F0FDFA;
+    border-color: #14B8A6;
+    color: #0F766E;
+}
+
+    .adm-act-btn.adm-act-revert:hover {
+        background: #14B8A6;
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(20, 184, 166, .45);
+    }
+
+    /* INACTIVE row: action buttons must not fight the dimmed row styling */
+    .inactive-student-row .adm-act-btn {
+        opacity: .55;
+    }
+
+        .inactive-student-row .adm-act-btn:hover {
+            opacity: 1;
+        }
+
+/* ============================================================================
+   GLOBAL HIGHLIGHTED ACTION ICONS (all listing grids)
+   Most pages render bare <i class="fa fa-*"> directly inside the Action
+   <td>. This gives them the same highlighted pill look as .adm-act-btn so
+   action buttons are clearly visible on every page.
+
+   Scoped to td > i (direct children only) so icons inside .adm-act-btn
+   wrappers are NOT double-styled, and status/feedback icons (.fa-spin,
+   .fa-inbox, ...) are untouched since only known action icons are listed.
+   ============================================================================ */
+table td > i.fa-pencil,
+table td > i.fa-edit,
+table td > i.fa-trash,
+table td > i.fa-eye,
+table td > i.fa-print,
+table td > i.fa-plus,
+table td > i.fa-check,
+table td > i.fa-undo,
+table td > i.fa-tasks,
+table td > i.fa-money-check,
+table td > i.fa-credit-card,
+table td > i.fa-upload,
+table td > i.fa-download,
+table td > i.fa-file,
+table td > i.fa-folder-open,
+table td > i.fa-cog,
+table td > i.fa-check-square,
+table td > i.fa-toggle-on,
+table td > i.fa-toggle-off {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin: 2px 3px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1;
+    vertical-align: middle;
+    cursor: pointer;
+    text-indent: 0; /* some pages set inline text-indent on action icons */
+    transition: background-color .15s ease, box-shadow .15s ease, color .15s ease;
+}
+
+    /* Inline-styled icons (e.g. style="color:red") must still turn white on hover */
+    table td > i.fa-pencil:hover,
+    table td > i.fa-edit:hover,
+    table td > i.fa-trash:hover,
+    table td > i.fa-eye:hover,
+    table td > i.fa-print:hover,
+    table td > i.fa-plus:hover,
+    table td > i.fa-check:hover,
+    table td > i.fa-undo:hover,
+    table td > i.fa-tasks:hover,
+    table td > i.fa-money-check:hover,
+    table td > i.fa-credit-card:hover,
+    table td > i.fa-upload:hover,
+    table td > i.fa-download:hover,
+    table td > i.fa-file:hover,
+    table td > i.fa-folder-open:hover,
+    table td > i.fa-cog:hover {
+        color: #fff !important;
+    }
+
+    /* TC / request approval — green (same family as confirm) */
+    table td > i.fa-check-square {
+        background: #ECFDF5;
+        border-color: #10B981;
+        color: #047857;
+    }
+
+        table td > i.fa-check-square:hover {
+            background: #10B981;
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, .45);
+        }
+
+    /* Active / inactive row toggle */
+    table td > i.fa-toggle-on {
+        background: #ECFDF5;
+        border-color: #10B981;
+        color: #047857;
+    }
+
+        table td > i.fa-toggle-on:hover {
+            background: #10B981;
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, .45);
+        }
+
+    table td > i.fa-toggle-off {
+        background: #F1F5F9;
+        border-color: #94A3B8;
+        color: #475569;
+    }
+
+        table td > i.fa-toggle-off:hover {
+            background: #64748B;
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(100, 116, 139, .45);
+        }
+
+    /* Edit — amber */
+    table td > i.fa-pencil,
+    table td > i.fa-edit {
+        background: #FFF7E6;
+        border-color: #F59E0B;
+        color: #B45309;
+    }
+
+        table td > i.fa-pencil:hover,
+        table td > i.fa-edit:hover {
+            background: #F59E0B;
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, .45);
+        }
+
+    /* Delete — red */
+    table td > i.fa-trash {
+        background: #FEF2F2;
+        border-color: #EF4444;
+        color: #B91C1C;
+    }
+
+        table td > i.fa-trash:hover {
+            background: #EF4444;
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, .45);
+        }
+
+    /* View / print / document — blue */
+    table td > i.fa-eye,
+    table td > i.fa-print,
+    table td > i.fa-file,
+    table td > i.fa-folder-open {
+        background: #EFF6FF;
+        border-color: #3B82F6;
+        color: #1D4ED8;
+    }
+
+        table td > i.fa-eye:hover,
+        table td > i.fa-print:hover,
+        table td > i.fa-file:hover,
+        table td > i.fa-folder-open:hover {
+            background: #3B82F6;
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, .45);
+        }
+
+    /* Add / confirm / pay / upload — green */
+    table td > i.fa-plus,
+    table td > i.fa-check,
+    table td > i.fa-money-check,
+    table td > i.fa-credit-card,
+    table td > i.fa-upload,
+    table td > i.fa-download {
+        background: #ECFDF5;
+        border-color: #10B981;
+        color: #047857;
+    }
+
+        table td > i.fa-plus:hover,
+        table td > i.fa-check:hover,
+        table td > i.fa-money-check:hover,
+        table td > i.fa-credit-card:hover,
+        table td > i.fa-upload:hover,
+        table td > i.fa-download:hover {
+            background: #10B981;
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, .45);
+        }
+
+    /* Follow-up / settings — purple */
+    table td > i.fa-tasks,
+    table td > i.fa-cog {
+        background: #F5F3FF;
+        border-color: #8B5CF6;
+        color: #6D28D9;
+    }
+
+        table td > i.fa-tasks:hover,
+        table td > i.fa-cog:hover {
+            background: #8B5CF6;
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(139, 92, 246, .45);
+        }
+
+    /* Revert — teal */
+    table td > i.fa-undo {
+        background: #F0FDFA;
+        border-color: #14B8A6;
+        color: #0F766E;
+    }
+
+        table td > i.fa-undo:hover {
+            background: #14B8A6;
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(20, 184, 166, .45);
+        }
+
+    /* Inactive rows: dim action icons same as .adm-act-btn handling above */
+    .inactive-student-row td > i.fa-pencil,
+    .inactive-student-row td > i.fa-edit,
+    .inactive-student-row td > i.fa-trash,
+    .inactive-student-row td > i.fa-eye,
+    .inactive-student-row td > i.fa-print,
+    .inactive-student-row td > i.fa-plus,
+    .inactive-student-row td > i.fa-check,
+    .inactive-student-row td > i.fa-undo,
+    .inactive-student-row td > i.fa-tasks,
+    .inactive-student-row td > i.fa-money-check,
+    .inactive-student-row td > i.fa-credit-card,
+    .inactive-student-row td > i.fa-upload,
+    .inactive-student-row td > i.fa-download,
+    .inactive-student-row td > i.fa-file,
+    .inactive-student-row td > i.fa-folder-open,
+    .inactive-student-row td > i.fa-cog {
+        opacity: .55;
+    }
+
+        .inactive-student-row td > i.fa-pencil:hover,
+        .inactive-student-row td > i.fa-edit:hover,
+        .inactive-student-row td > i.fa-trash:hover,
+        .inactive-student-row td > i.fa-eye:hover,
+        .inactive-student-row td > i.fa-print:hover,
+        .inactive-student-row td > i.fa-plus:hover,
+        .inactive-student-row td > i.fa-check:hover,
+        .inactive-student-row td > i.fa-undo:hover,
+        .inactive-student-row td > i.fa-tasks:hover,
+        .inactive-student-row td > i.fa-money-check:hover,
+        .inactive-student-row td > i.fa-credit-card:hover,
+        .inactive-student-row td > i.fa-upload:hover,
+        .inactive-student-row td > i.fa-download:hover,
+        .inactive-student-row td > i.fa-file:hover,
+        .inactive-student-row td > i.fa-folder-open:hover,
+        .inactive-student-row td > i.fa-cog:hover {
+            opacity: 1;
+        }

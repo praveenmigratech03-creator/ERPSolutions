@@ -1,0 +1,118 @@
+@using System.Data;
+@model ERPSolutions.Models.Class;
+@{
+    ViewBag.Title = "Class & Section Master";
+}
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE">
+        <strong>Error!</strong>
+        @TempData["Errormsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong>
+        @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+<div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+    <strong id="ptag"> </strong>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Class & Section Master</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+    <div class="widget-body  panel-body">
+        <form asp-controller="SetUp" asp-action="ClassMaster" method="post">
+
+            <div class="row">
+                 <h6 style="color:red">Please enter all mandatory fields</h6>
+                <div class="col col-5">
+                    <input asp-for="@Model.ClassId" id="ClassId" type="hidden" value="0" />
+                    <input asp-for="@Model.ClassOrderNo" id="OrderCode" type="hidden" value="0" />
+                    <label class="form-label" for="Class">Class</label><span style="color:red">*</span>
+                    <input asp-for="@Model.ClassName" id="Class" class="form-control" placeholder="e.g. Nursery, LKG, UKG, 1st, 2nd..." />
+                    <span asp-validation-for="@Model.ClassName" class="text-danger"></span>
+                </div>
+
+                <div class="col col-5">
+                    <label class="form-label" for="Section">Section</label><span style="color:red">*</span>
+                    <input asp-for="@Model.SectionName" id="Section" class="form-control" placeholder="e.g. A, B, C..." />
+                    <span asp-validation-for="@Model.SectionName" class="text-danger"></span>
+                </div>
+
+                <!-- Buttons: inline on desktop (>=992px). Below that they get their
+                     own spaced row so Save/Clear are never glued to the Section field -->
+                <div class="col-12 col-lg-2 d-flex align-items-end flex-wrap gap-2 mt-3 mt-lg-0">
+                    <button class="btn btn-primary me-2" id="btnSave" type="submit" value="Save" name="FormCommand">
+                        <i class="fa fa-save"></i> Save
+                    </button>
+                    <button class="btn btn-default" id="btnCancel" type="reset" value="Cancel">
+                        Clear
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Class & Section List</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-default" data-toggle="panel-expand"><i class="fa fa-expand"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload"><i class="fa fa-redo"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+
+
+
+    </div>
+    <div class="panel-body">
+
+        <div class="table-responsive">
+            <table class="table table-hover" id=schoolDetails>
+                <thead>
+                    <tr>
+                        <th>Action</th>
+                        <th>Class</th>
+                        <th>Section</th>
+                    </tr>
+                </thead>
+                <tbody id="tbData"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/sweetalert/dist/sweetalert.min.js"></script>
+<script src="~/js/Scripts/SetUp.js"></script>
+<link href="~/plugins/bootstrap-datepicker/dist/css/bootstrap-datepicker.css" rel="stylesheet" />
+<script src="~/plugins/bootstrap-datepicker/dist/js/bootstrap-datepicker.js"></script>
+
+<script src="~/plugins/parsleyjs/dist/parsley.min.js"></script>
+<script>
+    $(document).ready(function () {
+        Pace.stop();
+        loadClassData();
+        $(function () {
+            setTimeout(function () {
+                $('.TEXTMESAGE').fadeOut('fast');
+            }, 2000);
+        });
+    })
+</script>

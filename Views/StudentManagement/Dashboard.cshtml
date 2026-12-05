@@ -1,0 +1,132 @@
+﻿@using System.Data
+@model ERPSolutions.Models.StudentManagement
+@{
+    ViewBag.Title = "Student Management";
+}
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE">
+        <strong>Error!</strong>
+        @TempData["Errormsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong>
+        @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row">
+    <div class="col-sm-3">
+        <button type="button" class="btn btn-primary">Registraion To Admission</button>
+    </div>
+
+    <div class="col-sm-6">
+    </div>
+    <div class="col-sm-3">
+        <button type="button" class="btn btn-primary" id="filterStudent" style="float:right">Filter</button>
+    </div>
+</div>
+
+<div id="ShowfilterStudent" style="display:none">
+    <div class="panel panel-inverse">
+        <div class="panel-heading">
+            <h4 class="panel-title">Filter Details</h4>
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-default" data-toggle="panel-expand"><i class="fa fa-expand"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload"><i class="fa fa-redo"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+            </div>
+
+        </div>
+        <div class="panel-body">
+                 <div class="row">
+                <div class="col-sm-4 form-group">
+                    <label class="form-label" for="StudentType">Student Type</label>
+                    <select id="StudentType" class="form-select">
+                        <option value="-1">Please Select a Session</option>
+                    </select>
+                </div>
+                <div class="col-sm-4 form-group">
+                    <label class="form-label" for="FStream">Stream</label>
+                    <select id="FStream" class="form-select">
+                        <option value="-1">Please Select Stream </option>
+                    </select>
+                </div>
+                <div class="col-sm-4 form-group">
+                    <label class="form-label" for="Fclass">Class</label>
+                    <select id="Fclass" class="form-select">
+                        <option value="-1">Please Select  Class</option>
+                    </select>
+                </div>
+            </div>
+            <br />
+              <div class="row">
+                                   <div class="col-sm-4">
+                                  <label class="form-label" for="Fstatus">Status</label>
+                    <select id="Fstatus" class="form-select">
+                        <option value="-1" selected>Please Select Status</option>
+                    </select>
+                            </div>
+
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="Source">Source</label>
+                                <input id="Source" class="form-control" placeholder="Please Enter Source Name" />
+                            </div>
+
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="SubSource">Sub Source</label>
+                                <input  id="SubSource" class="form-control" placeholder="Please Enter Sub SourceName" />
+                            </div>
+                    
+                           
+                        </div>
+                        <br />
+                    <div class="form-group row">
+                <div class="col-sm-4">
+						 <label class="form-label">Advance Date Ranges</label>
+							<div class="input-group input-daterange">
+								<input type="text" class="form-control" id="startDate" name="start" placeholder="Date Start" />
+								<span class="input-group-text input-group-addon">to</span>
+								<input type="text" class="form-control" id="endDate" name="end" placeholder="Date End" />
+							</div>
+						
+                </div>
+                <div class="col-sm-8"></div>
+            </div>
+        </div>
+    </div>
+
+
+  
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/js/Scripts/Common.js"></script>
+
+
+
+
+<link href="~/plugins/bootstrap-datepicker/dist/css/bootstrap-datepicker.css" rel="stylesheet" />
+<script src="~/plugins/bootstrap-datepicker/dist/js/bootstrap-datepicker.js"></script>
+
+
+<link href="~/lib/lightbox2/dist/css/lightbox.css" rel="stylesheet" />
+<script src="~/lib/isotope-layout/dist/isotope.pkgd.min.js"></script>
+<script src="~/lib/lightbox2/dist/js/lightbox.min.js"></script>
+<script src="~/js/demo/gallery.demo.js"></script>
+
+<script src="~/lib/sweetalert/dist/sweetalert.min.js"></script>
+<script src="~/plugins/sweetalert/dist/sweetalert.min.js"></script>
+
+<script src="~/plugins/parsleyjs/dist/parsley.min.js"></script>
+<script>
+    $('#filterStudent').click(function(){
+        $('#ShowfilterStudent').toggle();
+    })
+</script>

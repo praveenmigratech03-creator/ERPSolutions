@@ -1,0 +1,443 @@
+@using System.Data
+@model ERPSolutions.Models.AdmDocumentShow
+@{
+    ViewBag.Title = "Student Admission Detail";
+    var full = ViewBag.FullAdmissionData as DataSet;
+    DataRow row = null;
+    if (full != null && full.Tables.Count > 0 && full.Tables[0].Rows.Count > 0)
+    {
+        row = full.Tables[0].Rows[0];
+    }
+}
+
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <strong>Error!</strong> @TempData["Errormsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <strong>Success!</strong> @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<style>
+    .detail-section { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; margin-bottom: 20px; overflow: hidden; }
+    .detail-section .section-header { background: linear-gradient(135deg, #1a237e, #283593); color: #fff; padding: 12px 20px; font-size: 16px; font-weight: 600; margin: 0; }
+    .detail-section .section-body { padding: 15px 20px; }
+    .detail-row { display: flex; flex-wrap: wrap; margin-bottom: 8px; }
+    .detail-item { flex: 1 1 250px; padding: 6px 12px; min-width: 200px; }
+    .detail-item label { font-size: 12px; color: #666; text-transform: uppercase; font-weight: 600; margin-bottom: 2px; display: block; }
+    .detail-item .value { font-size: 14px; color: #333; font-weight: 500; word-break: break-word; }
+    .doc-preview-img { max-width: 120px; max-height: 120px; border-radius: 4px; border: 1px solid #ddd; cursor: pointer; }
+</style>
+
+<input type="hidden" id="AdmID" value="@(ViewBag.AdmDocumentShow != null ? ViewBag.AdmDocumentShow.AdmID : 0)" />
+
+<div style="margin-bottom:15px;">
+    <a href="/StudentManagement/StudentDetail" class="btn btn-sm btn-default">
+        <i class="fa fa-arrow-left"></i> Back to Admission List
+    </a>
+</div>
+
+@if (row != null)
+{
+    // Helper: safely read column, hide -1
+    string C(string col)
+    {
+        if (!row.Table.Columns.Contains(col) || row[col] == DBNull.Value) return "";
+        return row[col].ToString().Trim();
+    }
+    string D(string col)
+    {
+        if (!row.Table.Columns.Contains(col) || row[col] == DBNull.Value) return "";
+        try
+        {
+            var dt = Convert.ToDateTime(row[col]);
+            return dt.Year < 1901 ? "" : dt.ToString("dd/MM/yyyy");
+        }
+        catch { return row[col].ToString(); }
+    }
+    bool B(string col)
+    {
+        if (!row.Table.Columns.Contains(col) || row[col] == DBNull.Value) return false;
+        string v = row[col].ToString();
+        return v == "True" || v == "1" || v == "true";
+    }
+
+    @* ======== STUDENT DETAILS ======== *@
+    <div class="detail-section">
+        <div class="section-header"><i class="fa fa-user"></i> Student Details</div>
+        <div class="section-body">
+            <div class="detail-row">
+                <div class="detail-item">
+                    <label>Admission No.</label>
+                    <div class="value">@C("AdmissionNumber")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Admission Category</label>
+                    <div class="value">@C("AdmCategory")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Session</label>
+                    <div class="value">@C("SessionName")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Class</label>
+                    <div class="value">@C("ClassName")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Section</label>
+                    <div class="value">@C("SectionName")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Stream</label>
+                    <div class="value">@C("StreamName")</div>
+                </div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-item">
+                    <label>Student Name</label>
+                    <div class="value">@C("FirstName") @C("MiddleName") @C("LastName")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Date of Birth</label>
+                    <div class="value">@D("DOB")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Gender</label>
+                    <div class="value">@C("Gender")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Religion</label>
+                    <div class="value">@C("ReligionName")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Category</label>
+                    <div class="value">@C("CategoryName")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Sub Category</label>
+                    <div class="value">@C("SubCategoryName")</div>
+                </div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-item">
+                    <label>Aadhar No.</label>
+                    <div class="value">@C("AadharNo")</div>
+                </div>
+                <div class="detail-item">
+                    <label>PAN No.</label>
+                    <div class="value">@C("PanNo")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Admission Date</label>
+                    <div class="value">@DateTime.Now.ToString("dd/MM/yyyy")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Joining Date</label>
+                    <div class="value">@D("JoiningDate")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Roll No.</label>
+                    <div class="value">@C("RollNo")</div>
+                </div>
+                <div class="detail-item">
+                    <label>House</label>
+                    <div class="value">@C("House")</div>
+                </div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-item">
+                    <label>RTE Student</label>
+                    <div class="value">
+                        @if (B("RTE_Student")) { <span style="color:green;font-weight:700;">Yes</span> }
+                        else { <span style="color:#666;">No</span> }
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <label>Transport Facility</label>
+                    <div class="value">
+                        @if (B("TransportFacility")) { <span style="color:green;font-weight:700;">Yes</span> }
+                        else { <span style="color:red;">No</span> }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* ======== FATHER DETAILS ======== *@
+    <div class="detail-section">
+        <div class="section-header"><i class="fa fa-male"></i> Father Details</div>
+        <div class="section-body">
+            <div class="detail-row">
+                <div class="detail-item">
+                    <label>Title</label>
+                    <div class="value">@C("FatherTitle")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Father Name</label>
+                    <div class="value">@C("FatherName")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Qualification</label>
+                    <div class="value">@C("F_QualificationName")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Occupation</label>
+                    <div class="value">@C("F_OccupationName")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Contact No.</label>
+                    <div class="value">@C("F_ContactNo")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Email</label>
+                    <div class="value">@C("F_Email")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* ======== MOTHER DETAILS ======== *@
+    <div class="detail-section">
+        <div class="section-header"><i class="fa fa-female"></i> Mother Details</div>
+        <div class="section-body">
+            <div class="detail-row">
+                <div class="detail-item">
+                    <label>Title</label>
+                    <div class="value">@C("MotherTitle")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Mother Name</label>
+                    <div class="value">@C("MotherName")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Qualification</label>
+                    <div class="value">@C("M_QualificationName")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Occupation</label>
+                    <div class="value">@C("M_OccupationName")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Contact No.</label>
+                    <div class="value">@C("M_ContactNo")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Email</label>
+                    <div class="value">@C("M_Email")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* ======== GUARDIAN DETAILS ======== *@
+    <div class="detail-section">
+        <div class="section-header"><i class="fa fa-shield"></i> Guardian Details</div>
+        <div class="section-body">
+            <div class="detail-row">
+                <div class="detail-item">
+                    <label>Guardian Name</label>
+                    <div class="value">@C("GName")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Mobile No.</label>
+                    <div class="value">@C("Gur_Mobile")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Email</label>
+                    <div class="value">@C("Gur_Email")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* ======== ADDRESS DETAILS ======== *@
+    <div class="detail-section">
+        <div class="section-header"><i class="fa fa-map-marker"></i> Address Details</div>
+        <div class="section-body">
+            <div class="detail-row">
+                <div class="detail-item">
+                    <label>Permanent Address</label>
+                    <div class="value">@C("Per_Address")</div>
+                </div>
+                <div class="detail-item">
+                    <label>City</label>
+                    <div class="value">@C("Per_City")</div>
+                </div>
+                <div class="detail-item">
+                    <label>State</label>
+                    <div class="value">@C("Per_State")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Country</label>
+                    <div class="value">@C("Per_Country")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Pin Code</label>
+                    <div class="value">@C("Per_PinCode")</div>
+                </div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-item">
+                    <label>Correspondence Address</label>
+                    <div class="value">@C("Cor_Address")</div>
+                </div>
+                <div class="detail-item">
+                    <label>City</label>
+                    <div class="value">@C("Cor_City")</div>
+                </div>
+                <div class="detail-item">
+                    <label>State</label>
+                    <div class="value">@C("Cor_State")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Country</label>
+                    <div class="value">@C("Cor_Country")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Pin Code</label>
+                    <div class="value">@C("Cor_PinCode")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-warning">No admission data found for this record.</div>
+}
+
+@* ======== DOCUMENTS ======== *@
+<div class="detail-section">
+    <div class="section-header"><i class="fa fa-file-alt"></i> Documents</div>
+    <div class="section-body">
+        <div class="table-responsive">
+            <button class="btn btn-sm btn-primary mb-2" onclick="downloadAllDocuments()">
+                <i class="fa fa-download"></i> Download All
+            </button>
+            <table class="table table-striped table-bordered align-middle" id="AdmDocumentsTable">
+                <thead>
+                    <tr>
+                        <th style="width:25%;">Document Name</th>
+                        <th style="width:30%;">Preview</th>
+                        <th style="width:20%;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="AdmFData">
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Document View Modal -->
+<div class="modal fade" id="docViewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fa fa-eye"></i> <span id="docViewTitle">Document View</span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center" style="min-height:300px;">
+                <div id="docViewContent"></div>
+            </div>
+            <div class="modal-footer">
+                <a id="docViewDownload" href="#" class="btn btn-sm btn-success" download><i class="fa fa-download"></i> Download</a>
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/js/Scripts/Registration.js"></script>
+<link href="~/plugins/bootstrap-datepicker/dist/css/bootstrap-datepicker.css" rel="stylesheet" />
+<script src="~/plugins/bootstrap-datepicker/dist/js/bootstrap-datepicker.js"></script>
+<link href="~/plugins/bootstrap-timepicker/css/bootstrap-timepicker.min.css" rel="stylesheet" />
+<script src="~/plugins/bootstrap-timepicker/js/bootstrap-timepicker.min.js"></script>
+<link href="~/lib/lightbox2/dist/css/lightbox.css" rel="stylesheet" />
+<script src="~/lib/isotope-layout/dist/isotope.pkgd.min.js"></script>
+<script src="~/lib/lightbox2/dist/js/lightbox.min.js"></script>
+<script src="~/js/demo/gallery.demo.js"></script>
+<script src="~/lib/sweetalert/dist/sweetalert.min.js"></script>
+<script src="~/plugins/sweetalert/dist/sweetalert.min.js"></script>
+<script src="~/plugins/parsleyjs/dist/parsley.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        var admId = $('#AdmID').val();
+        if (admId && admId !== '0') {
+            AdmDocumentDownload(admId);
+        }
+    });
+
+    function AdmDocumentDownload(id) {
+        $.ajax({
+            type: "GET",
+            url: "/StudentManagement/AdmDocumentDownload",
+            data: { id: id },
+            success: function (response) {
+                var data;
+                try { data = JSON.parse(response); } catch (e) { data = []; }
+                var tbody = "";
+                if (!data || data.length === 0) {
+                    tbody = '<tr><td colspan="3" class="text-center text-muted">No documents uploaded yet.</td></tr>';
+                } else {
+                    for (var i = 0; i < data.length; i++) {
+                        if (!data[i].FolderFilePath) continue;
+                        var fp = data[i].FolderFilePath;
+                        var docName = data[i].DocumentName;
+                        var ext = fp.split('.').pop().toLowerCase();
+                        var isImg = (ext === 'jpg' || ext === 'jpeg' || ext === 'png' || ext === 'gif');
+                        var pv = '';
+                        if (isImg) {
+                            pv = '<img src="' + fp + '" class="doc-preview-img" />';
+                        } else if (ext === 'pdf') {
+                            pv = '<a href="' + fp + '" target="_blank" class="btn btn-sm btn-info"><i class="fa fa-file-pdf-o"></i> PDF</a>';
+                        } else {
+                            pv = '<span class="text-muted"><i class="fa fa-file"></i> ' + ext.toUpperCase() + '</span>';
+                        }
+                        tbody += '<tr>' +
+                            '<td><i class="fa fa-file-text-o"></i> ' + docName + '</td>' +
+                            '<td>' + pv + '</td>' +
+                            '<td>' +
+                                '<button class="btn btn-sm btn-primary" onclick="viewDoc(\'' + docName.replace(/'/g, "\\'") + '\',\'' + fp.replace(/'/g, "\\'") + '\',' + isImg + ')"><i class="fa fa-eye"></i> View</button> ' +
+                                '<a href="' + fp + '" class="btn btn-sm btn-success" download><i class="fa fa-download"></i> Download</a>' +
+                            '</td></tr>';
+                    }
+                }
+                $("#AdmDocumentsTable tbody").html(tbody);
+            },
+            error: function () {
+                $("#AdmDocumentsTable tbody").html('<tr><td colspan="3" class="text-center text-muted">No documents uploaded yet.</td></tr>');
+            }
+        });
+    }
+
+    function viewDoc(name, path, isImg) {
+        $('#docViewTitle').text(name);
+        $('#docViewDownload').attr('href', path);
+        var c = '';
+        if (isImg) {
+            c = '<img src="' + path + '" style="max-width:100%;max-height:500px;border-radius:4px;" />';
+        } else if (path.toLowerCase().endsWith('.pdf')) {
+            c = '<iframe src="' + path + '" style="width:100%;height:500px;border:none;"></iframe>';
+        } else {
+            c = '<p class="text-muted"><i class="fa fa-file"></i> Preview not available. Please download.</p>';
+        }
+        $('#docViewContent').html(c);
+        var modal = new bootstrap.Modal(document.getElementById('docViewModal'));
+        modal.show();
+    }
+
+    function downloadAllDocuments() {
+        $('#AdmDocumentsTable tbody tr a[download]').each(function () { this.click(); });
+    }
+</script>

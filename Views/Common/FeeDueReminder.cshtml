@@ -1,0 +1,106 @@
+@model ERPSolutions.Models.FeeDueReminderSettingVM
+@{
+    ViewBag.Title = "Fee Due Reminder";
+}
+
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE">
+        <strong>Error!</strong> @TempData["Errormsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong> @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title"><i class="fa fa-envelope-o"></i> Fee Due Reminder</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+    <div class="panel-body">
+
+        <p class="text-muted" style="max-width:720px;">
+            Automatically emails the parents (father / mother email from the student's registration)
+            of every active student whose fees are pending, on the selected day of every month.
+        </p>
+
+        @if (!(bool)ViewBag.SmtpConfigured)
+        {
+            <div class="alert alert-warning">
+                <strong>Email not configured!</strong> Set <code>SmtpSettings:Password</code> in
+                <code>appsettings.json</code> (an app password for the SMTP account <code>SmtpSettings:Username</code>)
+                before reminders can actually be delivered.
+            </div>
+        }
+
+        <form asp-controller="Common" asp-action="FeeDueReminder" method="post" style="max-width:560px;">
+            <div class="form-check form-switch mb-3">
+                <input type="checkbox" class="form-check-input" id="IsEnabled" name="IsEnabled" value="true"
+                       @(Model.IsEnabled ? "checked" : "") />
+                <label class="form-check-label" for="IsEnabled">
+                    <strong>Enable monthly fee due reminder</strong>
+                    <span class="badge ms-1 @(Model.IsEnabled ? "bg-success" : "bg-secondary")"
+                          id="statusBadge">@(Model.IsEnabled ? "Enabled" : "Disabled")</span>
+                </label>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="DayOfMonth">Send on day of month</label>
+                <input type="number" class="form-control" id="DayOfMonth" name="DayOfMonth"
+                       min="1" max="28" value="@Model.DayOfMonth" style="max-width:140px;" />
+                <small class="text-muted">1&ndash;28 (default 15). The email goes out once on this day &mdash;
+                if the application is not running that day, it is sent on the first day it runs afterwards.</small>
+            </div>
+
+            <div class="mb-3">
+                <button class="btn btn-primary" type="submit"><i class="fa fa-save"></i> Save Settings</button>
+                <button class="btn btn-success" type="button" id="btnSendNow"><i class="fa fa-paper-plane"></i> Send Now (test)</button>
+            </div>
+        </form>
+
+        <div class="border rounded p-3 bg-light" style="max-width:560px;">
+            <strong>Last scheduled run:</strong>
+            @(Model.LastRunDate.HasValue ? Model.LastRunDate.Value.ToString("dd-MMM-yyyy HH:mm") : "Never")
+            @if (!string.IsNullOrEmpty(ViewBag.LastRunSummary as string))
+            {
+                <br /><span class="text-muted small">@ViewBag.LastRunSummary</span>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('#IsEnabled').on('change', function () {
+                var on = $(this).is(':checked');
+                $('#statusBadge')
+                    .attr('class', 'badge ms-1 ' + (on ? 'bg-success' : 'bg-secondary'))
+                    .text(on ? 'Enabled' : 'Disabled');
+            });
+
+            $('#btnSendNow').on('click', function () {
+                var $btn = $(this);
+                $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Sending...');
+                $.post('/Common/SendFeeDueReminderNow')
+                    .done(function (res) {
+                        alert(res.message || (res.success ? 'Done.' : 'Failed.'));
+                    })
+                    .fail(function () {
+                        alert('Error while sending reminders.');
+                    })
+                    .always(function () {
+                        $btn.prop('disabled', false).html('<i class="fa fa-paper-plane"></i> Send Now (test)');
+                    });
+            });
+        });
+    </script>
+}

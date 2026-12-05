@@ -1,0 +1,626 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model ConcessionViewModel
+@{
+    ViewBag.Title = "Applied Concessions";
+}
+
+<div class="card mb-4" id="applyConcession">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="m-0">Applied Concessions</h5>
+        <button class="btn btn-primary" data-bs-toggle="modal" onclick="openConcessionPage()">
+            Apply Concession
+        </button>
+    </div>
+
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle mb-0">
+                <thead class="table-light text-center">
+                    <tr>
+                        <th>Admission</th>
+                        <th>Name</th>
+                        <th>Session</th>
+                        <th>Class</th>
+                        <th>Stream</th>
+                        <th>Section</th>
+                        <th>Policy</th>
+                        <th>Applied Date</th>
+                        <th>Entered By</th>
+                        <th>Status</th>
+                        <th>Remove Date</th>
+                        <th>Remark</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Concessions.Any())
+                    {
+                        foreach (var item in Model.Concessions)
+                        {
+                            <tr>
+                                <td class="text-center">@((item.AdmissionNumber ?? "").ToString())</td>
+                                <td>@(item.StudentName ?? "")</td>
+                                <td>@(item.Session ?? "")</td>
+                                <td>@(item.Class ?? "")</td>
+                                <td>@(item.StreamName ?? "")</td>
+                                <td>@(item.Section ?? "")</td>
+                                <td>@(item.PolicyName ?? "")</td>
+                                <td class="text-center">@((item.CreatedOn != null) ? ((DateTime)item.CreatedOn).ToString("yyyy-MM-dd") : "")</td>
+                                <td>@(item.CreatedBy ?? "")</td>
+                                <td class="text-center">
+                                    @(item.IsActive ? "Active" : "Inactive")
+                                </td>
+                                <td class="text-center">@((item.DeletedDate != null) ? ((DateTime?)item.DeletedDate)?.ToString("yyyy-MM-dd") : "")</td>
+                                <td>@(item.Remark ?? "")</td>
+                                <td class="text-center">
+                                    @if (item.IsActive)
+                                    {
+                                        <button type="button"
+                                                class="btn btn-sm btn-danger remove-concession"
+                                                data-policyid="@item.PolicyId"
+                                                data-studentid="@item.StudentId">
+                                            Deactivate
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button"
+                                                class="btn btn-sm btn-danger remove-concession"
+                                                disabled="disabled"
+                                                aria-disabled="true"
+                                                title="Already deactivated"
+                                                data-policyid="@item.PolicyId"
+                                                data-studentid="@item.StudentId">
+                                            Deactivate
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="13" class="text-center text-muted">No concessions applied.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Apply Concession Modal -->
+<div id="ApplyConcessionSection" class="d-none">
+
+    <br />
+    <div class="col-md-2">
+
+        <button id="btnBack" class="btn btn-secondary mb-3">
+            ⬅ Back
+        </button>
+    </div>
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+        <strong id="ptag"> </strong>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+
+            <div class="panel panel-inverse">
+                <div class="panel-heading">
+                    <h4 class="panel-title">Apply Concession</h4>
+
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+                    </div>
+                </div>
+
+        <div class="widget-body panel-body">
+                <form id="frmFilter" class="mb-3">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <input id="SearchText" name="SearchText" class="form-control autosuggestc" placeholder="Search by admission / name" />
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Session</label>
+                        <select asp-items="@(new SelectList(Model.Sessions, "SessionID", "SessionName"))" asp-for="SessionId" class="form-select">
+                            <option>Session</option>
+                        </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Class</label>
+                        <select id="ClassId" class="form-select">
+                            <option value="">Class</option>
+                        </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Stream</label>
+                        <select asp-items="@(new SelectList(Model.Streams, "streamId", "StreamName"))" asp-for="StreamId" class="form-select">
+                            <option value="">Stream</option>
+                        </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Section</label>
+                        <select asp-items="@(new SelectList(Model.SecList, "SectionID", "SectionName"))" asp-for="SectionId" class="form-select">
+                            <option value="">Section</option>
+                        </select>
+                        </div>
+
+                        <div class="col-12">
+                            <button id="btnFilter" type="button" class="btn btn-success">Filter</button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Students table (populated by AJAX filter) -->
+                <div class="card mb-3">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-bordered align-middle mb-0">
+                                <thead class="table-light text-center">
+                                    <tr>
+                                        <th style="width:40px"><input id="chkAll" type="checkbox" /></th>
+                                        <th>Admission</th>
+                                        <th>Name</th>
+                                        <th>Session</th>
+                                        <th>Class</th>
+                                        <th>Stream</th>
+                                        <th>Section</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentsTableBody">
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted">Use Filter to load students.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Policy and Save -->
+                <form id="frmApply" method="post" asp-action="Apply" asp-controller="FeesManagement">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label">Concession Policy</label>
+                        <select id="SelectedPolicyId" name="SelectedPolicyId" class="form-select" required>
+                            <option value="0">Select Policy</option>
+                           @*  @if (Model?.Policies != null)
+                            {
+                                foreach (var p in Model.Policies)
+                                {
+                                    <option value="@p.ConcessionPolicyId">@p.PolicyName (@p.PolicyType)</option>
+                                }
+                            } *@
+                        </select>
+                    </div>
+                <!-- policy details container inserted below -->
+                <div id="policyDetailsDiv" class="mb-3 d-none"></div>
+                    <input type="hidden" name="SessionId" value="" id="applySessionId" />
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+<!-- Deactivate Concession Modal -->
+<div class="modal fade" id="deactivateModal" tabindex="-1" aria-labelledby="deactivateModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="frmDeactivate">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deactivateModalLabel">Deactivate Concession</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="deactivateStudentId" name="studentId" />
+                    <input type="hidden" id="deactivatePolicyId" name="policyId" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Remove Date</label>
+                        <input id="deactivateDate" name="removedDate" type="date" class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Remark</label>
+                        <textarea id="deactivateRemark" name="remark" class="form-control" rows="3" placeholder="Enter remark (optional)"></textarea>
+                    </div>
+
+                    <div id="deactivateError" class="alert alert-danger d-none"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="btnDeactivateCancel" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" id="btnDeactivateSave" class="btn btn-danger">Deactivate</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+        (function () {
+
+                $('#SessionId').change(function () {
+                    loadclass();
+                });
+
+                function loadclass() {
+                var classId   = $('#ClassId').val() || null;
+            var sectionId = $('#SectionId').val() || null;
+            var sessionId = $('#SessionId').val() ||null;
+
+                  
+
+
+                    $.ajax({
+                        url: '/FeesManagement/GetStudentsByClassSectionSession',
+                        type: 'GET',
+                        data: {
+                            classId: classId,
+                            sectionId: sectionId,
+                            sessionId: sessionId
+                        },
+                        success: function (data) {
+                            if(classId==null){
+                             var options1 = '<option value="">Select Class</option>';
+            var classIds = [];
+
+            $.each(data, function (i, classs) {
+                if ($.inArray(classs.classId, classIds) === -1) {
+                    classIds.push(classs.classId);
+                    options1 += `<option value="${classs.classId}">${classs.className}</option>`;
+                }
+            });
+
+            $('#ClassId').html(options1);
+            }
+
+                        }
+                    });
+                }
+
+                   // Check All
+        $(document).on("change", "#chkAll", function () {
+            $(".chkStudent").prop("checked", this.checked);
+        });
+
+        // Auto update master checkbox
+        $(document).on("change", ".chkStudent", function () {
+            let total = $(".chkStudent").length;
+            let checked = $(".chkStudent:checked").length;
+            $("#chkAll").prop("checked", total === checked);
+        });
+            
+        })();
+
+          $(function () {
+
+                $(".autosuggestc").autocomplete({
+                    appendTo: "body",
+                    minLength: 1,
+                    delay: 300,
+
+                    source: function (request, response) {
+                        $.ajax({
+                            url: '/FeesManagement/StudentAutoComplete',
+                            type: 'GET',
+                            dataType: 'json',
+                            data: { term: request.term },
+                            success: function (data) {
+                                response($.map(data, function (item) {
+                                    return {
+                                        label: item.studentName,
+                                        value: item.studentName,
+                                        data: item
+                                    };
+                                }));
+                            }
+                        });
+                    },
+
+                    select: function (event, ui) {
+
+                            const s = ui.item.data;
+            onStudentSelected(s);
+            return false;
+                    }
+                })
+                .autocomplete("instance")._renderItem = function (ul, item) {
+
+                    const s = item.data;
+
+                    return $("<li>")
+                        .append(`
+                            <div class="auto-item">
+                                <img src="${s.photo}"
+                                     onerror="this.src='/Images/StudentImages/nophoto.jpg'" />
+                                <div class="auto-text">
+                                    <b>${s.studentName}</b><br>
+                                    Father : ${s.fatherName}<br>
+                                    Admission No : ${s.admissionNo}<br>
+                                    Class : ${s.classSection}
+                                </div>
+                            </div>
+                        `)
+                        .appendTo(ul);
+                };
+
+            });
+          
+            function onStudentSelected(s) {
+            let html = "";
+            $('#SessionId').val(s.sessionID)
+            html += `<tr>
+                <td><input type="checkbox" name="SelectedStudentIds" class="chkStudent" value="${s.studentId}" /></td>
+                <td>${s.admissionNo}</td>
+                <td>${s.studentName}</td>
+                <td>${s.session}</td>
+                <td>${s.classSection}</td>
+                <td>${s.stream ?? ''}</td>
+                <td>${s.section ?? ''}</td>
+            </tr>`;
+
+            $("#studentsTableBody").html(html);   
+        }
+        function openConcessionPage(){
+                        $("#applyConcession").hide();
+            $("#ApplyConcessionSection").removeClass("d-none");
+
+        }
+        $("#btnBack").click(function(){
+            $("#ApplyConcessionSection").addClass("d-none");
+            $("#applyConcession").show();
+        });
+
+         $('#btnFilter').on('click', function () {
+            var payload = {
+                classId: $('#ClassId').val() || null,
+                sectionId: $('#SectionId').val() || null,
+                sessionId: $('#SessionId').val() || null,
+                StreamId:$('#StreamId').val() || null
+            };
+
+
+            $.ajax({
+                url: '/FeesManagement/GetStudentDetailByClassSectionSession',
+                type: 'GET',
+                data: payload,
+                dataType: 'json',
+                success: function (data) {
+                    
+                    let html = "";
+
+                   data.forEach(s => {
+            html += `<tr>
+                <td><input type="checkbox" name="SelectedStudentIds" class="chkStudent" value="${s.studentId}" /></td>
+                <td>${s.admissionNo}</td>
+                <td>${s.studentName}</td>
+                <td>${s.session}</td>
+                <td>${s.className}</td>
+                <td>${s.stream ?? ''}</td>
+                <td>${s.section ?? ''}</td>
+            </tr>`;
+        });
+
+            $("#studentsTableBody").html(html);
+                },
+                error: function (xhr, status, err) {
+                    console.error('Filter failed', status, err);
+                    $("#studentsTableBody").html('<tr><td colspan="7" class="text-center text-danger">Failed to load students.</td></tr>');
+                }
+            });
+        });
+
+        $(document).ready(function () {
+            var studentid =0;
+
+                $.get('/FeesManagement/GetConcessionPolicies',
+                    { studentid: studentid },
+                    function (data) {
+                        console.log(data);
+                        
+                         var data = JSON.parse(data);
+                         var options = '<option value="">Select Policy</option>';
+                       
+            $.each(data.Table1, function (i, item) {
+                options += `<option value="${item.ConcessionPolicyId}">
+                                ${item.PolicyName}
+                            </option>`;
+            });
+
+            $('#SelectedPolicyId').html(options);
+
+        })
+        })
+        $(function () {
+            $(document).on('change', '.chkStudent, #SelectedPolicyId', function () {
+                $('#showp').hide();
+            });
+
+            $('#frmApply').on('submit', function (e) {
+                $('#showp').hide();
+             var checkedStudents = $('.chkStudent:checked');
+
+                if ($('.chkStudent:checked').length === 0) {
+                    e.preventDefault();
+                    $('#ptag').text('Please select at least one student before saving.');
+                    $('#showp').show();
+                    $('html, body').animate({ scrollTop: $('#ApplyConcessionSection').offset().top - 20 }, 250);
+                    return false;
+                }
+
+                var policyVal = $('#SelectedPolicyId').val();
+                if (!policyVal || policyVal === '0' || policyVal === '') {
+                    e.preventDefault();
+                    $('#ptag').text('Please select a concession policy.');
+                    $('#showp').show();
+                    $('#SelectedPolicyId').focus();
+                    return false;
+                }
+                
+                var sessionVal = $('#SessionId').val() || '';
+                $('#applySessionId').val(sessionVal);
+
+                $('#frmApply').find('input[name="SelectedStudentIds"]').remove();
+
+                checkedStudents.each(function () {
+                    var sid = $(this).val();
+                    $('<input>').attr({
+                        type: 'hidden',
+                        name: 'SelectedStudentIds',
+                        value: sid
+                    }).appendTo('#frmApply');
+                });
+            });
+        });
+        $(document).on('click', '.remove-concession', function () {
+            var studentId = $(this).data('studentid');
+            var policyId = $(this).data('policyid');
+
+            $('#deactivateStudentId').val(studentId);
+            $('#deactivatePolicyId').val(policyId);
+            var today = new Date().toISOString().slice(0, 10);
+            $('#deactivateDate').val(today);
+            $('#deactivateRemark').val('');
+            $('#deactivateError').addClass('d-none').text('');
+            var modal = new bootstrap.Modal(document.getElementById('deactivateModal'));
+            modal.show();
+        });
+
+         $('#frmDeactivate').on('submit', function (e) {
+            e.preventDefault();
+            $('#deactivateError').addClass('d-none').text('');
+
+            var payload = {
+                studentId: $('#deactivateStudentId').val(),
+                policyId: $('#deactivatePolicyId').val(),
+                removedDate: $('#deactivateDate').val(),
+                remark: $('#deactivateRemark').val()
+            };
+
+            var token = $('#frmDeactivate').find('input[name="__RequestVerificationToken"]').val();
+
+            $.ajax({
+                url: '/FeesManagement/DeactivateConcession',
+                type: 'POST',
+                data: $.extend({}, payload, { __RequestVerificationToken: token }),
+                success: function (res) {
+                    if (res && res.success) {
+                        var modalEl = document.getElementById('deactivateModal');
+                        var modal = bootstrap.Modal.getInstance(modalEl);
+                        modal.hide();
+                        location.reload();
+                    } else {
+                        $('#deactivateError').removeClass('d-none').text(res.message || 'Deactivate failed.');
+                    }
+                },
+                error: function (xhr) {
+                    var msg = 'Request failed: ' + (xhr.responseJSON?.message || xhr.statusText);
+                    $('#deactivateError').removeClass('d-none').text(msg);
+                }
+            });
+        });
+         $(document).on('change', '#SelectedPolicyId', function () {
+            var policyId = parseInt($(this).val() || 0);
+            if (!policyId || policyId === 0) {
+                $('#policyDetailsDiv').addClass('d-none').html('');
+                return;
+            }
+
+            $.ajax({
+                url: '/FeesManagement/GetConcessionPolicy',
+                type: 'GET',
+                 dataType: 'json',
+                data: { id: policyId },
+                success: function (res) {
+                      var res = JSON.parse(res);
+                    if (!res || res.success === false) {
+                        $('#policyDetailsDiv').removeClass('d-none').html('<div class="text-danger">Failed to load policy details.</div>');
+                        return;
+                    }
+                    
+                    var heads = res || [];
+
+                    
+                    var html = '<div class="card card-sm mb-3"><div class="card-body p-0"><div class="table-responsive"><table class="table table-sm table-bordered mb-0"><thead class="table-light"><tr>' +
+                        '<th>Head</th><th>From Date</th><th>To Date</th><th>From %</th><th>To %</th><th>Max Up To Amount</th>' +
+                        '</tr></thead><tbody>';
+
+                    if (heads.length === 0) {
+                        html += '<tr><td colspan="6" class="text-center text-muted">No head details found for this policy.</td></tr>';
+                    } else {
+                        res.forEach(function (h) {
+                            var headName = h.HeadName || (h.HeadName ?? '');
+                            var fromPercent = (h.FromPercent != null ? h.FromPercent : '');
+                            var toPercent = (h.ToPercent != null ? h.ToPercent : '');
+                            var maxAmt = (h.MaxUpToAmount != null ? h.MaxUpToAmount : '');
+                            
+                             var fromDate = formatDateToDDMMYY(h.FromDate);
+                            var toDate = formatDateToDDMMYY(h.ToDate);
+                            html += `<tr>
+                                        <td>${headName}</td>
+                                        <td class="text-center">${fromDate}</td>
+                                        <td class="text-center">${toDate}</td>
+                                        <td class="text-end">${fromPercent}</td>
+                                        <td class="text-end">${toPercent}</td>
+                                        <td class="text-end">${maxAmt}</td>
+                                     </tr>`;
+                        });
+                    }
+
+                    html += '</tbody></table></div></div></div>';
+
+                    $('#policyDetailsDiv').removeClass('d-none').html(html);
+                },
+                error: function (xhr, status, err) {
+                    $('#policyDetailsDiv').removeClass('d-none').html('<div class="text-danger">Failed to load policy details.</div>');
+                }
+            });
+        });
+                // helper: accepts ISO string, /Date(...)/, or a Date object and returns "dd/mm/yy" or empty for invalid/defaults
+        function formatDateToDDMMYY(value) {
+            if (!value && value !== 0) return '';
+
+            // if already a Date object
+            if (value instanceof Date) {
+                var d = value;
+                if (isNaN(d) || d.getFullYear() === 1900) return '';
+                var dd = String(d.getDate()).padStart(2, '0');
+                var mm = String(d.getMonth() + 1).padStart(2, '0');
+                var yy = String(d.getFullYear()).slice(-2);
+                return dd + '/' + mm + '/' + yy;
+            }
+
+            var str = String(value);
+
+            var msMatch = /\/Date\((-?\d+)\)\//.exec(str);
+            if (msMatch) {
+                var ms = parseInt(msMatch[1], 10);
+                return formatDateToDDMMYY(new Date(ms));
+            }
+
+            var d = new Date(str);
+            if (isNaN(d)) {
+                var alt = str.replace(' ', 'T');
+                d = new Date(alt);
+            }
+
+            if (isNaN(d) || d.getFullYear() === 1900) return '';
+
+            var dd = String(d.getDate()).padStart(2, '0');
+            var mm = String(d.getMonth() + 1).padStart(2, '0');
+            var yy = String(d.getFullYear()).slice(-2);
+            return dd + '/' + mm + '/' + yy;
+        }
+
+    </script>
+}

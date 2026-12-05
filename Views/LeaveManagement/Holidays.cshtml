@@ -1,0 +1,294 @@
+@{
+    ViewBag.Title = "Holiday Master";
+}
+
+<div class="container-fluid p-4 bg-light">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h3 class="fw-bold text-primary mb-0">Holiday Master</h3>
+        <div class="d-flex gap-2 flex-wrap">
+            @if (ViewBag.CanManage == true)
+            {
+                <button type="button" class="btn btn-primary" onclick="openHolidayForm(0)">
+                    <i class="fa fa-plus"></i> Add Holiday
+                </button>
+            }
+            <a href="@Url.Action("Index", "LeaveManagement")" class="btn btn-outline-secondary">
+                <i class="fa fa-calendar-check"></i> Staff Leaves
+            </a>
+            <a href="@Url.Action("LeaveTypes", "LeaveManagement")" class="btn btn-outline-secondary">
+                <i class="fa fa-list"></i> Leave Types
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header text-white fw-bold" style="background: #20252a;">
+            School Holidays
+        </div>
+        <div class="card-body">
+
+            <div class="alert alert-info py-2 mb-3">
+                <i class="fa fa-info-circle"></i>
+                Holidays appear in the <strong>leave calendar</strong> on the dashboard. Deleting a holiday only hides it from
+                the calendar - the record and its deletion details stay available under <strong>Show deleted records</strong>.
+            </div>
+
+            <div class="row g-3 align-items-end mb-3">
+                <div class="col-md-2">
+                    <label class="form-label" for="ddlHolidayMonth">Month</label>
+                    <select id="ddlHolidayMonth" class="form-select" onchange="loadHolidays()">
+                        <option value="0">All Months</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="txtHolidayYear">Year</label>
+                    <input type="number" id="txtHolidayYear" class="form-control" min="2000" max="2100" onchange="loadHolidays()" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="txtHolidaySearch">Search</label>
+                    <input type="text" id="txtHolidaySearch" class="form-control" placeholder="Holiday name or description"
+                           onkeydown="if (event.key === 'Enter') { loadHolidays(); }" />
+                </div>
+                <div class="col-md-4 d-flex gap-3 align-items-center">
+                    <div class="form-check mt-4">
+                        <input class="form-check-input" type="checkbox" id="chkHolidayDeleted" onchange="loadHolidays()" />
+                        <label class="form-check-label" for="chkHolidayDeleted">Show deleted records</label>
+                    </div>
+                    <button type="button" class="btn btn-primary mt-4" onclick="loadHolidays()">
+                        <i class="fa fa-search"></i> Search
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-muted mb-2"><span id="lblHolidayCount"></span></div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Holiday</th>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                            <th>State</th>
+                            <th>Entered By</th>
+                            <th style="width:150px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbHolidaysBody">
+                        <tr><td colspan="7" class="text-center text-muted">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="HolidayModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="HolidayModalTitle">Add Holiday</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="HolidayID" value="0" />
+                <div class="mb-3">
+                    <label class="form-label" for="HolidayName">Holiday Name <span class="text-danger">*</span></label>
+                    <input type="text" id="HolidayName" class="form-control" maxlength="200" placeholder="e.g. Diwali" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="HolidayDate">Date <span class="text-danger">*</span></label>
+                    <input type="date" id="HolidayDate" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="HolidayType">Type</label>
+                    <select id="HolidayType" class="form-select">
+                        <option value="">Select type</option>
+                        <option>Gazetted</option>
+                        <option>Festival</option>
+                        <option>Vacation</option>
+                        <option>Local</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="HolidayDescription">Description</label>
+                    <textarea id="HolidayDescription" class="form-control" rows="2" maxlength="500"></textarea>
+                </div>
+                <div id="HolidayError" class="text-danger mt-2" style="display:none;"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="btnSaveHoliday">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/Scripts/Common.js" asp-append-version="true"></script>
+    <script src="~/lib/sweetalert/dist/sweetalert.min.js"></script>
+    <script>
+        var canManage = @(ViewBag.CanManage == true ? "true" : "false");
+        var holidays = [];
+
+        function esc(v) {
+            return $('<div/>').text(v === null || v === undefined ? '' : v).html();
+        }
+
+        function showModal(id) {
+            var el = document.getElementById(id);
+            if (window.bootstrap && bootstrap.Modal) { new bootstrap.Modal(el).show(); }
+            else { $('#' + id).modal('show'); }
+        }
+
+        function fillMonths() {
+            var names = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            var html = '<option value="0">All Months</option>';
+            for (var i = 0; i < 12; i++) {
+                html += '<option value="' + (i + 1) + '">' + names[i] + '</option>';
+            }
+            $('#ddlHolidayMonth').html(html);
+            $('#txtHolidayYear').val(new Date().getFullYear());
+        }
+
+        function loadHolidays() {
+            var data = {
+                year: parseInt($('#txtHolidayYear').val() || '0', 10) || 0,
+                month: parseInt($('#ddlHolidayMonth').val() || '0', 10) || 0,
+                search: $('#txtHolidaySearch').val() || '',
+                showDeleted: $('#chkHolidayDeleted').is(':checked') ? 1 : 0
+            };
+
+            $('#tbHolidaysBody').html('<tr><td colspan="7" class="text-center text-muted">Loading...</td></tr>');
+
+            $.ajax({
+                url: '/LeaveManagement/LoadHolidays',
+                type: 'GET',
+                data: data,
+                dataType: 'json',
+                success: function (res) {
+                    if (!res || !res.success) {
+                        $('#tbHolidaysBody').html('<tr><td colspan="7" class="text-center text-danger">' + esc((res && res.message) || 'Unable to load holidays.') + '</td></tr>');
+                        return;
+                    }
+
+                    holidays = res.data || [];
+                    $('#lblHolidayCount').text(holidays.length + ' holiday(s)');
+
+                    if (!holidays.length) {
+                        $('#tbHolidaysBody').html('<tr><td colspan="7" class="text-center text-muted">No holidays found.</td></tr>');
+                        return;
+                    }
+
+                    var html = '';
+                    for (var i = 0; i < holidays.length; i++) {
+                        var h = holidays[i];
+                        var deleted = h.RecordState === 'Deleted';
+                        var action;
+                        if (deleted) {
+                            action = '<span class="text-muted small">Deleted by ' + esc(h.DeletedBy) + '<br/>' + esc(h.DeletedOn) + '</span>';
+                        } else if (canManage) {
+                            action = '<button type="button" class="btn btn-sm btn-primary me-1" title="Edit" onclick="openHolidayForm(' + h.HolidayID + ')"><i class="fa fa-pencil"></i></button>' +
+                                     '<button type="button" class="btn btn-sm btn-outline-danger" title="Delete" onclick="deleteHoliday(' + h.HolidayID + ')"><i class="fa fa-trash"></i></button>';
+                        } else {
+                            action = '<span class="text-muted">View only</span>';
+                        }
+
+                        html += '<tr' + (deleted ? ' class="table-warning"' : '') + '>' +
+                            '<td>' + esc(h.HolidayName) + '</td>' +
+                            '<td>' + esc(h.HolidayDate) + '</td>' +
+                            '<td>' + esc(h.HolidayType) + '</td>' +
+                            '<td>' + esc(h.Description) + '</td>' +
+                            '<td>' + (deleted ? '<span class="badge bg-danger">Deleted</span>' : '<span class="badge bg-success">Active</span>') + '</td>' +
+                            '<td>' + esc(h.EnteredBy) + '</td>' +
+                            '<td>' + action + '</td>' +
+                            '</tr>';
+                    }
+                    $('#tbHolidaysBody').html(html);
+                },
+                error: function () {
+                    $('#tbHolidaysBody').html('<tr><td colspan="7" class="text-center text-danger">Unable to load holidays.</td></tr>');
+                }
+            });
+        }
+
+        function openHolidayForm(id) {
+            var h = null;
+            for (var i = 0; i < holidays.length; i++) {
+                if (holidays[i].HolidayID == id) { h = holidays[i]; break; }
+            }
+
+            $('#HolidayID').val(h ? h.HolidayID : 0);
+            $('#HolidayName').val(h ? h.HolidayName : '');
+            $('#HolidayDate').val(h ? h.HolidayDateISO : '');
+            $('#HolidayType').val(h ? h.HolidayType : '');
+            $('#HolidayDescription').val(h ? h.Description : '');
+            $('#HolidayError').hide();
+            $('#HolidayModalTitle').text(h ? 'Edit Holiday' : 'Add Holiday');
+            showModal('HolidayModal');
+        }
+
+        $('#btnSaveHoliday').on('click', function () {
+            var name = ($('#HolidayName').val() || '').trim();
+            var date = $('#HolidayDate').val();
+            if (!name) { $('#HolidayError').text('Please enter the holiday name.').show(); return; }
+            if (!date) { $('#HolidayError').text('Please select the holiday date.').show(); return; }
+
+            var $btn = $(this).prop('disabled', true);
+            $.ajax({
+                url: '/LeaveManagement/SaveHoliday',
+                type: 'POST',
+                data: {
+                    HolidayID: $('#HolidayID').val() || 0,
+                    HolidayName: name,
+                    HolidayDate: date,
+                    HolidayType: $('#HolidayType').val() || '',
+                    Description: ($('#HolidayDescription').val() || '').trim()
+                },
+                dataType: 'json',
+                success: function (res) {
+                    $btn.prop('disabled', false);
+                    if (res && res.success) {
+                        $('#HolidayModal').modal('hide');
+                        swal('Success', res.message, 'success');
+                        loadHolidays();
+                    } else {
+                        $('#HolidayError').text((res && res.message) || 'Unable to save the holiday.').show();
+                    }
+                },
+                error: function () {
+                    $btn.prop('disabled', false);
+                    $('#HolidayError').text('Unable to save the holiday.').show();
+                }
+            });
+        });
+
+        function deleteHoliday(id) {
+            swal({
+                title: 'Delete this holiday?',
+                text: 'It will be removed from the leave calendar but the record stays readable under deleted records.',
+                icon: 'warning',
+                buttons: ['Cancel', 'Delete'],
+                dangerMode: true
+            }).then(function (ok) {
+                if (!ok) return;
+                $.post('/LeaveManagement/DeleteHoliday', { id: id }, function (res) {
+                    if (res && res.success) {
+                        swal('Deleted', res.message, 'success');
+                        loadHolidays();
+                    } else {
+                        swal('Error', (res && res.message) || 'Unable to delete the holiday.', 'error');
+                    }
+                });
+            });
+        }
+
+        $(function () {
+            fillMonths();
+            loadHolidays();
+        });
+    </script>
+}

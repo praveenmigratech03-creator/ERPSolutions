@@ -1,0 +1,166 @@
+﻿@model ERPSolutions.Models.Template
+@{
+    ViewBag.Title = "Template Master";
+}
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE">
+        <strong>Error!</strong>
+        @TempData["Errormsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong>
+        @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+<div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+    <strong id="ptag"> </strong>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+
+<div id="form1" style="@(Model.TemplateId > 0 ? "display:block;" : "display:none;")">
+    <div class="panel panel-inverse">
+        <div class="panel-heading">
+            <h4 class="panel-title">Template Form</h4>
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse">
+                    <i class="fa fa-minus"></i>
+                </a>
+            </div>
+        </div>
+        <div class="widget-body  panel-body">
+            <form asp-controller="Common" asp-action="TemplateDetailSubmission" method="post">
+                <input type="hidden" asp-for="@Model.TemplateId" />
+                <div class="row">
+                    <div class="col col-4">
+                        <label class="form-label" for="TemplateName">Template Name</label><span
+                            style="color:red">*</span>
+                        <input asp-for="@Model.TemplateName" id="TemplateName" class="form-control"
+                            placeholder="Enter Template Name" />
+                        <span asp-validation-for="TemplateName" class="text-danger"></span>
+                    </div>
+                    <div class="col col-4">
+                        <label class="form-label" for="TemplateBody">Template Body</label>
+                        <textarea asp-for="TemplateBody" class="form-control" rows="25" cols="5"></textarea>
+                        <span asp-validation-for="TemplateBody" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Status</label><br />
+
+                        <input type="radio" asp-for="TStatus" value="true" id="IsActiveTrue" />
+                        <label for="IsActiveTrue">Active</label>
+
+                        &nbsp;&nbsp;
+
+                        <input type="radio" asp-for="TStatus" value="false" id="IsActiveFalse" />
+                        <label for="IsActiveFalse">InActive</label>
+
+                        <span asp-validation-for="TStatus" class="text-danger"></span>
+                    </div>
+                </div>
+                <br />
+
+                <footer>
+                    <div class="row">
+                        <div class="col-sm-12 text-center">
+                            @if (Model.TemplateId > 0)
+                            {
+                                <button class="btn btn-primary" id="btnSave" type="submit">
+                                    <i class="fa fa-save"></i> Update
+                                </button>
+                            }
+                            else
+                            {
+                                <button class="btn btn-primary" id="btnSave" type="submit" value="Save" name="FormCommand">
+                                    <i class="fa fa-save"></i> Save
+                                </button>
+                            }
+                            <button class="btn btn-default" type="reset" value="reset">Clear</button>
+                        </div>
+                    </div>
+                </footer>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<div class="row">
+    <div class="col-sm-6">
+    </div>
+    <div class="col-sm-6">
+        <div style="float:right;">
+            @if (Model.TemplateId == 0)
+            {
+
+                <button type="button" class="btn btn-primary" id="addTemplate"> Add Template</button>
+            }
+        </div>
+    </div>
+</div>
+<br />
+
+<div id="grid">
+    <div class="panel panel-inverse">
+        <div class="panel-heading">
+            <h4 class="panel-title">Employee Details</h4>
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-default" data-toggle="panel-expand">
+                    <i class="fa fa-expand"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload">
+                    <i class="fa fa-redo"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse">
+                    <i class="fa fa-minus"></i>
+                </a>
+            </div>
+        </div>
+        <div class="panel-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered align-middle" id="TemplateDetails">
+                    <thead>
+                        <tr>
+                            <th>Action</th>
+                            <th>Template Name</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="templateData"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/sweetalert/dist/sweetalert.min.js"></script>
+<script src="~/js/Scripts/Common.js"></script>
+
+
+<script>
+    $(document).ready(function () {
+
+        Pace.stop();
+        TemplateGrid();
+
+        setTimeout(function () {
+            $('.TEXTMESAGE').fadeOut('fast');
+        }, 5000);
+        $('#grid').show();
+    });
+
+    $('#addTemplate').click(function () {
+        $('#form1').show();
+        $('#grid').hide();
+        $('#addTemplate').hide();
+    });
+</script>

@@ -1,0 +1,910 @@
+﻿@using System.Data
+@model ERPSolutions.Models.Registration
+@{
+    ViewBag.Title = "Registration Form";
+}
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE">
+        <strong>Error!</strong>
+        @TempData["Errormsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong>
+        @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<style>
+    .select2-container {
+        z-index: 9999 !important;
+    }
+
+    .select2-container--open {
+        z-index: 9999 !important;
+    }
+
+    /* ===== Redesigned Registration Form Styles ===== */
+    #form1 .panel-inverse {
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+
+    #form1 .card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+    }
+
+    #form1 .card-header {
+        background: linear-gradient(90deg,#3f51b5,#5c6bc0);
+        color: #fff;
+        font-weight: 600;
+        border-radius: 10px 10px 0 0 !important;
+        padding: 12px 18px;
+    }
+
+    #form1 .card-header i {
+        margin-right: 8px;
+    }
+
+    #form1 .form-label {
+        font-weight: 500;
+        color: #37474f;
+        margin-bottom: 4px;
+    }
+
+    #form1 .form-control,
+    #form1 .form-select {
+        border-radius: 6px;
+        border: 1px solid #cfd8dc;
+        padding: 8px 12px;
+    }
+
+    #form1 .form-control:focus,
+    #form1 .form-select:focus {
+        border-color: #3f51b5;
+        box-shadow: 0 0 0 0.15rem rgba(63,81,181,0.15);
+    }
+
+    #form1 .readonly-field {
+        background-color: #f5f6fa;
+        font-weight: 600;
+        color: #3f51b5;
+    }
+
+    #form1 footer .btn {
+        min-width: 140px;
+        border-radius: 6px;
+        padding: 10px 18px;
+        font-weight: 600;
+    }
+
+    /* ===== SweetAlert popup: close (X) button ===== */
+    .swal-modal {
+        position: relative;
+    }
+
+    .swal-close-btn {
+        position: absolute;
+        top: 10px;
+        right: 12px;
+        background: transparent;
+        border: none;
+        font-size: 22px;
+        line-height: 1;
+        color: #9aa0a6;
+        cursor: pointer;
+        z-index: 10;
+        padding: 2px 6px;
+    }
+
+        .swal-close-btn:hover {
+            color: #dc3545;
+        }
+</style>
+
+<div id="form1" style="display:none">
+    <div class="panel panel-inverse">
+        <div class="panel-heading">
+            <h4 class="panel-title"><i class="fa fa-user-plus"></i> Registration Form</h4>
+            <div class="panel-heading-btn">
+                <button type="button" class="btn btn-xs btn-icon btn-primary" id="showgrid" title="Back to List"><i class="fa fa-list"></i></button>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+            </div>
+        </div>
+        <div class="widget-body panel-body">
+            <form asp-controller="Registration" asp-action="Registration" method="post" id="enqForm" data-parsley-validate="true">
+
+                <input asp-for="Id" id="EnquiryID" type="hidden" value="0" />
+
+                <!-- ================= Student Detail ================= -->
+                <div class="card">
+                    <h5 class="card-header"><i class="fa fa-id-card"></i>Student Detail</h5>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label" for="RegistrationNo">Registration No.</label>
+                                <!-- NOTE: RegistrationNo is auto-generated on Save. Not bound via asp-for since
+                                     this property doesn't exist on the Registration model yet — add it later
+                                     (e.g. public string RegistrationNo { get; set; }) and switch back to asp-for. -->
+                                <input name="RegistrationNo" id="RegistrationNo" class="form-control readonly-field" placeholder="Auto Generated" readonly />
+                            </div>
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label" for="Fname">First Name</label><span style="color:red">*</span>
+                                <input asp-for="FirstName" id="Fname" class="form-control" placeholder="Please Enter First Name" data-parsley-required="true" />
+                            </div>
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label" for="Mname">Middle Name</label>
+                                <input asp-for="MiddleName" id="Mname" class="form-control" placeholder="Please Enter Middle Name" />
+                            </div>
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label" for="Lname">Last Name</label><span style="color:red">*</span>
+                                <input asp-for="LastName" id="Lname" class="form-control" placeholder="Please Enter Last Name" data-parsley-required="true" />
+                            </div>
+                        </div>
+                        <br />
+                        <div class="row">
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label" for="SDOB">DOB <i class="icon-append fa fa-calendar"></i></label><span style="color:red">*</span>
+                                <input asp-for="SDOB" id="SDOB" class="form-control" placeholder="Enter Date of Birth" data-parsley-required="true" />
+                            </div>
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label" for="Saadhar">Aadhar Number</label>
+                                <input asp-for="SAadharNumber" id="Saadhar" class="form-control" placeholder="Please Enter Aadhar Number"
+                                       data-parsley-required="true"
+                                       data-parsley-type="digits"
+                                       data-parsley-length="[12, 12]"
+                                       data-parsley-length-message="Aadhar number must be exactly 12 digits."
+                                       data-parsley-type-message="Please enter only digits for Aadhar number."
+                                       data-parsley-trigger="keyup" maxlength="12" />
+                            </div>
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label" for="Aclass">Class</label>
+                                <select asp-for="AClass" id="Aclass" class="form-select">
+                                    <option value="-1">Please Select a Class</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br />
+
+                <!-- ================= Parent's Details ================= -->
+                <div class="card">
+                    <h5 class="card-header"><i class="fa fa-users"></i>Parent's Details</h5>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="Fathername">Father Name</label><span style="color:red">*</span>
+                                <input asp-for="FatherName" id="Fathername" class="form-control" placeholder="Please Enter Father Name" data-parsley-required="true" />
+                            </div>
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="F_ContactNo">Father Contact No.</label>
+                                <input asp-for="F_ContactNo" id="F_ContactNo" class="form-control" placeholder="Please Enter Father Contact No."
+                                       data-parsley-required="true"
+                                       data-parsley-type="digits"
+                                       data-parsley-pattern="^[6-9]\d{9}$"
+                                       data-parsley-pattern-message="Please enter a valid 10-digit mobile number starting with 6, 7, 8, or 9."
+                                       data-parsley-trigger="keyup" maxlength="10" />
+                            </div>
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="F_Email">Father Email</label>
+                                <input asp-for="F_Email" id="F_Email" class="form-control" placeholder="Please Enter Father Email"
+                                       data-parsley-required="true"
+                                       data-parsley-type="email"
+                                       data-parsley-type-message="Please enter a valid email address."
+                                       data-parsley-trigger="keyup" />
+                            </div>
+                        </div>
+                        <br />
+                        <div class="row">
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="MotherName">Mother Name</label><span style="color:red">*</span>
+                                <input asp-for="MotherName" id="MotherName" class="form-control" placeholder="Please Enter Mother Name" data-parsley-required="true" />
+                            </div>
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="M_ContactNo">Mother Contact No.</label>
+                                <input asp-for="M_ContactNo" id="M_ContactNo" class="form-control" placeholder="Please Enter Mother Contact No."
+                                       data-parsley-type="digits"
+                                       data-parsley-pattern="^[6-9]\d{9}$"
+                                       data-parsley-pattern-message="Please enter a valid 10-digit mobile number starting with 6, 7, 8, or 9."
+                                       data-parsley-trigger="keyup" maxlength="10" />
+                            </div>
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="M_Email">Mother Email</label>
+                                <input asp-for="M_Email" id="M_Email" class="form-control" placeholder="Please Enter Mother Email"
+                                       data-parsley-type="email"
+                                       data-parsley-type-message="Please enter a valid email address."
+                                       data-parsley-trigger="keyup" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br />
+
+                <!-- ================= Previous School Details ================= -->
+                <div class="card">
+                    <h5 class="card-header"><i class="fa fa-school"></i>Previous School Details</h5>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-6 form-group">
+                                <label class="form-label" for="PrevSchoolName">School Name</label>
+                                <!-- NOTE: Simple single-entry fields (not the old multi-row "Add" table).
+                                     Doesn't exist on the Registration model yet — add PrevSchoolName / PrevClass
+                                     properties later and switch these to asp-for. -->
+                                <input name="PrevSchoolName" id="PrevSchoolName" class="form-control" placeholder="Please Enter Previous School Name" />
+                            </div>
+                            <div class="col-sm-6 form-group">
+                                <label class="form-label" for="PrevClass">Class</label>
+                                <input type="text" name="PrevClass" id="PrevClass" class="form-control" placeholder="Enter Previous Class (e.g. 5th, 8th, 10th)" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br />
+
+                <!-- ================= Registration Fee Detail ================= -->
+                <div class="card">
+                    <h5 class="card-header"><i class="fa fa-money-check"></i>Registration Fee Detail</h5>
+                    <div class="card-body">
+                        <div class="row" id="RegFeeQuoteRow" style="display:none;">
+                            <div class="col-sm-12">
+                                <div class="alert alert-info" style="margin-bottom:0;">
+                                    <i class="fa fa-info-circle"></i>
+                                    Class Registration Fee: <b id="RegFeeBase">0.00</b>
+                                    <span id="RegFeeDiscountWrap" style="display:none;">
+                                        &nbsp;|&nbsp; Enquiry Discount: <b id="RegFeeDiscount">0.00</b>
+                                        <span id="RegFeeDiscountStatus" class="badge bg-secondary ms-1">None</span>
+                                        <span id="RegFeeDiscountNote" class="text-muted" style="font-size:12px;"></span>
+                                    </span>
+                                    &nbsp;|&nbsp; Payable: <b id="RegFeePayable">0.00</b>
+                                    <span id="RegFeePaidWrap" style="display:none;">
+                                        &nbsp;|&nbsp; Already Paid: <b id="RegFeePaid">0.00</b>
+                                    </span>
+                                    <span id="RegFeeAdmissionWrap" style="display:none;" class="ms-2 badge bg-success">Admission created</span>
+                                </div>
+                            </div>
+                        </div>
+                        <br id="RegFeeQuoteGap" style="display:none;" />
+                        <div class="row">
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="RegFeeAmount">Registration Fees</label><span style="color:red">*</span>
+                                <!-- Amount comes from the class-wise registration fee master (or the fee structure
+                                     fallback) and has the approved enquiry discount deducted. -->
+                                <input asp-for="FeeAmount" id="RegFeeAmount" class="form-control" placeholder="Enter Registration Fees" data-parsley-required="true" />
+                            </div>
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="RegPaymentMode">Payment Method</label><span style="color:red">*</span>
+                                <select asp-for="PaymentMode" id="RegPaymentMode" class="form-select" data-parsley-required="true">
+                                    <option value="-1">Please Select Payment Mode</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="RegFeeRemarks">Remark</label>
+                                <input asp-for="FeeRemarks" id="RegFeeRemarks" class="form-control" placeholder="Remark" />
+                            </div>
+                        </div>
+                        <br />
+                        <div class="row">
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="NextCommDate">Next Communication Date <i class="icon-append fa fa-calendar"></i></label>
+                                <!-- NOTE: Doesn't exist on the Registration model yet — add a NextCommDate
+                                     property later (or map to an existing follow-up date field) and switch
+                                     this to asp-for. -->
+                                <input name="NextCommDate" id="NextCommDate" class="form-control" placeholder="Select Next Communication Date" />
+                            </div>
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="RegTransactionDetails">Transaction Details</label>
+                                <!-- Saved on the fee receipt (RegistrationFees.TrnaxID) when a Registration Fee is entered -->
+                                <input asp-for="TransactionDetails" id="RegTransactionDetails" class="form-control" placeholder="Enter Transaction ID / Reference No." />
+                            </div>
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label" for="RegOtherDetails">Other Details</label>
+                                <!-- Saved on the fee receipt (RegistrationFees.OtherDetails) when a Registration Fee is entered -->
+                                <input asp-for="OtherDetails" id="RegOtherDetails" class="form-control" placeholder="Enter Other Details" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br />
+
+                <footer>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <center>
+                                <button class="btn btn-primary" id="btnSave" type="button" value="Save" name="FormCommand">
+                                    <i class="fa fa-save"></i>
+                                    Save
+                                </button>
+                                <button class="btn btn-danger" type="reset" value="reset" id="resetForm">
+                                    <i class="fa fa-redo"></i>
+                                    Reset
+                                </button>
+                            </center>
+                        </div>
+                    </div>
+                </footer>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<div class="row align-items-center">
+    <div class="col-12 d-flex justify-content-between align-items-center flex-wrap page-toolbar">
+        <button type="button" class="btn btn-primary" id="addSchool"> Add Registration Details</button>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-success" id="ExcelDownloadReg">Download Excel</button>
+            <button type="button" class="btn btn-success" id="CSVDownloadReg">Download CSV</button>
+            <button type="button" class="btn btn-success" id="PDFDownloadReg">Download PDF</button>
+
+            <a href="~/ExcelFile/Sample_Enquiry_FormData.xlsx" download="EnquirySheet" id="EnquirySheet" class="btn btn-success">
+                Download Sample Registration Sheet
+            </a>
+            <button type="button" class="btn btn-primary" id="filterReg">Filter</button>
+            <button type="button" class="btn btn-outline-primary" id="PrintRegGrid"><i class="fa fa-print"></i> Print</button>
+            @* Deletion of a registration needs a reason + admin permission. *@
+            <button type="button" class="btn btn-danger" id="btnRecordDeleteRequests" data-module="Registration"
+                    data-admin="@(ViewBag.IsDeleteAdmin == true ? "true" : "false")">
+                @(ViewBag.IsDeleteAdmin == true ? "Delete Requests" : "My Delete Requests")
+                <span id="recordDeleteBadge" class="badge bg-light text-dark" style="display:none;">0</span>
+            </button>
+            @if (ViewBag.IsDeleteAdmin == true)
+            {
+                <button type="button" class="btn btn-outline-danger" data-deleted-records="Registration"
+                        title="Deleted registrations are kept, never erased">
+                    <i class="fa fa-trash-alt"></i> Deleted Records
+                </button>
+            }
+            @if (ViewBag.IsFeeAdmin == true)
+            {
+                <a href="@Url.Action("RegistrationFeeSetup", "Registration")" class="btn btn-outline-primary"
+                   title="Maintain the registration fee for each class">
+                    <i class="fa fa-money-check"></i> Registration Fee by Class
+                </a>
+            }
+        </div>
+    </div>
+</div>
+<br />
+
+<div class="modal fade" id="RegConfirm">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Admission Confirm</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+            </div>
+            <form>
+                <input asp-for="Id" id="RegID" type="hidden" value="" />
+                <div class="modal-body">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <label class="form-label">Registration Number : </label> <b id="RegistrationNumber"></b>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="form-label">Admission Category : </label> <b id="RAdmissionCategory"></b>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <label class="form-label">Stream : </label> <b id="RegConStream"></b>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="form-label">AdmissionClass : </label> <b id="RAdmissionClass"> </b>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <label class="form-label">Student Number : </label> <b id="StudentName"></b>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="form-label">Reg Fees Paid :  </label> <b id="RegFeesPaid"></b>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <br />
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <label class="form-label">Last Admission Number : </label> <b id="RLastAdmNo"></b>
+                                </div>
+                                <div class="col-sm-6"></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-4">
+                                    <label class="form-label" for="RAdmissionNo">Admission Number </label>
+                                    <input asp-for="RAdmissionNo" id="RAdmissionNo" class="form-control" readonly />
+                                </div>
+                                <div class="col-sm-6"></div>
+                            </div>
+                            <br />
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <label class="form-label" for="RAdmissionRemark">Remark</label>
+                                    <input asp-for="RAdmissionRemark" id="RAdmissionRemark" class="form-control" placeholder="Please Enter Remaks" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <input type="button" id="RegConfirmData" value="Approved & Confirm" class="btn btn-primary">
+                    <a href="javascript:;" class="btn btn-white" data-bs-dismiss="modal">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="DownloadReg">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Dowmload Reports</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+            </div>
+            <div class="modal-body">
+                <input id="RegID" type="hidden" value="" />
+                <input type="button" id="DownloadregPDF" value="Download PDF" class="btn btn-primary">
+                <input type="button" id="DownloadregDOC" value="Download DOC" class="btn btn-primary">
+                <a href="javascript:;" class="btn btn-white" data-bs-dismiss="modal">Close</a>
+            </div>
+        </div>
+    </div>
+</div>
+<input type="hidden" id="AddActionId" value="-1" />
+
+
+<div class="modal fade" id="AddRegStatus">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Add Status</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+            </div>
+            <form>
+                <div class="modal-body">
+                    <input asp-for="Id" id="RegID" type="hidden" value="" />
+                    <label class="form-label" for="Reg_status">Status</label>
+                    <select asp-for="SStatus" id="Reg_status" class="form-select">
+                        <option value="-1" selected>Please Select Status</option>
+                    </select>
+                    <label class="form-label" for="Reg_Remarks">Remark</label>
+                    <input asp-for="Remark" id="Reg_Remarks" class="form-control" placeholder="Please Enter Remaks" />
+                </div>
+                <div class="modal-footer">
+                    <a href="javascript:;" class="btn btn-white" data-bs-dismiss="modal">Close</a>
+                    <input type="button" id="SaveRegStatus" value="ADD" class="btn btn-primary">
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<br />
+<div class="modal fade" id="DocumentUpload">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Upload Documents</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+            </div>
+            <form id="RegDocumentForm">
+                <div class="modal-body">
+                    <input asp-for="Id" id="RegistrationID" type="hidden" value="" />
+                    <input id="StudentID" type="hidden" value="" />
+                    <input id="AdmissionID" type="hidden" value="" />
+                    <table class="table table-bordered" id="RegDocumentsTable">
+                        <thead>
+                            <tr>
+                                <th>Document Name</th>
+                                <th>Required</th>
+                                <th>Upload</th>
+                                <th>File Preview</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Rows will be dynamically added here -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <a href="javascript:;" class="btn btn-white" data-bs-dismiss="modal">Close</a>
+                    <button type="button" class="btn btn-primary" onclick="SaveDocuments()">Upload Documents</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="ImagePreviewModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Image Preview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="PreviewModalImg" src="" style="max-width:100%; display:none;" />
+                <iframe id="PreviewModalPdf" style="width:100%; height:500px; display:none;" frameborder="0"></iframe>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" id="RemovePreviewImage">
+                    Remove Image
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div id="grid">
+    <div class="panel panel-inverse">
+        <div class="panel-heading">
+            <h4 class="panel-title">Registration Details</h4>
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-default" data-toggle="panel-expand"><i class="fa fa-expand"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload"><i class="fa fa-redo"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+            </div>
+        </div>
+        <div class="panel-body">
+            <div id="ShowFilterReg" style="display:none">
+                <form id="RegFilterForm" data-parsley-validate="true">
+                    <div class="card">
+                        <h5 class="card-header"> Filter Details</h5>
+                        <div class="card-body">
+                            <div class="row">
+                                <!-- Session is now managed from the topbar dropdown -->
+                                <input type="hidden" id="FSession" value="" />
+                                <div class="col-sm-4 form-group">
+                                    <label class="form-label" for="Fclass">Class</label>
+                                    <select id="Fclass" class="form-select">
+                                        <option value="-1">Please Select  Class</option>
+                                    </select>
+                                </div>
+                                <div class="col-sm-4 form-group">
+                                    <label class="form-label" for="FStream">Stream</label>
+                                    <select id="FStream" class="form-select">
+                                        <option value="-1">Please Select Stream </option>
+                                    </select>
+                                </div>
+                            </div>
+                            <br />
+                            <div class="row">
+                                <div class="col-sm-3 form-group">
+                                    <label class="form-label" for="FAdmissionCategory">Admission Category</label>
+                                    <select id="FAdmissionCategory" class="form-select">
+                                        <option value="-1">Please Select a Admission Category</option>
+                                    </select>
+                                </div>
+                                <div class="col-sm-3">
+                                    <label class="form-label">From Date</label>
+                                    <div class="input-group input-daterange">
+                                        <input type="text" class="form-control" id="startDate" name="start" placeholder="From Date" />
+                                    </div>
+                                </div>
+                                <div class="col-sm-3">
+                                    <label class="form-label">To Date</label>
+                                    <div class="input-group input-daterange">
+                                        <input type="text" class="form-control" id="endDate" name="end" placeholder="To Date" />
+                                    </div>
+                                </div>
+                                <div class="col-sm-3 form-group">
+                                    <label class="form-label" for="FRegType">Registration Type</label>
+                                    <select id="FRegType" class="form-select">
+                                        <option value="">Please Select </option>
+                                        <option value="Online">Online</option>
+                                        <option value="Offline">Offline</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <br />
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <center>
+                                        <button class="btn btn-primary" id="FilterReg" type="button" value="Save" name="FormCommand">
+                                            <i class="fa fa-save"></i>
+                                            Filter
+                                        </button>
+                                        <button class="btn btn-danger float-right" type="reset" value="reset">
+                                            Clear
+                                        </button>
+                                    </center>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <br />
+            <div class="row">
+                <div class="col-sm-12 d-flex flex-wrap justify-content-center gap-2 py-1">
+                    <span class="badge bg-dark rounded-0" style="border-right: 5px solid">Edit : &nbsp;<i class="fa fa-pencil"></i></span>
+                    <span class="badge bg-dark rounded-0" style="border-right: 5px solid">Delete : &nbsp;<i class="fa fa-trash"></i></span>
+                    <span class="badge bg-dark rounded-0" style="border-right: 5px solid">Admission Confirm : &nbsp;<i class="fa fa-check"></i></span>
+                </div>
+            </div>
+            </br>
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered align-middle" id="RegistrationData">
+                    <thead>
+                        <tr id="DynamicGridHeaderReg"></tr>
+                    </thead>
+                    <tbody id="DynamicGridBodyReg"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="filterModal" tabindex="-1" aria-labelledby="filterModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="filterModalLabel">Select Columns</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <select id="ddlDynamicColumns" class="form-select multiple-select2" multiple data-live-search="true" style="width: 100%;">
+                    @* Dynamically loaded columns *@
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="applyFilterRegBtn" class="btn btn-primary">Apply</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+<br />
+
+
+@* ============================================================
+   Registration delete requests (reason + admin permission).
+   Nothing is hard deleted - the record is only marked inactive and stays
+   readable in the deletion log.
+   ============================================================ *@
+<div class="modal fade" id="RecordDeleteRequestModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Request Registration Deletion</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="RecordDeleteID" value="" />
+                <div class="mb-2"><strong>Module:</strong> <span id="RecordDeleteModule">-</span></div>
+                <div class="mb-2"><strong>Registration No:</strong> <span id="RecordDeleteNo">-</span></div>
+                <div class="mb-2"><strong>Student:</strong> <span id="RecordDeleteStudent">-</span></div>
+
+                <label class="form-label" for="RecordDeleteReason">Reason for deletion <span class="text-danger">*</span></label>
+                <textarea id="RecordDeleteReason" class="form-control" rows="3" maxlength="1000"
+                          placeholder="Please give a specific reason why this registration should be deleted"></textarea>
+                <small class="text-muted">
+                    The request goes to the admin with your name and this reason. The registration is removed only after
+                    the admin gives permission, and it is never deleted permanently - it stays in the deletion log.
+                </small>
+                <div id="RecordDeleteError" class="text-danger mt-2" style="display:none;"></div>
+            </div>
+            <div class="modal-footer">
+                <a href="javascript:;" class="btn btn-white" data-bs-dismiss="modal">Close</a>
+                <button type="button" id="SubmitRecordDelete" class="btn btn-danger">Send Request</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="RecordDeleteListModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="RecordDeleteListTitle">Delete Requests</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered align-middle">
+                        <thead>
+                            <tr>
+                                <th>Record No</th>
+                                <th>Student</th>
+                                <th>Class</th>
+                                <th>Requested By</th>
+                                <th>Reason</th>
+                                <th>Requested On</th>
+                                <th>Status</th>
+                                <th id="RecordDeleteActionHead" style="display:none;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="RecordDeleteBody"></tbody>
+                    </table>
+                </div>
+                <div id="RecordDeleteEmpty" class="text-center text-muted" style="display:none;">
+                    No delete requests found.
+                </div>
+            </div>
+            <div class="modal-footer">
+                @if (ViewBag.IsDeleteAdmin == true)
+                {
+                    <a href="@Url.Action("EnquiryDeleteLog", "Enquiry")" class="btn btn-outline-dark">
+                        <i class="fa fa-history"></i> Open deletion log
+                    </a>
+                }
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/isotope-layout/dist/isotope.pkgd.min.js"></script>
+
+<script src="~/js/Scripts/SetUp.js"></script>
+<script src="~/js/Scripts/Common.js"></script>
+<script src="~/js/Scripts/Registration.js" asp-append-version="true"></script>
+<script src="~/js/Scripts/DeleteRequest.js" asp-append-version="true"></script>
+<script src="~/js/Scripts/DeletedRecords.js" asp-append-version="true"></script>
+<script src="~/js/Scripts/CommanBinder.js"></script>
+
+<link href="~/plugins/bootstrap-datepicker/dist/css/bootstrap-datepicker.css" rel="stylesheet" />
+<script src="~/plugins/bootstrap-datepicker/dist/js/bootstrap-datepicker.js"></script>
+
+<link href="~/lib/lightbox2/dist/css/lightbox.css" rel="stylesheet" />
+<script src="~/lib/lightbox2/dist/js/lightbox.min.js"></script>
+<script src="~/lib/sweetalert/dist/sweetalert.min.js"></script>
+<script src="~/plugins/sweetalert/dist/sweetalert.min.js"></script>
+
+<link href="~/plugins/select2/dist/css/select2.min.css" rel="stylesheet" />
+<script src="~/plugins/select2/dist/js/select2.min.js"></script>
+<script src="~/plugins/parsleyjs/dist/parsley.min.js"></script>
+
+<!-- SheetJS for Excel -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<!-- jsPDF + AutoTable for PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+<script>
+
+    $('#addSchool').click(function () {
+        $('#form1').show();
+        $('#grid').hide();
+        $('#filterReg').hide();
+        $('#addSchool').hide();
+        $('#ShowFilterReg').hide();
+
+        $('#ExcelEnquiry').hide();
+        $('#EnquirySheet').hide();
+        $('#ExcelDownloadReg').hide();
+        $('#CSVDownloadReg').hide();
+        $('#PDFDownloadReg').hide();
+        $('#btnSave').html('<i class="fa fa-save"></i> Save');
+        $('#EnquiryID').val(0);
+
+        // Auto-generate registration number
+        $.ajax({
+            type: 'GET',
+            url: '/Registration/GetNextRegNo',
+            success: function (data) {
+                if (data && data.registrationNo) {
+                    $('#RegistrationNo').val(data.registrationNo);
+                }
+            }
+        });
+    })
+    $('#showgrid').click(function () {
+        $('#form1').hide();
+        $('#grid').show();
+        $('#addSchool').show();
+        $('#filterReg').show();
+
+        $('#ExcelEnquiry').show();
+        $('#EnquirySheet').show();
+        $('#ExcelDownloadReg').show();
+        $('#CSVDownloadReg').show();
+        $('#PDFDownloadReg').show();
+    })
+
+    // Landing here from "Share to Registration": open that record's form
+    // straight away so the registration fee can be entered.
+    var openRegId = @(ViewBag.OpenRegId != null ? ViewBag.OpenRegId : 0);
+    $(document).ready(function () {
+        if (openRegId > 0) {
+            // Give the shared class/session binders a moment to fill the dropdowns
+            setTimeout(function () { loadRegistrationData(openRegId); }, 700);
+        }
+    });
+
+    $("#SDOB").datepicker({
+        format: 'dd/mm/yyyy',
+        todayHighlight: true,
+        autoclose: true
+    })
+    $("#NextCommDate").datepicker({
+        format: 'dd/mm/yyyy',
+        todayHighlight: true,
+        autoclose: true
+    })
+    $("#startDate").datepicker({
+        format: 'dd/mm/yyyy',
+        todayHighlight: true,
+        autoclose: true
+    })
+    $("#endDate").datepicker({
+        format: 'dd/mm/yyyy',
+        todayHighlight: true,
+        autoclose: true
+    })
+    $('#filterReg').click(function () {
+        $('#ShowFilterReg').toggle();
+        $('#grid').show();
+    })
+
+    /* ===== Payment Mode load (kept as-is) ===== */
+    function loadPaymentModeReg() {
+        $.ajax({
+            type: "GET",
+            url: "/Registration/loadPaymentMode",
+            success: function (data) {
+                var data = JSON.parse(data);
+                var s = '<option value="-1">Please Select Payment Mode</option>';
+                for (var i = 0; i < data.length; i++) {
+                    s += '<option value="' + data[i].ID + '">' + data[i].PaymentType + '</option>';
+                }
+                $("#RegPaymentMode").html(s);
+            },
+            error: function (e) { console.log('fail'); }
+        });
+    }
+    loadPaymentModeReg();
+
+
+    /* ===== Auto-fetch Registration No. on page load ===== */
+function loadNextRegNo() {
+    $.ajax({
+        type: "GET",
+        url: "/Registration/GetNextRegNo",
+        success: function (data) {
+            if (data && data.registrationNo) {
+                $("#RegistrationNo").val(data.registrationNo);
+            }
+        },
+        error: function (e) {
+            console.log('GetNextRegNo fail');
+        }
+    });
+}
+loadNextRegNo();
+
+/* ===== Auto-fetch Class dropdown on page load ===== */
+loadAClass();
+
+    /* ===== NOTE: Registration Fee is now a manual entry field since Session/Stream fields were removed
+       from this simplified form. If auto-fetch by Class only is required later, re-enable a
+       GetClassWiseFees call keyed on Class (and School) alone from the backend. ===== */
+
+// Print Registration listing table
+$('#PrintRegGrid').on('click', function () {
+    printTable('RegistrationData');
+});
+
+</script>

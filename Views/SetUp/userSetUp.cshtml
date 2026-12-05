@@ -1,0 +1,84 @@
+﻿@model IEnumerable<ERPSolutions.Models.UserSetup>
+
+<div class="alert alert-success alert-dismissible fade show TEXTMESAGE" id="usersetu" style="display:none">
+    <strong>Success!</strong>
+    Record Saved SuccessFully.
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+<div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="usersetuserror" style="display:none">
+    <strong>Success!</strong>
+    Something went Wrong.
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+<div id="grid">
+    <div class="panel panel-inverse">
+        <div class="panel-heading">
+            <h4 class="panel-title">Assign User </h4>
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-default" data-toggle="panel-expand"><i class="fa fa-expand"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload"><i class="fa fa-redo"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+            </div>
+
+
+
+        </div>
+        <div class="panel-body">
+            @* <div class="row">
+            <div class="col-sm-4"><label class="label" for="search">Search</label><br /><input type="text" id="search" class="form-control"/></div>
+            <div class="col-sm-4"></div>
+            <div class="col-sm-4"></div>
+            </div>*@
+            <br />
+            <input type="hidden" id="schholid" value="@ViewBag.SchoolId" />
+            <input type="hidden" id="userids" value="" />
+            <div class="table-responsive">
+                <table class="table table-hover" id=userDetails>
+                    <thead>
+                        <tr>
+                            <th> <input type="checkbox" id="selectall" /> Select All</th>
+                            <th>User Name</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td><input type="checkbox" class="chkusers" value="@item.userId" onchange="userid(this)"></td>
+                                <td>@item.userName</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <footer>
+                    <div class="row">
+
+                        <div class="col-sm-12">
+                            <center>
+                                <button class="btn btn-primary float-right" id="usersetup" onclick="saveUserSetups()" type="button">
+                                    <i class="fa fa-save"></i>
+                                    Save
+                                </button>
+                                <button class="btn btn-danger float-right" type="reset" value="reset">
+                                   <a href="/SetUp/SchoolMaster" style="color:white">Back To List</a> 
+                                </button>
+
+                            </center>
+
+                        </div>
+
+                    </div>
+                </footer>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/js/Scripts/SetUp.js"></script>
+<script>
+    $(document).ready(function() {
+        getgetAllRemainUsers();
+        getAllUsers();
+    })
+</script>

@@ -1,0 +1,466 @@
+<!-- BEGIN #header -->
+@using Microsoft.Extensions.Configuration
+@using System.Security.Claims
+@inject IConfiguration Configuration
+@{
+    var menuController = (ViewContext.RouteData.Values["controller"] != null) ? ViewContext.RouteData.Values["controller"].ToString() : null;
+    var menuAction = (ViewContext.RouteData.Values["action"] != null) ? ViewContext.RouteData.Values["action"].ToString() : null;
+    var sidebarMenu = Configuration.GetSection("sidebarMenu").GetChildren().ToArray();
+    var claimsIdentity = (ClaimsIdentity)this.User.Identity;
+    var claim = claimsIdentity.FindFirst(System.Security.Claims.ClaimTypes.Email);
+    ViewBag.schoolName = User.FindFirst("SchoolName")?.Value ?? "";
+    ViewBag.username = claim?.Value ?? "";
+}
+<div id="header" class="app-header @(ViewData["AppHeaderInverse"] != null ? "app-header-inverse" : "")">
+    <!-- BEGIN navbar-header -->
+    <div class="navbar-header">
+        @if (ViewData["AppSidebarTwo"] != null)
+        {
+            <button type="button" class="navbar-mobile-toggler" data-toggle="app-sidebar-end-mobile">
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+        }
+        <a href="/" class="navbar-brand"><span class="navbar-logo"></span> <span><b>@ViewBag.schoolName</b></span></a>
+        @if (ViewData["AppHeaderMegaMenu"] != null && ViewData["AppSidebarTwo"] == null)
+        {
+            <button type="button" class="navbar-mobile-toggler" data-bs-toggle="collapse" data-bs-target="#top-navbar">
+                <span class="fa-stack fa-lg">
+                    <i class="far fa-square fa-stack-2x"></i>
+                    <i class="fa fa-cog fa-stack-1x mt-1px"></i>
+                </span>
+            </button>
+        }
+        @if (ViewData["AppTopMenu"] != null && ViewData["AppSidebarTwo"] == null)
+        {
+            <button type="button" class="navbar-mobile-toggler" data-toggle="app-top-menu-mobile">
+                <span class="fa-stack fa-lg">
+                    <i class="far fa-square fa-stack-2x"></i>
+                    <i class="fa fa-cog fa-stack-1x mt-1px"></i>
+                </span>
+            </button>
+        }
+        @if (ViewData["AppTopMenu"] != null && ViewData["AppSidebarNone"] != null)
+        {
+            <button type="button" class="navbar-mobile-toggler" data-toggle="app-top-menu-mobile">
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+        }
+        @if (ViewData["AppSidebarNone"] == null)
+        {
+            <button type="button" class="navbar-mobile-toggler" data-toggle="app-sidebar-mobile">
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+        }
+    </div>
+    <!-- END navbar-header -->
+    @if (ViewData["AppHeaderMegaMenu"] != null)
+    {
+        <!-- BEGIN navbar-collapse -->
+        <div class="collapse d-md-block me-auto" id="top-navbar">
+            <div class="navbar-nav">
+                <div class="navbar-item dropdown dropdown-lg">
+                    <a href="#" class="navbar-link dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown">
+                        <i class="fa fa-th-large fa-fw me-1"></i>
+                        <span class="d-lg-inline d-md-none">Mega</span>
+                        <b class="caret ms-1"></b>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-lg">
+                        content here
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- END navbar-collapse -->
+    }
+    </ul>
+    <!-- BEGIN header-nav -->
+    <div class="navbar-nav">
+        
+        <div class="navbar-item navbar-form position-relative" style="display:flex; align-items:center;">
+            <div class="navbar-item dropdown" style="margin-left:10px;">
+                <a href="#" class="navbar-link dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown" id="sessionDropdownBtn" style="white-space:nowrap;">
+                    <i class="fa fa-calendar-alt me-1"></i>
+                    <span class="d-flex flex-column align-items-start" style="line-height:1.15;">
+                        <span id="selectedSessionText" style="white-space:nowrap;">Loading...</span>
+                        <span id="sessionAccessBadge" class="badge bg-success mt-1" style="font-size:9px;line-height:1.15;position:static;display:none;">Current</span>
+                    </span>
+                    <b class="caret ms-1"></b>
+                </a>
+                <div class="dropdown-menu" id="sessionDropdownMenu" style="min-width:160px;">
+                    <a href="javascript:;" class="dropdown-item" style="color:#999;">Loading sessions...</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="navbar-item dropdown">
+            <a href="#" data-bs-toggle="dropdown" class="navbar-link dropdown-toggle icon">
+                <i class="fa fa-bell"></i>
+                <span class="badge" id="notificationBadge">0</span>
+            </a>
+            <div class="dropdown-menu media-list dropdown-menu-end" style="width: 360px;">
+                <div class="dropdown-header" id="notificationHeader">NOTIFICATIONS (0)</div>
+                <div id="notificationList" style="max-height: 320px; overflow-y: auto;">
+                    <div class="text-center w-300px py-3">No notification found</div>
+                </div>
+            </div>
+        </div>
+        @if (ViewData["AppHeaderLanguageBar"] != null)
+        {
+            <div class="navbar-item dropdown">
+                <a href="#" class="navbar-link dropdown-toggle" data-bs-toggle="dropdown">
+                    <span class="flag-icon flag-icon-us" title="us"></span>
+                    <span class="d-none d-sm-inline ms-1">EN</span> <b class="caret"></b>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end">
+                    <a href="javascript:;" class="dropdown-item"><span class="flag-icon flag-icon-us me-2" title="us"></span> English</a>
+                    <a href="javascript:;" class="dropdown-item"><span class="flag-icon flag-icon-cn me-2" title="cn"></span> Chinese</a>
+                    <a href="javascript:;" class="dropdown-item"><span class="flag-icon flag-icon-jp me-2" title="jp"></span> Japanese</a>
+                    <a href="javascript:;" class="dropdown-item"><span class="flag-icon flag-icon-be me-2" title="be"></span> Belgium</a>
+                    <div class="dropdown-divider"></div>
+                    <a href="javascript:;" class="dropdown-item text-center">more options</a>
+                </div>
+            </div>
+        }
+        <div class="navbar-item navbar-user dropdown">
+            <a href="#" class="navbar-link dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown">
+                <div class="image image-icon bg-gray-800 text-gray-600">
+                    <i class="fa fa-user"></i>
+                </div>
+                <span>
+                    <span class="d-none d-md-inline">@ViewBag.username</span>
+                    <b class="caret"></b>
+                </span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-end me-1">
+                <a class="dropdown-item d-flex align-items-center" asp-area="Identity" asp-page="/Account/Manage/Index">Edit Profile</a>
+                <a class="dropdown-item d-flex align-items-center" asp-area="Identity" asp-page="/Account/Manage/ChangePassword">
+                    <i class="fa fa-fw fa-key me-1 ms-n1"></i> Change Password
+                </a>
+                @if (User.IsInRole("Admin") || User.IsInRole("SuperAdmin") || User.IsInRole("Super Admin"))
+                {
+                    <a href="javascript:;" class="dropdown-item d-flex align-items-center" data-deleted-records="">
+                        <i class="fa fa-fw fa-trash-alt me-1 ms-n1"></i> Deleted Records
+                    </a>
+                }
+                <a href="javascript:;" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#schoolChangeModal">School Change</a>
+                <div class="dropdown-divider"></div>
+       
+                <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/", new { area = "" })" method="post">
+                    <button type="submit" class="dropdown-item"><i class="fa fa-fw fa-sign-out-alt me-1 ms-n1"></i> Log Out</button>
+                </form>
+
+            </div>
+        </div>
+
+
+
+
+        @if (ViewData["AppSidebarTwo"] != null)
+        {
+            <div class="navbar-divider d-none d-md-block"></div>
+            <div class="navbar-item d-none d-md-block">
+                <a href="javascript:;" data-toggle="app-sidebar-end" class="navbar-link icon">
+                    <i class="fa fa-th"></i>
+                </a>
+            </div>
+        }
+    </div>
+    <!-- END header-nav -->
+    <!-- end header-nav -->
+</div>
+<!-- END #header -->
+<div class="modal fade" id="schoolChangeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Change School</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="list-group" id="schoolList"></ul>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+<script>
+    var userEmail = '@ViewBag.username';
+    $(document).ready(function () {
+
+        $('#schoolChangeModal').on('shown.bs.modal', function () {
+            loadSchools();
+        });
+
+        // Vehicle document expiry notifications (topbar bell)
+        loadExpiryNotifications();
+        setInterval(loadExpiryNotifications, 5 * 60 * 1000);
+
+        // Dynamic session dropdown - loaded from SessionMaster table
+        function loadSessionDropdown() {
+            // First get the current (latest) session ID from backend
+            $.ajax({
+                type: 'GET',
+                url: '/CommonBinder/GetCurrentSession',
+                dataType: 'json',
+                success: function (sessionInfo) {
+                    var info = typeof sessionInfo === 'string' ? JSON.parse(sessionInfo) : sessionInfo;
+                    var currentSessionId = info.currentSessionId || 0;
+                    setCookie('CurrentSessionId', currentSessionId, 365);
+
+                    // Now load all sessions for the dropdown
+                    $.ajax({
+                        type: 'GET',
+                        url: '/CommonBinder/loadSchoolWiseSession',
+                        dataType: 'json',
+                        success: function (data) {
+                            var parsed = typeof data === 'string' ? JSON.parse(data) : data;
+                            if (!parsed || parsed.length === 0) {
+                                // This school has no sessions yet -> clear any session
+                                // cookie left over from another school so no foreign
+                                // data can load through it.
+                                setCookie('SelectedSessionId', '', -365);
+                                setCookie('SelectedSessionName', '', -365);
+                                $('#selectedSessionText').text('Select Session');
+                                return;
+                            }
+
+                            var savedSessionId = getCookie('SelectedSessionId');
+                            // If the saved session belongs to a DIFFERENT school (e.g. the
+                            // user switched school), drop it and fall back to this school's
+                            // own session - otherwise pages would keep loading the other
+                            // school's data.
+                            var savedSessionExists = false;
+                            for (var si = 0; si < parsed.length; si++) {
+                                if (String(parsed[si].SessionID) === String(savedSessionId)) {
+                                    savedSessionExists = true;
+                                    break;
+                                }
+                            }
+                            if (savedSessionId && !savedSessionExists) {
+                                setCookie('SelectedSessionId', '', -365);
+                                setCookie('SelectedSessionName', '', -365);
+                                savedSessionId = null;
+                            }
+                            var menuHtml = '';
+                            var defaultSelected = null;
+                            var firstNamed = null;
+
+                            for (var i = 0; i < parsed.length; i++) {
+                                var sid = parsed[i].SessionID;
+                                var sname = parsed[i].SessionName;
+                                if (!sname) continue;
+
+                                var isActive = (savedSessionId && String(savedSessionId) === String(sid));
+                                // When there is no saved session, pre-select the CURRENT
+                                // academic year (fetched above) instead of the first row -
+                                // otherwise a fresh login would start locked in an old
+                                // "Previous" session.
+                                var isDefaultCurrent = (!savedSessionId && currentSessionId && String(currentSessionId) === String(sid));
+                                if (isActive || isDefaultCurrent) {
+                                    defaultSelected = { id: sid, name: sname };
+                                }
+                                if (!savedSessionId && !defaultSelected && firstNamed === null) {
+                                    firstNamed = { id: sid, name: sname };
+                                }
+                                menuHtml += '<a href="javascript:;" class="dropdown-item session-item' + (isActive || isDefaultCurrent ? ' active' : '') + '" data-session-id="' + sid + '" data-session="' + sname + '">' + sname + '</a>';
+                            }
+
+                            // If nothing matched (no saved session and current id missing/absent
+                            // from the list), fall back to the first session in the list.
+                            if (!savedSessionId && !defaultSelected && firstNamed) {
+                                defaultSelected = firstNamed;
+                                $('#sessionDropdownMenu').find('.session-item').first().addClass('active');
+                            }
+
+                            $('#sessionDropdownMenu').html(menuHtml);
+
+                            if (defaultSelected) {
+                                $('#selectedSessionText').text(defaultSelected.name);
+                                setCookie('SelectedSessionId', defaultSelected.id, 365);
+                                setCookie('SelectedSessionName', defaultSelected.name, 365);
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
+        // Session access control: current session = full CRUD, previous = edit/delete only
+        function applySessionAccessControl() {
+            var selectedId = getCookie('SelectedSessionId');
+            var currentId = getCookie('CurrentSessionId');
+            if (!selectedId || !currentId) return;
+
+            var isCurrentSession = String(selectedId) === String(currentId);
+            var path = window.location.pathname.toLowerCase();
+
+            // ── Detect page type ──
+            var isDataPage = (path.indexOf('/enquiry') !== -1 || path.indexOf('/registration') !== -1 || path.indexOf('/studentmanagement') !== -1);
+            var isMasterPage = (path.indexOf('/setup/') !== -1 || path.indexOf('/feehead') !== -1 || path.indexOf('/feetype') !== -1 || path.indexOf('/feestructure') !== -1 || path.indexOf('/feestructuremapping') !== -1 || path.indexOf('/concessionpolicy') !== -1 || path.indexOf('/transport/') !== -1);
+
+            // ── Data page Add buttons ──
+            var addBtnSelectors = '#addSchool, #addEnquiry, #addReg, .btn-add-student, .btn-add-enquiry, .btn-add-registration';
+            // ── Common Master page Add/Save buttons ──
+            var masterSaveBtnSelectors = '#btnSave, #btnAdd, #ConbtnSave';
+            // ── Master page form container (to grey out) ──
+            var masterFormSelectors = '.panel-form, .card-body form, #form1';
+            // ── Edit/Delete icons on master listing tables ──
+            var masterEditDeleteSelectors = 'table .fa-pencil, table .fa-trash, table .fa-edit';
+
+            if (isCurrentSession) {
+                // ── FULL ACCESS ──
+                $(addBtnSelectors).show();
+                $(masterSaveBtnSelectors).show().prop('disabled', false);
+                $('button[type=submit]').prop('disabled', false);
+                $(masterFormSelectors).css('opacity', '1');
+                $(masterEditDeleteSelectors).css('opacity', '1').css('pointer-events', 'auto');
+                $('#sessionAccessBadge').text('Current').removeClass('bg-warning bg-danger').addClass('bg-success').show();
+                // Remove any previous session banner
+                $('#prevSessionBanner').remove();
+            } else {
+                // ── PREVIOUS SESSION ──
+                $(addBtnSelectors).hide();
+                $('#sessionAccessBadge').text('Previous').removeClass('bg-success bg-warning').addClass('bg-danger').show();
+
+                // Common Master pages: hide Add/Save buttons, grey out form, disable edit/delete
+                if (isMasterPage) {
+                    $(masterSaveBtnSelectors).hide();
+                    $(masterFormSelectors).css('opacity', '0.5');
+                    $(masterEditDeleteSelectors).css('opacity', '0.4').css('pointer-events', 'none');
+                    // Show info banner if not already present
+                    if ($('#prevSessionBanner').length === 0) {
+                        var banner = '<div id="prevSessionBanner" class="alert alert-warning d-flex align-items-center" role="alert" style="margin:10px 15px;padding:10px 15px;border-radius:6px;">'
+                            + '<i class="fa fa-exclamation-triangle me-2"></i>'
+                            + '<strong>Previous Session Active</strong>&nbsp;— You can only view data. Adding new records is disabled.'
+                            + '</div>';
+                        var target = $('h4.panel-title').first().parent().parent();
+                        if (target.length) { target.before(banner); }
+                        else { $('body').prepend(banner); }
+                    }
+                }
+
+                // Data pages: hide Add buttons (already done above)
+                // Block form submission for add forms
+                $('form[asp-action]').each(function() {
+                    var action = $(this).attr('asp-action');
+                    if (action && action.toLowerCase().indexOf('filter') === -1) {
+                        $(this).off('submit.sessionBlock').on('submit.sessionBlock', function(e) {
+                            e.preventDefault();
+                            swal('Restricted', 'You cannot add new records in a previous session. Only Edit and Delete are allowed.', 'warning');
+                            return false;
+                        });
+                    }
+                });
+            }
+        }
+
+        function setCookie(name, value, days) {
+            var d = new Date();
+            d.setTime(d.getTime() + (days * 24 * 60 * 60 * 1000));
+            document.cookie = name + '=' + value + ';expires=' + d.toUTCString() + ';path=/';
+        }
+
+        function getCookie(name) {
+            var v = document.cookie.match('(^|;) ?' + name + '=([^;]*)(;|$)');
+            return v ? v[2] : null;
+        }
+
+        // Load on page ready
+        loadSessionDropdown();
+        setTimeout(applySessionAccessControl, 1500);
+
+        // Session dropdown handler (delegated, fires for all current/future items)
+        $(document).on('click', '.session-item', function (e) {
+            e.preventDefault();
+            var sessionText = $(this).text();
+            var sessionId = $(this).data('session-id');
+            $('#selectedSessionText').text(sessionText);
+            $('.session-item').removeClass('active');
+            $(this).addClass('active');
+            setCookie('SelectedSessionId', sessionId, 365);
+            setCookie('SelectedSessionName', sessionText, 365);
+            location.reload();
+        });
+
+    });
+
+    function loadExpiryNotifications() {
+        $.getJSON('/Home/GetExpiryNotifications')
+            .done(function (data) {
+                var count = (data && data.count) ? data.count : 0;
+                $('#notificationBadge').text(count);
+                $('#notificationHeader').text('NOTIFICATIONS (' + count + ')');
+
+                var html = '';
+                if (!data || ((data.upcoming || []).length === 0 && (data.expired || []).length === 0)) {
+                    html = '<div class="text-center w-100 py-3">No notification found</div>';
+                } else {
+                    if (data.upcoming && data.upcoming.length) {
+                        html += '<div class="dropdown-header small text-uppercase" style="background:#f8f9fa;color:#b7791f;">Expiring Soon</div>';
+                        $.each(data.upcoming, function (i, n) {
+                            html += '<a class="dropdown-item d-flex align-items-start" href="' + n.url + '">' +
+                                '<div class="flex-1">' +
+                                '<div class="fw-bold" style="color:#b7791f;">' + n.title + '</div>' +
+                                '<div class="small text-muted">' + n.message + '</div>' +
+                                '</div></a>';
+                        });
+                    }
+                    if (data.expired && data.expired.length) {
+                        html += '<div class="dropdown-header small text-uppercase" style="background:#f8f9fa;color:#d9534f;">Expired</div>';
+                        $.each(data.expired, function (i, n) {
+                            html += '<a class="dropdown-item d-flex align-items-start" href="' + n.url + '">' +
+                                '<div class="flex-1">' +
+                                '<div class="fw-bold text-danger">' + n.title + '</div>' +
+                                '<div class="small text-muted">' + n.message + '</div>' +
+                                '</div></a>';
+                        });
+                    }
+                }
+                $('#notificationList').html(html);
+            })
+            .fail(function () { });
+    }
+    function loadSchools() {
+        $.ajax({
+            url: '/Home/GetSchools',
+            type: 'GET',
+            data: { userEmail: userEmail },
+            success: function (data) {
+                var html = '';
+
+                $.each(data, function (i, s) {
+                    html += `
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        ${s.schoolName}
+                        ${s.isActive ? '<span class="badge bg-success">Active</span>' : `<button class="btn btn-sm btn-primary"onclick="changeSchool(${s.schoolId})"> Activate</button>`}
+                    </li>`;
+                });
+
+                $('#schoolList').html(html);
+            }
+        });
+    }
+       
+     function changeSchool(schoolId) {
+        $.ajax({
+            url: '/Home/ChangeSchool',
+            type: 'POST',
+            data: {
+                schoolId: schoolId,
+                userEmail: userEmail
+            },
+            success: function () {
+                location.reload();
+            }
+        });
+    }
+    
+</script>
+

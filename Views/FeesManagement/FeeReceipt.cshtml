@@ -1,0 +1,1322 @@
+﻿@model ERPSolutions.Models.StudentFeeERPViewModel
+@{
+    ViewBag.Title = "Student Fee ERP";
+}
+@{
+    ViewData["Title"] = "Concession Policy";
+}
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE">
+        <strong>Error!</strong> @TempData["Errormsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong> @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+<style>
+    .paymode-box {
+        padding-right: 8px;
+    }
+
+    .card,
+    .card-body,
+    .container-fluid {
+        overflow: hidden;
+    }
+
+    .tab-content {
+        min-height: 200px;
+    }
+
+    .tab-pane {
+        min-height: 300px;
+    }
+
+    #tabReceipts {
+        min-height: 250px;
+    }
+
+</style>
+
+<div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+    <strong id="ptag"> </strong>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+
+
+<div class="container-fluid">
+
+
+    <!-- SEARCH STUDENT -->
+    <div class="card mb-3">
+        <div class="card-header bg-dark text-white">
+            Search Student
+        </div>
+        <div class="card-body">
+            <div class="row g-2">
+                <div class="col-md-6">
+
+                    <input asp-for="Search.AdmissionNoOrName"
+                           class="form-control autosuggestc"
+                           placeholder="Admission No / Student Name" />
+
+                </div>
+            </div>
+            <div class="row g-2 mt-2">
+                <div class="col-md-3">
+                    <select asp-items="@(new SelectList(Model.Sessions, "SessionID", "SessionName"))" asp-for="SessionId" class="form-select">
+                        <option>Session</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+
+                    <select id="ClassId" class="form-select">
+                        <option value="">Class</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select asp-items="@(new SelectList(Model.SecList, "SectionID", "SectionName"))" asp-for="SectionId" class="form-select">
+                        <option value="">Section</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <select id="ddlStudent" class="form-select">
+                        <option value="">Select Student</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STUDENT DETAILS + SUMMARY -->
+    <div class="row mb-3">
+        <!-- STUDENT DETAILS -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    Student Details
+                </div>
+                <div class="card-body">
+
+                    <p><strong>Name:</strong> <span id="stName">-</span></p>
+                    <p><strong>Admission No:</strong> <span id="admissionNo">-</span></p>
+                    <p><strong>Class & Section:</strong> <span id="classSection">-</span></p>
+                    <p><strong>Father:</strong> <span id="fatherName">-</span></p>
+                    <p><strong>Category:</strong> <span id="category">-</span></p>
+                    <p><strong>Status:</strong> <span id="status">-</span></p>
+                    <p><strong>Session:</strong> <span id="lblsession">-</span></p>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- FEE SUMMARY -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    Fee Summary
+                </div>
+                <div class="card-body" style="height: 229px;">
+
+                    <p><strong>Total Fees : </strong> <span id="spTotalFees">-</span></p>
+                    <p><strong>Discount : </strong> <span id="spDiscount">-</span></p>
+                    <p><strong>Paid : </strong> <span id="spPaid">-</span></p>
+                    <p><strong>Due : </strong> <span id="spDue">-</span></p>
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INSTALLMENT INVOICES -->
+    <div class="card">
+        <ul class="nav nav-tabs mt-3" id="feeTabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active"
+                        data-bs-toggle="tab"
+                        data-bs-target="#tabInstallments"
+                        type="button">
+                    Installments
+                </button>
+            </li>
+
+            <li class="nav-item" style="width: 1027px;">
+                <button class="nav-link"
+                        data-bs-toggle="tab"
+                        data-bs-target="#tabReceipts"
+                        type="button">
+                    Previous Receipts
+                </button>
+            </li>
+            <div>
+                <!-- Concession Button -->
+                <button class="btn btn-warning"
+                        data-bs-toggle="modal"
+                        data-bs-target="#concessionModal">
+                    ➖ Apply Concession
+                </button>
+            </div>
+        </ul>
+
+
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="tabInstallments">
+                <div id="invoiceContainer">
+                </div>
+
+                <div class="mt-3 mb-4" style="padding-left: 20px;">
+                    <h5>
+                        Total Selected Due :
+                        <span id="selectedTotalDue">0</span>
+                    </h5>
+
+                    <div class="row g-2 mt-2">
+                        <div class="col-md-4">
+
+                            <select asp-items="@(new SelectList(Model.PaymodeList, "ID", "PaymentType", 3))" asp-for="PaymodeId" class="form-select">
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <input type="number"
+                                   id="txtPayAmount"
+                                   class="form-control"
+                                   placeholder="Enter Amount"
+                                   min="0" />
+                        </div>
+                        <div class="col-md-3">
+                            <textarea class="form-control"
+                                      id="Remark"
+                                      name="Remark"
+                                      rows="2"
+                                      placeholder="Enter remark"></textarea>
+                        </div>
+                    </div>
+                    <div class="col-md-12 paymode-box" id="showChequeDetails" style="display:none">
+                        <div class="row g-2 mt-2">
+
+                            <div class="col-md-3">
+                                <label class="form-label">Cheque No</label>
+                                <input type="text"
+                                       class="form-control form-control-sm"
+                                       id="ChequeNo"
+                                       maxlength="10"
+                                       placeholder="Enter cheque no" />
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">MICR No</label>
+                                <input type="text"
+                                       class="form-control form-control-sm"
+                                       id="ChequeMicr"
+                                       maxlength="10"
+                                       placeholder="Enter MICR no" />
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Cheque Date</label>
+                                <input type="date"
+                                       class="form-control form-control-sm"
+                                       id="ChequeDate" />
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Cheque Bank</label>
+
+                                <input type="text"
+                                       class="form-control form-control-sm"
+                                       id="ChequeBank" />
+                            </div>
+                        </div><div class="row g-2 mt-2">
+
+                            <div class="col-md-3">
+                                <label class="form-label">Branch Name</label>
+                                <input type="text"
+                                       class="form-control form-control-sm"
+                                       id="ChequeBranch"
+                                       placeholder="Branch name" />
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="col-md-12 paymode-box" id="showDDDetails" style="display:none">
+                        <div class="row g-2 mt-2">
+
+                            <div class="col-md-3">
+                                <label class="form-label">DD No</label>
+                                <input type="text"
+                                       class="form-control form-control-sm"
+                                       id="DDNo"
+                                       maxlength="10" />
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">MICR No</label>
+                                <input type="text"
+                                       class="form-control form-control-sm"
+                                       id="DDMicr"
+                                       maxlength="10" />
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">DD Date</label>
+                                <input type="date"
+                                       class="form-control form-control-sm"
+                                       id="DDDate" />
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">DD Bank</label>
+
+                                <input type="text"
+                                       class="form-control form-control-sm"
+                                       id="DDBank" />
+                            </div>
+                        </div>                            <div class="row g-2 mt-2">
+
+                            <div class="col-md-3">
+                                <label class="form-label">Branch Name</label>
+                                <input type="text"
+                                       class="form-control form-control-sm"
+                                       id="DDBranch" />
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="col-md-12 paymode-box" id="showCardDetails" style="display:none">
+                        <div class="row g-2 mt-2">
+
+                            <div class="col-md-3">
+                                <label class="form-label">Card Type</label>
+                                <select class="form-select form-select-sm" id="CardType">
+                                    <option value="Debit">Debit Card</option>
+                                    <option value="Credit">Credit Card</option>
+                                    <option value="UPI">UPI</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Card Bank</label>
+
+                                <input type="text"
+                                       class="form-control form-control-sm"
+                                       id="CardBank" />
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Invoice No</label>
+                                <input type="text"
+                                       class="form-control form-control-sm"
+                                       id="CardInvoice" />
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="col-md-4 paymode-box" id="showNeftDetails" style="display:none">
+                        <label class="form-label">NEFT Ref No</label>
+                        <input type="text"
+                               class="form-control form-control-sm"
+                               id="NeftRef"
+                               placeholder="Enter reference no" />
+                    </div>
+
+                    <br />
+                    <button class="btn btn-danger btn-sm btnPayselected">Pay Selected</button>
+                </div>
+
+            </div>
+
+            <div class="tab-pane fade  " id="tabReceipts">
+                <div id="receiptContainer"></div>
+            </div>
+
+
+        </div>
+    </div>
+    <div class="modal fade" id="invoiceModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title" id="invoiceTitle">Invoice</h5>
+                    <button type="button" class="btn-close btn-close-white"
+                            data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Fee Head</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoiceDetailsBody">
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-secondary fw-bold">
+                                <td>Total</td>
+                                <td class="text-end" id="invoiceTotal"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="waiveModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header bg-warning">
+                    <h5 class="modal-title" id="waiveTitle">Waive-Off</h5>
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Select</th>
+                                <th>Fee Head</th>
+                                <th>Amount</th>
+                                <th>Waive</th>
+                            </tr>
+                        </thead>
+                        <tbody id="waiveBody">
+                        </tbody>
+                    </table>
+
+                    <button class="btn btn-danger mt-2" id="btnApplyWaive">
+                        Apply Waive-Off
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <input type="hidden" id="hdnStudentId" />
+    <input type="hidden" id="hdnSession" />
+
+    <div class="modal fade" id="receiptModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Fee Receipt</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="receiptBody">
+                    <div id="printArea" style="
+    max-width: 700px;
+    margin: auto;
+    border: 2px solid #000;
+    padding: 20px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    background: #fff;
+">
+
+                        <!-- Header -->
+                        <div style="text-align:center; border-bottom:1px solid #000; padding-bottom:10px; margin-bottom:15px;">
+
+                            <p style="margin:5px 0;"><strong>Fee Receipt</strong></p>
+                        </div>
+
+                        <!-- Student / Receipt Info -->
+                        <table style="width:100%; margin-bottom:15px;">
+                            <tr>
+                                <td><strong>Receipt No:</strong> <span id="rReceiptNo"></span></td>
+                                <td style="text-align:right;"><strong>Date:</strong> <span id="rDate"></span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Student:</strong> <span id="rStudent"></span></td>
+                                <td style="text-align:right;"><strong>Class:</strong> <span id="rClass"></span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Admission No:</strong> <span id="rAdmission"></span></td>
+                                <td></td>
+                            </tr>
+                        </table>
+
+                        <!-- Fee Table -->
+                        <table style="width:100%; border-collapse:collapse; margin-bottom:15px;" border="1">
+                            <thead style="background:#f2f2f2;">
+                                <tr>
+                                    <th style="padding:8px; text-align:left;">Fee Head</th>
+                                    <th style="padding:8px; text-align:right;">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="receiptItems"></tbody>
+                            <tfoot>
+
+                                <tr>
+                                    <th style="padding:8px; text-align:right;">Advance Amount</th>
+                                    <th style="padding:8px; text-align:right;" id="rAdvance"></th>
+                                </tr>
+                                <tr>
+                                    <th style="padding:8px; text-align:right;">Total</th>
+                                    <th style="padding:8px; text-align:right;" id="rTotal"></th>
+                                </tr>
+
+                            </tfoot>
+                        </table>
+                        <span><b>Remarks:  </b></span><span id="rRemaks"></span>
+                        <!-- Signature -->
+                        <div style="display:flex; justify-content:space-between; margin-top:30px;">
+                            <div style="text-align:center;">
+                                <div style="border-top:1px solid #000; width:180px; margin:auto;"></div>
+                                <p style="margin:5px 0;">Accountant</p>
+                            </div>
+
+                            <div style="text-align:center;">
+                                <div style="border-top:1px solid #000; width:180px; margin:auto;"></div>
+                                <p style="margin:5px 0;">Authorized Signatory</p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div style="text-align:right; margin-top:15px;">
+                        <button onclick="printReceipt()" style="padding:6px 15px; background:#243f8f; color:#fff; border:none; border-radius:5px;">
+                            🖨 Print Receipt
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="receiptModalSmall" tabindex="-1">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+
+                <div class="modal-body" style="font-family:Courier New; font-size:13px;">
+
+                    <div id="printAreaSmall">
+
+                        <div style="text-align:center;">
+                            <b>EDU STRINGS TECHNOLOGIES</b><br />
+                            Fee Receipt
+                            <hr>
+                        </div>
+
+                        <div>
+                            Receipt No : <span id="sReceiptNo"></span><br />
+                            Date       : <span id="sDate"></span><br />
+                            Student    : <span id="sStudent"></span><br />
+                            Class      : <span id="sClass"></span><br />
+                            Adm No     : <span id="sAdmission"></span>
+                        </div>
+
+                        <hr>
+
+                        <table style="width:100%;">
+                            <tbody id="smallReceiptItems"></tbody>
+                        </table>
+
+                        <hr>
+
+                        <div style="text-align:right;">
+                            <b>Total : ₹ <span id="sTotal"></span></b>
+                        </div>
+
+                        <hr>
+
+                        <div style="text-align:center;">
+                            Thank You
+                        </div>
+
+                    </div>
+
+                    <div style="text-align:center; margin-top:10px;">
+                        <button onclick="printSmallReceipt()" class="btn btn-sm btn-dark">
+                            🖨 Print
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="concessionModal" tabindex="-1">
+        <div class="modal-dialog modal-md">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Apply Concession</h5>
+                    
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Admission No</label>
+                            <input type="text" class="form-control" id="cAdmission" readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Class</label>
+                            <input type="text" class="form-control" id="cClass" readonly>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Section</label>
+                            <input type="text" class="form-control" id="cSection" readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Concession Policy</label>
+                            <select class="form-select" id="cPolicy">
+                                <option value="">Select Policy</option>
+                            </select>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button class="btn btn-success" id="btnSaveConcession">
+                        Apply
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    <link rel="stylesheet"
+          href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+
+    <script src="~/js/Scripts/FeesManagement.js"></script>
+
+@section Scripts {
+        <script>
+             $(document).ready(function () {
+                     $('#ChequeDate, #DDDate').datepicker({
+                format: 'dd/mm/yyyy',
+                autoclose: true,
+                 todayHighlight: true
+            });
+                console.log("DOM Ready");
+
+                          $(function () {
+
+                $(".autosuggestc").autocomplete({
+                    appendTo: "body",
+                    minLength: 1,
+                    delay: 300,
+
+                    source: function (request, response) {
+                        $.ajax({
+                            url: '/FeesManagement/StudentAutoComplete',
+                            type: 'GET',
+                            dataType: 'json',
+                            data: { term: request.term },
+                            success: function (data) {
+
+                                response($.map(data, function (item) {
+                                    return {
+                                        label: item.studentName,
+                                        value: item.studentName,
+                                        data: item
+                                    };
+                                }));
+                            }
+                        });
+                    },
+
+                    select: function (event, ui) {
+
+                            const s = ui.item.data;
+            onStudentSelected(s);
+            return false;
+                    }
+                })
+                .autocomplete("instance")._renderItem = function (ul, item) {
+
+                    const s = item.data;
+
+                    return $("<li>")
+                        .append(`
+                            <div class="auto-item">
+                                <img src="${s.photo}"
+                                      />
+                                <div class="auto-text">
+                                    <b>${s.studentName}</b><br>
+                                    Father : ${s.fatherName}<br>
+                                    Admission No : ${s.admissionNo}<br>
+                                    Class : ${s.classSection}
+                                </div>
+                            </div>
+                        `)
+                        .appendTo(ul);
+                };
+
+            });
+                    function onStudentSelected(s) {
+                $('#hdnStudentId').val(s.studentId);
+
+                $('#stName').text(s.studentName);
+                $('#admissionNo').text(s.admissionNo);
+                $('#classSection').text(s.classSection);
+                $('#fatherName').text(s.fatherName);
+                $('#category').text(s.category);
+                $('#status').text(s.status);
+                $('#lblsession').text(s.session);
+
+                loadInvoices(s.studentId);
+                loadSummary(s.studentId);
+
+            }
+                        $('button[data-bs-target="#tabReceipts"]').on('shown.bs.tab', function () {
+                loadReceipts($('#hdnStudentId').val());
+            });
+
+             function loadSummary(studentId) {
+            $.get('/FeesManagement/GetfeeSummary', { studentId: studentId }, function(data) {
+
+                            var data = JSON.parse(data);
+                            $('#spTotalFees').text(data[0].TotalAmount);
+                            $('#spDiscount').text(0);
+                             $('#spPaid').text(data[0].Recamt);
+                              $('#spDue').text(data[0].TotalDue);
+
+            })
+             }
+
+
+                  function loadInvoices(studentId) {
+                $.get('/FeesManagement/GetStudentInvoicesJson', { studentId: studentId }, function(data) {
+                    if (!data || data.length === 0) {
+                        $('#invoiceContainer').html('<div class="alert alert-info">No invoices found.</div>');
+                        return;
+                    }
+
+                    let html = `
+                    <div class="card-body table-responsive">
+                    <table class="table table-bordered table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th><input type="checkbox" /></th>
+                                <th>View</th>
+                                <th>Invoice</th>
+                                <th>Date</th>
+                                <th>Total</th>
+                                <th>Waive-Off</th>
+                                <th>Paid</th>
+                                <th>Due</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+
+                    data.forEach(function(item, i) {
+
+                        html += `
+                            <tr>
+                                 <td>   <input type="checkbox"
+            class="chkInvoice"
+            data-invoiceid="${item.invoiceId}"
+            data-due="${item.dueAmount || 0}" /></td>
+                                <td><button class="btn btn-primary btn-sm btnViewInvoice" data-id=${item.invoiceId}>View</button>
+                                 <button class="btn btn-default btn-sm btnViewPrint" data-id=${item.invoiceId}>Print</button></td>
+
+                                </td>
+                                <td>${item.invoiceNo}</td>
+                                <td>${formatDate(item.invoiceDate)}</td>
+                                <td>${item.totalAmount}</td>
+                                     <td> <button class="btn btn-warning btn-sm btnWaive"
+                    data-invoiceid="${item.invoiceId}"
+                    data-invoiceno="${item.invoiceNo}">
+                Waive
+            </button></td>
+
+                                <td>${item.paidAmount || 0}</td>
+                                <td>${item.dueAmount || 0}</td>
+                                <td><strong>${item.status}</strong></td>
+                            </tr>`;
+                    });
+
+                    html += `</tbody></table></div>`;
+                    $('#invoiceContainer').html(html);
+                });
+            }
+                    $(document).on('click', '.btnViewInvoice', function () {
+
+                var invoiceId = $(this).data('id');
+
+                $.ajax({
+                    url: '/FeesManagement/GetInvoicewisehead',
+                    type: 'GET',
+                    data: { invoiceId: invoiceId },
+                    success: function (res) {
+
+                        $('#invoiceTitle').text(res.data[0].invoiceNo);
+
+                        let html = '';
+                        let total = 0;
+
+                        $.each(res.data, function (i, row) {
+                            total += row.amount;
+
+                            html += `
+                                <tr>
+                                    <td>${row.feeHead}</td>
+                                    <td class="text-end">${row.amount.toLocaleString()}</td>
+                                </tr>`;
+                        });
+
+                        $('#invoiceDetailsBody').html(html);
+                        $('#invoiceTotal').text(total.toLocaleString());
+
+                        var modal = new bootstrap.Modal(document.getElementById('invoiceModal'));
+                        modal.show();
+                    }
+                });
+            });
+
+
+            function formatDate(dateStr) {
+                if (!dateStr) return '-';
+                const d = new Date(dateStr);
+                return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+            }
+                    $(document).on('change', '#ddlStudent', function () {
+
+                var studentId = $(this).val();
+                if (!studentId) return;
+                var classId = $('#ClassId').val();
+                    var sectionId = $('#SectionId').val();
+                    var sessionId = $('#SessionId').val();
+                $.ajax({
+                    url: '/FeesManagement/GetStudentById',
+                    type: 'GET',
+                    data: { studentId: studentId,classId: classId,
+                            sectionId: sectionId,
+                            sessionId: sessionId },
+                    success: function (s) {
+                        onStudentSelected(s);
+                    }
+                });
+            });
+
+
+                    $(function () {
+
+                function loadStudents() {
+                               var classId   = $('#ClassId').val() || null;
+            var sectionId = $('#SectionId').val() || null;
+            var sessionId = $('#SessionId').val() ||null;
+
+                    // if (!classId || !sectionId || !sessionId) {
+                    //     $('#ddlStudent').html('<option value="">Select Student</option>');
+                    //     return;
+                    // }
+
+
+                    $.ajax({
+                        url: '/FeesManagement/GetStudentsByClassSectionSession',
+                        type: 'GET',
+                        data: {
+                            classId: classId,
+                            sectionId: sectionId,
+                            sessionId: sessionId
+                        },
+                        success: function (data) {
+
+                            var options = '<option value="">Select Student</option>';
+                            $.each(data, function (i, student) {
+                                options += `<option value="${student.studentId}">${student.studentName} (${student.admissionNo})</option>`;
+                            });
+                            $('#ddlStudent').html(options);
+
+                            if(classId==null){
+                             var options1 = '<option value="">Select Class</option>';
+            var classIds = [];
+
+            $.each(data, function (i, classs) {
+                if ($.inArray(classs.classId, classIds) === -1) {
+                    classIds.push(classs.classId);
+                    options1 += `<option value="${classs.classId}">${classs.className}</option>`;
+                }
+            });
+
+            $('#ClassId').html(options1);
+            }
+
+                        }
+                    });
+                }
+
+
+                $('#ClassId, #SectionId, #SessionId').change(function () {
+                    loadStudents();
+                });
+
+            });
+
+                    $(document).on('change', '.chkInvoice', function () {
+
+                let total = 0;
+
+                $('.chkInvoice:checked').each(function () {
+                    total += parseFloat($(this).data('due')) || 0;
+                });
+
+
+                                $('#selectedTotalDue').text(total.toLocaleString());
+
+                $('#txtPayAmount').val(total);
+
+            });
+
+                    $(document).on('click', '.btnWaive', function () {
+
+                var invoiceId = $(this).data('invoiceid');
+                var invoiceNo = $(this).data('invoiceno');
+
+                $('#waiveTitle').text('Waive-Off ' + invoiceNo);
+
+
+                $.ajax({
+                    url: '/FeesManagement/GetInvoicewisehead',
+                    type: 'GET',
+                    data: { invoiceId: invoiceId },
+                    success: function (res) {
+
+                        let html = '';
+
+                        $.each(res.data, function (i, row) {
+                            html += `
+                                   <tr data-invoicedetailid="${row.invoicedetailid}"
+            data-headid="${row.feeHeadId}"
+            data-studentid="${row.studentId}" data-amount="${row.amount}">
+                                    <td>
+                                        <input type="checkbox" class="chkWaive">
+                                    </td>
+                                    <td>${row.feeHead}</td>
+                                    <td>${row.amount}</td>
+                                    <td>
+                                        <input type="number"
+                                               class="form-control txtWaive"
+                                               max="${row.waiveOffAmount}"
+                                               placeholder="0">
+                                    </td>
+                                </tr>`;
+                        });
+
+                        $('#waiveBody').html(html);
+
+                        var modal = new bootstrap.Modal(
+                            document.getElementById('waiveModal')
+                        );
+                        modal.show();
+                    }
+                });
+            });
+
+
+                        $('#btnSaveConcession').on('click', function () {
+                var obj = {
+                    StudentId: $('#hdnStudentId').val(),
+                    ConcessionPolicyId: $('#cPolicy').val(),
+                    AcademicYearId: $('#hdnSession').val()
+                };
+
+                if (obj.ConcessionPolicyId === '') {
+                    alert('Please select concession policy');
+                    return;
+                }
+
+                $.ajax({
+                    url: '/FeesManagement/SaveConcessionMapping',
+                    type: 'POST',
+                    data: obj,
+                    success: function (res) {
+                        if (res.success) {
+                            alert('Concession saved successfully');
+                            $('#concessionModal').modal('hide');
+                        } else {
+                            alert(res.message);
+                        }
+                    }
+                });
+            });
+
+
+                    $('#btnApplyWaive').on('click', function () {
+
+                                let items = [];
+
+            $('#waiveBody tr').each(function () {
+                let row = $(this);
+
+                if (row.find('.chkWaive').is(':checked')) {
+                    let waiveAmount = parseFloat(row.find('.txtWaive').val()) || 0;
+
+                    if (waiveAmount <= 0) {
+                        alert("Please enter Waive-Off amount for selected row.");
+                        row.find('.txtWaive').focus();
+                        return false;
+                    }
+
+                    items.push({
+                        StudentId: parseInt(row.data('studentid')),
+                        InvoiceDetailId: parseInt(row.data('invoicedetailid')),
+                        HeadId: parseInt(row.data('headid')),
+                        WaiveOffAmount: waiveAmount,
+                        amount:parseFloat(row.data('amount'))
+                    });
+                }
+            });
+                if ($('.chkWaive:checked').length === 0) {
+
+                    $('#showp').show();
+                    $('#ptag').html('Please select at least one checkbox');
+                    return false;
+                }
+                            let payload = {
+                    Items: items
+                };
+
+                $.ajax({
+                    url: '/FeesManagement/SaveWaiveOff',
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    data: JSON.stringify(payload),
+                    success: function (res) {
+
+                        if (res.status==true) {
+                            alert(res.message);
+                                        var modalEl = document.getElementById('waiveModal');
+            var modal = bootstrap.Modal.getInstance(modalEl); // get the already initialized modal
+            modal.hide();
+
+                            // Optionally reload invoices
+                            loadInvoices($('#hdnStudentId').val());
+                        } else {
+                            alert(res.message || "Error saving waive-off");
+                        }
+                    },
+                    error: function (err) {
+                        console.error(err);
+                        alert("Error while saving waive-off.");
+                    }
+                });
+
+            });
+                        $(document).on('click', '.btnViewPrint', function () {
+
+
+                var invoiceId = $(this).data('id');
+
+                $.ajax({
+                    url: '/FeesManagement/PrintInvoice', // or your actual action
+                    type: 'GET',
+                    data: { invoiceId: invoiceId },
+                    success: function (res) {
+
+                        var a = JSON.parse(res);
+                              if (a.length === 0) return;
+
+                // Header
+                $('#sReceiptNo').text(a[0].InvoiceNo);
+                $('#sDate').text(new Date().toLocaleDateString());
+                $('#sStudent').text(a[0].StudentName);
+                $('#sClass').text(a[0].ClassName);
+                $('#sAdmission').text(a[0].AdmissionNumber);
+
+                // Items
+                var rows = '';
+                var total = 0;
+
+                for (var i = 0; i < a.length; i++) {
+                    rows += `
+                        <tr>
+                            <td>${a[i].HeadName}</td>
+                            <td style="text-align:right;">${a[i].Amount.toFixed(2)}</td>
+                        </tr>`;
+                    total += parseFloat(a[i].Amount);
+                }
+
+                $('#smallReceiptItems').html(rows);
+                $('#sTotal').text(total.toFixed(2));
+
+                // Show modal
+                $('#receiptModalSmall').modal('show');
+
+
+                    },
+                    error: function (err) {
+                        console.error(err);
+                        alert('Error while printing invoice');
+                    }
+                });
+            });
+
+
+                    $(document).on('click', '.btnPayselected', function () {
+
+                // Validation
+                if ($('.chkInvoice:checked').length === 0) {
+                    $('#ptag').text('Please select at least one checkbox');
+                    $('#showp').show();
+                    return false;
+                }
+
+                let invoiceList = [];
+                let totalDue = 0;
+
+
+            $('.chkInvoice:checked').each(function () {
+
+                let invoiceId = $(this).data('invoiceid');
+                let dueAmount = parseFloat($(this).data('due')) || 0;
+
+                invoiceList.push({
+                    InvoiceId: invoiceId,
+                    DueAmount: dueAmount
+                });
+
+                totalDue += dueAmount;
+            });
+                var chequeDate = $('#ChequeDate').val();
+                var DDDate = $('#DDDate').val();
+
+            let payload = {
+                StudentId: parseInt($('#hdnStudentId').val()),
+                    TotalDueAmount: parseFloat($('#txtPayAmount').val()),
+                InvoiceList: invoiceList,
+                PaymodeId: parseInt($('#PaymodeId').val()),
+                Remark: $('#Remark').val(),
+
+                   ChequeNo: $('#ChequeNo').val(),
+                    ChequeMicr: $('#ChequeMicr').val(),
+                         ChequeDate: chequeDate ? moment(chequeDate, 'DD/MM/YYYY').format('YYYY-MM-DD') : null,
+                    ChequeBank: $('#ChequeBank').val(),
+                    ChequeBranch: $('#ChequeBranch').val(),
+
+                DDNo: $('#DDNo').val(),
+                DDMicr: $('#DDMicr').val(),
+                  DDDate: DDDate ? moment(DDDate, 'DD/MM/YYYY').format('YYYY-MM-DD') : null,
+                 DDBank: $('#DDBank').val(),
+                 DDBranch: $('#DDBranch').val(),
+
+                CardType: $('#CardType').val(),
+                CardBank: $('#CardBank').val(),
+                CardInvoice: $('#CardInvoice').val(),
+
+                 NeftRef: $('#NeftRef').val()
+            };
+
+                       $.ajax({
+                        url: '/FeesManagement/PaySelectedInvoices',
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                dataType: 'json',
+                data: JSON.stringify(payload),
+                success: function (res) {
+                    if (res.success) {
+
+                   var parts = res.message.split('_');
+                var msg = parts[0];        // Payment successful
+                var receiptNo = parts[1];  // RCPT-10234
+
+                // Show message
+                $('#ptag').text(msg);
+                $('#showp').show();
+
+                // Call second ajax to load receipt
+                loadReceipt(receiptNo);
+                    }
+                },
+                error: function (err) {
+                    console.log(err);
+                }
+            });
+            });
+                            function loadReceipt(receiptNo) {
+                $.ajax({
+                    url: '/FeesManagement/GetReceipt',
+                    type: 'GET',
+                    data: { receiptNo: receiptNo },
+                    success: function (data) {
+                        var a = JSON.parse(data);
+                        // Fill header
+                        $('#rReceiptNo').text(a[0].FeeReceiptNo);
+                        $('#rDate').text(a[0].ReceiptDate);
+                        $('#rStudent').text(a[0].StudentName);
+                        $('#rClass').text(a[0].ClassName);
+                        $('#rAdmission').text(a[0].AdmissionNumber);
+                        $('#rTotal').text(a[0].ReceivedAmount);
+                        $('#rAdvance').text(a[0].AdvanceAmount);
+                        $('#rRemaks').text(a[0].Remarks);
+
+                        var rows = '';
+
+                        for (var i = 0; i < a.length; i++) {
+                            rows += `
+                                <tr>
+                                    <td style="padding:8px; text-align:left;">${a[i].HeadName}</td>
+                                    <td style="padding:8px; text-align:right;">${a[i].Amount}</td>
+                                </tr>`;
+                        }
+
+                        // Inject into table body
+                        $('#receiptItems').html(rows);
+
+
+                        // Show modal
+                        $('#receiptModal').modal('show');
+                    },
+                    error: function (err) {
+                        console.log(err);
+                    }
+                });
+            }
+
+
+
+                                  $(document).on('change', '#PaymodeId', function () {
+
+                    $('.paymode-box').hide();
+
+                    switch ($(this).val()) {
+                        case '2': // Cheque
+                            $('#showChequeDetails').show();
+                            break;
+                        case '5': // DD
+                            $('#showDDDetails').show();
+                            break;
+                        case '4': // Card
+                            $('#showCardDetails').show();
+                            break;
+                        case '1': // NEFT
+                            $('#showNeftDetails').show();
+                            break;
+                    }
+                });
+
+            });
+
+            function printReceipt() {
+                 var printContents = document.getElementById("printArea").innerHTML;
+                 var originalContents = document.body.innerHTML;
+
+                 document.body.innerHTML = printContents;
+                 window.print();
+                 document.body.innerHTML = originalContents;
+                 location.reload();
+             }
+                     function loadReceipts(studentId) {
+
+                $.get('/FeesManagement/GetPreviousReceipts', { studentId: studentId }, function (data) {
+
+                    if (!data || data.length == 0) {
+                        $('#receiptContainer').html('<div class="alert alert-info">No receipts found.</div>');
+                        return ;
+                    }
+                    else{
+
+                    let html = `
+                    <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Session</th>
+                                <th>Receipt No</th>
+                                <th>Date</th>
+                                <th>Dues Session</th>
+                                <th>Type</th>
+                                <th>Invoice</th>
+                                <th>Heads</th>
+                                <th>Amount</th>
+                                <th>Mode</th>
+                                <th>Print</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+
+                    data.forEach(r => {
+
+                        let heads = r.headsList.map(h =>
+                            `${h.headName}: ₹${h.amount}`
+                        ).join("<br>");
+
+                        html += `
+                        <tr>
+                            <td>${r.session}</td>
+                            <td>${r.receiptNo}</td>
+                            <td>${formatDate(r.receiptDate)}</td>
+                            <td>${r.duesSession}</td>
+                            <td>${r.type}</td>
+                            <td>${r.invoiceNo}</td>
+                            <td>${heads}</td>
+                            <td>₹${r.amount}</td>
+                            <td>${r.mode}</td>
+                            <td>
+                                <button class="btn btn-primary btn-sm btnPrintReceipt"
+                                    data-receipt="${r.receiptNo}">
+                                    Print
+                                </button>
+                            </td>
+                        </tr>`;
+                    });
+
+                    html += "</tbody></table></div>";
+
+                    $('#receiptContainer').html(html);
+                    }
+                });
+            }
+                           $('#concessionModal').on('show.bs.modal', function () {
+
+                var studentid = $('#hdnStudentId').val();
+
+                $.get('/FeesManagement/GetConcessionPolicies',
+                    { studentid: studentid },
+                    function (data) {
+                        console.log(data);
+                         var data = JSON.parse(data);
+                         var options = '<option value="">Select Policy</option>';
+                        $('#cAdmission').val(data.Table[0].AdmissionNumber);
+                        $('#cClass').val(data.Table[0].StudentName);
+                          $('#cSection').val(data.Table[0].class);
+                          $('#hdnSession').val(data.Table[0].sessionid)
+            $.each(data.Table1, function (i, item) {
+                options += `<option value="${item.ConcessionPolicyId}">
+                                ${item.PolicyName}
+                            </option>`;
+            });
+
+            $('#cPolicy').html(options);
+                    }
+                );
+            });
+
+
+        </script>
+}
+
+

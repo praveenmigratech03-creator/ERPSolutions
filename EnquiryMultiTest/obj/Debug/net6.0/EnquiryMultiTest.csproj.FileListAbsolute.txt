@@ -1,0 +1,4 @@
+C:\Users\hp\Desktop\ERPSolutions-master\ERPSolutions\EnquiryMultiTest\obj\Debug\net6.0\EnquiryMultiTest.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\hp\Desktop\ERPSolutions-master\ERPSolutions\EnquiryMultiTest\obj\Debug\net6.0\EnquiryMultiTest.AssemblyInfoInputs.cache
+C:\Users\hp\Desktop\ERPSolutions-master\ERPSolutions\EnquiryMultiTest\obj\Debug\net6.0\EnquiryMultiTest.AssemblyInfo.cs
+C:\Users\hp\Desktop\ERPSolutions-master\ERPSolutions\EnquiryMultiTest\obj\Debug\net6.0\EnquiryMultiTest.csproj.CoreCompileInputs.cache

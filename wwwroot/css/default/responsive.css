@@ -1,0 +1,505 @@
+/* ============================================================================
+   ERPSolutions - Global Responsive Layer
+   ----------------------------------------------------------------------------
+   Loaded on every page (after Common.css). Makes the app usable on phones,
+   tablets and small laptops without breaking the fixed desktop layout.
+
+   Breakpoint strategy:
+     - >= 768px  : theme's normal fixed "app shell" layout (sidebar + header
+                   fixed, content scrolls internally).
+     - <= 767.98 : mobile - the page flows & scrolls naturally, the header
+                   becomes a sticky 2-row bar, the sidebar slides in over the
+                   content and tables/panels scroll horizontally instead of
+                   breaking the page.
+   ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+   1) Images / media can never be wider than the screen
+   ---------------------------------------------------------------------------- */
+img, canvas, video, svg, embed, iframe {
+    max-width: 100% !important;
+    height: auto;
+}
+
+input, select, textarea {
+    max-width: 100%;
+}
+
+/* ----------------------------------------------------------------------------
+   1b) FIXED HEADER CLEARANCE (desktop/tablet)
+
+      The Color Admin theme assumes a 50px header and reserves exactly
+      `.app-header-fixed { padding-top: 50px }` for it. This app's header is
+      actually ~64px tall (brand + session dropdown with "Current" badge +
+      notification + user), so the fixed header overlaps the top ~14px of the
+      content area and the page content appears glued to the header with no
+      breathing room.
+
+      Fix: reserve the real header height (64px) + a small gap, but ONLY for
+      the fixed layout (>= 768px). Below 768px responsive.css switches the
+      header to `position: sticky` and the page scrolls naturally, so the
+      theme's mobile padding stays untouched.
+   ---------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+    /* --app-header-h is set by _Layout.cshtml from the REAL measured #header
+       height (the two-line session picker makes the header taller than the
+       theme's assumed 50px). Falls back to 66px if JS hasn't run yet. */
+    .app-header-fixed {
+        padding-top: calc(var(--app-header-h, 66px) + 2px) !important; /* real header height + clearance */
+    }
+
+    /* Tighten the dead zone between the fixed header and the page content.
+       The theme pads .app-content 20px on all sides; a slightly larger top
+       padding gives visible breathing room under the fixed header. */
+    .app-content {
+        padding-top: 24px !important;
+    }
+
+    /* Keep the internal scroll height in sync with the real header height
+       (Common.css hard-codes 100vh - 60px, which assumed the old reservation). */
+    .app .app-content {
+        height: calc(100vh - var(--app-header-h, 66px) - 2px) !important;
+    }
+
+    /* The fixed left sidebar reserves its own top space with padding-top:50px
+       (the theme's assumed 50px header). The real header is ~64px AND the
+       profile card's cover extends ~20px above its box (theme uses
+       margin:-20px on .menu-profile-link), so with only 50px the profile
+       block slides ~18px under the header and looks glued to it. Give the
+       sidebar enough top padding that the whole profile card clears the
+       header with a visible gap. */
+    .app-sidebar {
+        padding-top: calc(var(--app-header-h, 66px) + 24px) !important;
+    }
+}
+
+/* ----------------------------------------------------------------------------
+   2) Tablets / narrow laptops (<= 1199px): keep the shell, just breathe
+   ---------------------------------------------------------------------------- */
+@media (max-width: 1199.98px) {
+    .app-content {
+        padding-left: 15px !important;
+        padding-right: 15px !important;
+    }
+
+    /* wide tables scroll inside their panel instead of squashing */
+    .dataTables_wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .dataTables_wrapper table {
+        white-space: nowrap;
+    }
+}
+
+/* ----------------------------------------------------------------------------
+   3) <= 991.98px : panels & tables are allowed to scroll horizontally when the
+      grid is too narrow for a wide listing/grid
+   ---------------------------------------------------------------------------- */
+@media (max-width: 991.98px) {
+    /* Note: body intentionally keeps overflow visible - `overflow-x:hidden`
+       on body would create an overflow container and break the sticky header
+       on mobile. Wide tables scroll inside their own containers below. */
+
+    /* Only table containers scroll horizontally - plain .panel-body is left
+       untouched so in-table dropdown menus / modals never get clipped. */
+    .dataTables_wrapper,
+    #content .table-responsive,
+    .panel-body:has(> table),
+    .card-body:has(> table) {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* action/button rows inside table cells stay usable */
+    .dataTables_wrapper .row {
+        -ms-overflow-style: none;
+    }
+
+    h4.panel-title, .panel-title {
+        font-size: 1rem;
+    }
+
+    .panel-heading, .card-header {
+        flex-wrap: wrap;
+        row-gap: 6px;
+    }
+    .panel-heading .pull-right,
+    .panel-heading .btn-group,
+    .card-header .btn-group {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+}
+
+/* ----------------------------------------------------------------------------
+   4) MOBILE  <= 767.98px : natural page flow + sticky compact header
+   ---------------------------------------------------------------------------- */
+@media (max-width: 767.98px) {
+
+    /* ---- page scrolls normally - no fixed-height app shell ---- */
+    /* IMPORTANT: overflow must stay `visible` on html/body. Any overflow value
+       other than visible on html/body turns them into an overflow/scroll
+       container, which silently breaks `position: sticky` on the header
+       (the header then scrolls away with the page). The viewport itself is
+       the scroller on mobile; the fixed shell keeps its own height rules. */
+    html, body {
+        overflow: visible !important;
+        height: auto !important;
+        min-height: 100%;
+    }
+
+    .app,
+    .app.app-sidebar-fixed,
+    .app.app-header-fixed {
+        height: auto !important;
+    }
+
+    .app-content {
+        height: auto !important;
+        min-height: calc(100vh - 120px);
+        /* no overflow rules here: they would make .app-content a scroll
+           container and defeat the sticky header */
+        padding: 12px 10px 48px !important;
+        margin-left: 0 !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* ---- header: sticky, compact ---- */
+    .app-header-fixed {
+        padding-top: 0 !important; /* theme pads 101px for a FIXED header; we use sticky */
+    }
+
+    .app-header {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 1030;
+        box-shadow: 0 2px 8px rgba(32, 37, 42, 0.12);
+    }
+
+    .app-header .navbar-header {
+        width: 100% !important;
+        padding: 0 8px !important;
+    }
+
+    .app-header .navbar-brand {
+        padding: 8px 10px !important;
+        height: 48px;
+        font-size: 15px;
+        max-width: calc(100vw - 88px);
+    }
+    .app-header .navbar-brand b {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: inline-block;
+        max-width: 40vw;
+        vertical-align: middle;
+    }
+
+    /* second row of header controls: NO scroll container here - the
+       session / bell / user dropdowns are absolutely positioned by Bootstrap
+       (Popper), and any overflow container on this row clips them - that is
+       why the user menu (Edit Profile) was invisible on phones. Instead the
+       items compress and the session text truncates, so everything always
+       fits and every dropdown opens normally. */
+    .app-header .navbar-nav {
+        flex-wrap: nowrap !important;
+        overflow: visible !important;
+        padding: 0 8px !important;
+    }
+    .app-header .navbar-nav .navbar-item {
+        flex: 0 1 auto;
+        min-width: 0;
+    }
+    .app-header .navbar-nav .navbar-link {
+        padding: 12px 8px !important;
+    }
+    .app-header .navbar-user .navbar-link {
+        padding: 12px 4px 12px 8px !important;
+    }
+    .app-header .navbar-user .image {
+        margin-right: 4px;
+    }
+    .app-header .navbar-form {
+        min-width: 0;
+    }
+
+    /* session selector fits small screens */
+    #sessionDropdownBtn {
+        max-width: 44vw;
+    }
+    #selectedSessionText {
+        display: inline-block;
+        max-width: 32vw;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        vertical-align: middle;
+    }
+    .app-header .navbar-form {
+        padding: 0 4px;
+    }
+
+    /* header dropdown menus (bell / session / user) must fit the viewport */
+    .app-header .dropdown-menu {
+        max-width: calc(100vw - 16px) !important;
+    }
+    .app-header .dropdown-menu.media-list {
+        width: min(360px, calc(100vw - 16px)) !important;
+    }
+
+    /* ---- sidebar keeps the theme's slide-in overlay behaviour ----
+       NOTE: width is NOT overridden here - the theme slides it in/out by
+       220px (left: -220px <-> left: 0), so forcing a different width makes a
+       sliver of the sidebar stay visible on the left edge of the screen. */
+
+    /* when the mobile sidebar is open it must sit above the sticky header */
+    .app-sidebar-mobile-toggled .app-sidebar {
+        z-index: 1045 !important;
+    }
+    .app-sidebar-mobile-toggled .app-sidebar-mobile-backdrop {
+        z-index: 1040 !important;
+    }
+
+    /* ---- content blocks: comfortable mobile spacing ---- */
+    .panel,
+    .card,
+    .widget {
+        margin-bottom: 12px !important;
+    }
+
+    .dataTables_wrapper,
+    #content .table-responsive,
+    .panel-body:has(> table),
+    .card-body:has(> table) {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .dataTables_wrapper table.table,
+    .panel-body > table.table {
+        white-space: nowrap;
+    }
+
+    /* buttons / toolbars wrap instead of overflowing */
+    .app-content .btn-group,
+    .app-content .btn-toolbar,
+    .panel-heading .btn-group {
+        flex-wrap: wrap;
+        row-gap: 6px;
+    }
+    .app-content a.btn,
+    .app-content button.btn {
+        white-space: normal;
+    }
+
+    /* page heading + inline action rows */
+    .panel-heading,
+    .card-header {
+        flex-wrap: wrap;
+        row-gap: 8px;
+    }
+
+    /* form labels/fields spacing */
+    .form-group {
+        margin-bottom: 10px;
+    }
+
+    /* modal fits small phones */
+    .modal-dialog {
+        margin: 8px auto !important;
+    }
+    .modal-content {
+        max-height: calc(100vh - 16px);
+    }
+    .modal-body {
+        max-height: calc(100vh - 150px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+/* ----------------------------------------------------------------------------
+   5) Small phones  <= 575.98px : tighter everything
+   ---------------------------------------------------------------------------- */
+@media (max-width: 575.98px) {
+    .app-content {
+        padding: 10px 8px 40px !important;
+    }
+
+    .panel-body,
+    .card-body {
+        padding: 12px !important;
+    }
+
+    /* full-width dialogs read better on small phones */
+    .modal-dialog {
+        margin: 4px auto !important;
+    }
+    .modal-body {
+        max-height: calc(100vh - 140px);
+    }
+
+    .app-header .navbar-brand {
+        font-size: 13px;
+    }
+
+    /* datatable toolbar columns stack */
+    .dataTables_wrapper .row > div {
+        margin-bottom: 6px;
+    }
+    .dataTables_wrapper .dataTables_filter input {
+        width: auto;
+        min-width: 140px;
+    }
+
+    /* keep long form labels on one line each */
+    .form-label {
+        display: block;
+    }
+}
+
+/* ----------------------------------------------------------------------------
+   6) Dashboard: the 4 headline stat cards
+      Desktop = single row (as requested), tablet/mobile = 2x2 grid,
+      narrow phones = stacked full width.
+   ---------------------------------------------------------------------------- */
+.stat-cards-row {
+    flex-wrap: nowrap !important;
+}
+
+@media (max-width: 991.98px) {
+    .stat-cards-row {
+        flex-wrap: wrap !important;
+    }
+    .stat-cards-row > div {
+        flex: 1 1 calc(50% - 8px) !important;
+        min-width: 0 !important;
+    }
+    .stat-cards-row .stat-card {
+        min-height: 96px !important;
+    }
+    .stat-cards-row .stat-card .card-body {
+        padding: .9rem !important;
+        gap: .75rem !important;
+    }
+    .stat-cards-row .stat-card .stat-icon-wrap {
+        width: 42px !important;
+        height: 42px !important;
+        font-size: 1rem !important;
+    }
+    .stat-cards-row .stat-card .stat-content h2 {
+        font-size: 1.1rem !important;
+    }
+}
+
+@media (max-width: 439.98px) {
+    .stat-cards-row > div {
+        flex: 1 1 100% !important;
+    }
+}
+
+/* ----------------------------------------------------------------------------
+   7) MASTER / FORM PAGES (Board Master, School Master, Class & Section, the
+      Common masters, ...): forms are built with always-fixed Bootstrap
+      columns (`col col-6`, `col col-4`, ...) which never stack on phones and
+      squeeze labels + inputs side by side. Below 576px every such column
+      becomes full width so fields get the whole screen.
+   ---------------------------------------------------------------------------- */
+@media (max-width: 575.98px) {
+    /* vertical rhythm between stacked fields/rows on phones - nothing glues */
+    .app-content .row {
+        row-gap: 10px;
+    }
+
+    .app-content .col.col-1,
+    .app-content .col.col-2,
+    .app-content .col.col-3,
+    .app-content .col.col-4,
+    .app-content .col.col-5,
+    .app-content .col.col-6,
+    .app-content .col.col-7,
+    .app-content .col.col-8,
+    .app-content .col.col-9,
+    .app-content .col.col-10,
+    .app-content .col.col-11 {
+        flex: 0 0 100% !important;
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+
+    /* center the Save/Clear footer buttons and give them room to breathe */
+    .app-content form footer .row,
+    .app-content form .row .text-center {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+    .app-content form .btn {
+        margin-bottom: 6px;
+    }
+}
+
+/* ----------------------------------------------------------------------------
+   7b) MASTER / FORM PAGES on TABLETS (576-991px): the always-fixed columns
+      (`col col-6`, `col col-4`, ...) are still 50%/33% wide on tablets, which
+      squeezes each field into a narrow input with a tiny label. Give the
+      fields the full row on tablets as well, so they only sit side-by-side
+      once there is real room (desktop).
+   ---------------------------------------------------------------------------- */
+@media (min-width: 576px) and (max-width: 991.98px) {
+    .app-content .col.col-1,
+    .app-content .col.col-2,
+    .app-content .col.col-3,
+    .app-content .col.col-4,
+    .app-content .col.col-5,
+    .app-content .col.col-6,
+    .app-content .col.col-7,
+    .app-content .col.col-8,
+    .app-content .col.col-9,
+    .app-content .col.col-10,
+    .app-content .col.col-11 {
+        flex: 0 0 100% !important;
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+
+    /* Save / Clear in master pages stay centered, one tidy row */
+    .app-content form footer .btn {
+        margin-bottom: 6px;
+    }
+}
+
+/* ----------------------------------------------------------------------------
+   8) PAGE ACTION TOOLBARS (e.g. Enquiry listing: Add / Download Excel / CSV /
+      PDF / Sample / Upload / Filter): on tablets the buttons wrap neatly with
+      gaps; on phones they stack as full-width rows so no button is squeezed
+      or orphaned on its own line. Add class="page-toolbar" to the toolbar.
+   ---------------------------------------------------------------------------- */
+@media (max-width: 991.98px) {
+    .page-toolbar {
+        justify-content: flex-start !important;
+        column-gap: 12px;
+        row-gap: 8px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .page-toolbar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        width: 100%;
+    }
+    .page-toolbar > .d-flex {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        width: 100%;
+        row-gap: 8px;
+    }
+    .page-toolbar .btn,
+    .page-toolbar a.btn {
+        width: 100% !important;
+        text-align: center;
+        white-space: normal;
+    }
+}
+

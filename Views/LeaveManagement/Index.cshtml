@@ -1,0 +1,416 @@
+@{
+    ViewBag.Title = "Leave Management";
+}
+
+<div class="container-fluid p-4 bg-light">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h3 class="fw-bold text-primary mb-0">Staff Leaves</h3>
+        <div class="d-flex gap-2 flex-wrap">
+            @if (ViewBag.CanManage == true)
+            {
+                <button type="button" class="btn btn-primary" onclick="openLeaveForm(0)">
+                    <i class="fa fa-plus"></i> Record Leave
+                </button>
+            }
+            <a href="@Url.Action("Holidays", "LeaveManagement")" class="btn btn-outline-secondary">
+                <i class="fa fa-calendar-alt"></i> Holiday Master
+            </a>
+            <a href="@Url.Action("LeaveTypes", "LeaveManagement")" class="btn btn-outline-secondary">
+                <i class="fa fa-list"></i> Leave Types
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header text-white fw-bold" style="background: #20252a;">
+           Staff Leave Records
+        </div>
+        <div class="card-body">
+
+            <div class="alert alert-info py-2 mb-3">
+                <i class="fa fa-info-circle"></i>
+                The admin records leaves for staff members here. Holidays show in the
+                <strong>holiday calendar</strong> on the dashboard; staff leaves are listed only on this page.
+                Records are never hard deleted - a deleted leave can still be read under <strong>Show deleted records</strong>.
+            </div>
+
+            <div class="row g-3 align-items-end mb-3">
+                <div class="col-md-2">
+                    <label class="form-label" for="txtLeaveFrom">From</label>
+                    <input type="date" id="txtLeaveFrom" class="form-control" onchange="loadLeaves()" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="txtLeaveTo">To</label>
+                    <input type="date" id="txtLeaveTo" class="form-control" onchange="loadLeaves()" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="ddlLeaveStatus">Status</label>
+                    <select id="ddlLeaveStatus" class="form-select" onchange="loadLeaves()">
+                        <option value="">All</option>
+                        <option value="Approved" selected>Approved</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="txtLeaveSearch">Search</label>
+                    <input type="text" id="txtLeaveSearch" class="form-control" placeholder="Staff, email, reason or leave type"
+                           onkeydown="if (event.key === 'Enter') { loadLeaves(); }" />
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="checkbox" id="chkLeaveDeleted" onchange="loadLeaves()" />
+                        <label class="form-check-label" for="chkLeaveDeleted">Show deleted records</label>
+                    </div>
+                    <button type="button" class="btn btn-primary w-100" onclick="loadLeaves()">
+                        <i class="fa fa-search"></i> Search
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-muted mb-2"><span id="lblLeaveCount"></span></div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Staff</th>
+                            <th>Leave Type</th>
+                            <th>From</th>
+                            <th>To</th>
+                            <th>Days</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>State</th>
+                            <th>Recorded By</th>
+                            <th style="width:150px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbLeavesBody">
+                        <tr><td colspan="10" class="text-center text-muted">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="LeaveModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="LeaveModalTitle">Record Staff Leave</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="LeaveID" value="0" />
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="ddlLeaveStaff">Staff Member <span class="text-danger">*</span></label>
+                        <select id="ddlLeaveStaff" class="form-select">
+                            <option value="">-- Select staff --</option>
+                        </select>
+                        <small class="text-muted">Any account linked to this school.</small>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="ddlLeaveType">Leave Type</label>
+                        <select id="ddlLeaveType" class="form-select">
+                            <option value="">-- Select leave type --</option>
+                        </select>
+                        <small class="text-muted">
+                            <a href="@Url.Action("LeaveTypes", "LeaveManagement")" target="_blank">Manage leave types</a>
+                        </small>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="LeaveFromDate">From <span class="text-danger">*</span></label>
+                        <input type="date" id="LeaveFromDate" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="LeaveToDate">To <span class="text-danger">*</span></label>
+                        <input type="date" id="LeaveToDate" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="LeaveStatus">Status</label>
+                        <select id="LeaveStatus" class="form-select">
+                            <option value="Approved" selected>Approved</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="LeaveReason">Reason</label>
+                        <textarea id="LeaveReason" class="form-control" rows="2" maxlength="500"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="LeaveRemarks">Remarks</label>
+                        <textarea id="LeaveRemarks" class="form-control" rows="2" maxlength="500"></textarea>
+                    </div>
+                </div>
+                <div id="LeaveError" class="text-danger mt-2" style="display:none;"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="btnSaveLeave">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Soft delete: a reason is recorded in the leave remarks, the row is kept. *@
+<div class="modal fade" id="DeleteLeaveModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Leave Record</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="DeleteLeaveID" value="0" />
+                <p class="text-muted mb-2">
+                    The leave record is marked as deleted and leaves this list - you can still read it under
+                    <strong>Show deleted records</strong>.
+                </p>
+                <label class="form-label" for="DeleteLeaveReason">Reason for deletion</label>
+                <textarea id="DeleteLeaveReason" class="form-control" rows="3" maxlength="500"
+                          placeholder="Why is this leave record being deleted?"></textarea>
+                <div id="DeleteLeaveError" class="text-danger mt-2" style="display:none;"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="btnConfirmDeleteLeave">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/Scripts/Common.js" asp-append-version="true"></script>
+    <script src="~/lib/sweetalert/dist/sweetalert.min.js"></script>
+    <script>
+        var canManage = @(ViewBag.CanManage == true ? "true" : "false");
+        var leaves = [];
+        var staffList = [];
+        var leaveTypes = [];
+
+        function esc(v) {
+            return $('<div/>').text(v === null || v === undefined ? '' : v).html();
+        }
+
+        function showModal(id) {
+            var el = document.getElementById(id);
+            if (window.bootstrap && bootstrap.Modal) { new bootstrap.Modal(el).show(); }
+            else { $('#' + id).modal('show'); }
+        }
+
+        function loadStaff() {
+            $.getJSON('/LeaveManagement/GetStaff', function (res) {
+                staffList = (res && res.success && res.data) ? res.data : [];
+                var html = '<option value="">-- Select staff --</option>';
+                for (var i = 0; i < staffList.length; i++) {
+                    html += '<option value="' + esc(staffList[i].StaffEmail) + '">' + esc(staffList[i].StaffName) + '</option>';
+                }
+                $('#ddlLeaveStaff').html(html);
+            });
+        }
+
+        function loadTypeOptions() {
+            $.ajax({
+                url: '/LeaveManagement/LoadLeaveTypes',
+                type: 'GET',
+                data: { showDeleted: 0 },
+                dataType: 'json',
+                success: function (res) {
+                    leaveTypes = (res && res.success && res.data) ? res.data : [];
+                    var html = '<option value="">-- Select leave type --</option>';
+                    for (var i = 0; i < leaveTypes.length; i++) {
+                        html += '<option value="' + leaveTypes[i].LeaveTypeID + '">' + esc(leaveTypes[i].LeaveTypeName) + '</option>';
+                    }
+                    $('#ddlLeaveType').html(html);
+                }
+            });
+        }
+
+        function statusBadge(status) {
+            var s = (status || 'Approved');
+            var cls = s === 'Approved' ? 'bg-success' : (s === 'Cancelled' ? 'bg-secondary' : 'bg-warning text-dark');
+            return '<span class="badge ' + cls + '">' + esc(s) + '</span>';
+        }
+
+        function loadLeaves() {
+            var data = {
+                fromDate: $('#txtLeaveFrom').val() || '',
+                toDate: $('#txtLeaveTo').val() || '',
+                status: $('#ddlLeaveStatus').val() || '',
+                search: $('#txtLeaveSearch').val() || '',
+                showDeleted: $('#chkLeaveDeleted').is(':checked') ? 1 : 0
+            };
+
+            $('#tbLeavesBody').html('<tr><td colspan="10" class="text-center text-muted">Loading...</td></tr>');
+
+            $.ajax({
+                url: '/LeaveManagement/LoadLeaves',
+                type: 'GET',
+                data: data,
+                dataType: 'json',
+                success: function (res) {
+                    if (!res || !res.success) {
+                        $('#tbLeavesBody').html('<tr><td colspan="10" class="text-center text-danger">' + esc((res && res.message) || 'Unable to load leaves.') + '</td></tr>');
+                        return;
+                    }
+
+                    leaves = res.data || [];
+                    $('#lblLeaveCount').text(leaves.length + ' leave record(s)');
+
+                    if (!leaves.length) {
+                        $('#tbLeavesBody').html('<tr><td colspan="10" class="text-center text-muted">No leave records found.</td></tr>');
+                        return;
+                    }
+
+                    var html = '';
+                    for (var i = 0; i < leaves.length; i++) {
+                        var l = leaves[i];
+                        var deleted = l.RecordState === 'Deleted';
+
+                        var action;
+                        if (deleted) {
+                            action = '<span class="text-muted small">Deleted by ' + esc(l.DeletedBy) + '<br/>' + esc(l.DeletedOn) + '</span>';
+                        } else if (canManage) {
+                            action = '<button type="button" class="btn btn-sm btn-primary me-1" title="Edit" onclick="openLeaveForm(' + l.LeaveID + ')"><i class="fa fa-pencil"></i></button>' +
+                                     '<button type="button" class="btn btn-sm btn-outline-danger" title="Delete" onclick="openDeleteLeave(' + l.LeaveID + ')"><i class="fa fa-trash"></i></button>';
+                        } else {
+                            action = '<span class="text-muted">View only</span>';
+                        }
+
+                        html += '<tr' + (deleted ? ' class="table-warning"' : '') + '>' +
+                            '<td>' + esc(l.StaffName) + (l.StaffEmail ? '<br/><small class="text-muted">' + esc(l.StaffEmail) + '</small>' : '') + '</td>' +
+                            '<td>' + esc(l.LeaveTypeName) + '</td>' +
+                            '<td>' + esc(l.FromDate) + '</td>' +
+                            '<td>' + esc(l.ToDate) + '</td>' +
+                            '<td>' + esc(l.TotalDays) + '</td>' +
+                            '<td style="max-width:220px;white-space:pre-wrap;">' + esc(l.Reason) + '</td>' +
+                            '<td>' + statusBadge(l.Status) + '</td>' +
+                            '<td>' + (deleted ? '<span class="badge bg-danger">Deleted</span>' : '<span class="badge bg-success">Active</span>') + '</td>' +
+                            '<td>' + esc(l.EnteredBy) + '</td>' +
+                            '<td>' + action + '</td>' +
+                            '</tr>';
+                    }
+                    $('#tbLeavesBody').html(html);
+                },
+                error: function () {
+                    $('#tbLeavesBody').html('<tr><td colspan="10" class="text-center text-danger">Unable to load leaves.</td></tr>');
+                }
+            });
+        }
+
+        function openLeaveForm(id) {
+            var l = null;
+            for (var i = 0; i < leaves.length; i++) {
+                if (leaves[i].LeaveID == id) { l = leaves[i]; break; }
+            }
+
+            $('#LeaveID').val(l ? l.LeaveID : 0);
+            $('#ddlLeaveStaff').val(l ? l.StaffEmail : '');
+            $('#ddlLeaveType').val(l ? String(l.LeaveTypeID) : '');
+            $('#LeaveFromDate').val(l ? l.FromDateISO : '');
+            $('#LeaveToDate').val(l ? l.ToDateISO : '');
+            $('#LeaveStatus').val(l ? l.Status : 'Approved');
+            $('#LeaveReason').val(l ? l.Reason : '');
+            $('#LeaveRemarks').val(l ? l.Remarks : '');
+            $('#LeaveError').hide();
+            $('#LeaveModalTitle').text(l ? 'Edit Staff Leave' : 'Record Staff Leave');
+            showModal('LeaveModal');
+        }
+
+        $('#btnSaveLeave').on('click', function () {
+            var email = $('#ddlLeaveStaff').val() || '';
+            var from = $('#LeaveFromDate').val();
+            var to = $('#LeaveToDate').val();
+
+            if (!email) { $('#LeaveError').text('Please select the staff member.').show(); return; }
+            if (!from || !to) { $('#LeaveError').text('Please select the leave dates.').show(); return; }
+            if (to < from) { $('#LeaveError').text('The end date cannot be before the start date.').show(); return; }
+
+            var staffName = $('#ddlLeaveStaff option:selected').text().trim();
+            var typeId = $('#ddlLeaveType').val();
+
+            var $btn = $(this).prop('disabled', true);
+            $.ajax({
+                url: '/LeaveManagement/SaveLeave',
+                type: 'POST',
+                data: {
+                    LeaveID: $('#LeaveID').val() || 0,
+                    StaffEmail: email,
+                    StaffName: staffName,
+                    LeaveTypeID: typeId === '' ? null : parseInt(typeId, 10),
+                    FromDate: from,
+                    ToDate: to,
+                    Reason: ($('#LeaveReason').val() || '').trim(),
+                    Status: $('#LeaveStatus').val() || 'Approved',
+                    Remarks: ($('#LeaveRemarks').val() || '').trim()
+                },
+                dataType: 'json',
+                success: function (res) {
+                    $btn.prop('disabled', false);
+                    if (res && res.success) {
+                        $('#LeaveModal').modal('hide');
+                        swal('Success', res.message, 'success');
+                        loadLeaves();
+                    } else {
+                        $('#LeaveError').text((res && res.message) || 'Unable to save the leave record.').show();
+                    }
+                },
+                error: function () {
+                    $btn.prop('disabled', false);
+                    $('#LeaveError').text('Unable to save the leave record.').show();
+                }
+            });
+        });
+
+        function openDeleteLeave(id) {
+            $('#DeleteLeaveID').val(id);
+            $('#DeleteLeaveReason').val('');
+            $('#DeleteLeaveError').hide();
+            showModal('DeleteLeaveModal');
+        }
+
+        $('#btnConfirmDeleteLeave').on('click', function () {
+            var id = parseInt($('#DeleteLeaveID').val() || '0', 10);
+            var reason = ($('#DeleteLeaveReason').val() || '').trim();
+            if (!id) return;
+            if (reason.length < 5) {
+                $('#DeleteLeaveError').text('Please enter a short reason for deleting this leave.').show();
+                return;
+            }
+
+            var $btn = $(this).prop('disabled', true);
+            $.post('/LeaveManagement/DeleteLeave', { id: id, reason: reason }, function (res) {
+                $btn.prop('disabled', false);
+                if (res && res.success) {
+                    $('#DeleteLeaveModal').modal('hide');
+                    swal('Deleted', res.message, 'success');
+                    loadLeaves();
+                } else {
+                    $('#DeleteLeaveError').text((res && res.message) || 'Unable to delete the leave record.').show();
+                }
+            }).fail(function (xhr) {
+                $btn.prop('disabled', false);
+                // Show the server's own message when it sent one (validation,
+                // permission or database errors), otherwise explain the failure.
+                var msg = (xhr && xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : '';
+                if (!msg) {
+                    msg = (xhr && xhr.status === 401)
+                        ? 'You are signed out - refresh the page and sign in again.'
+                        : 'Unable to delete the leave record (error ' + ((xhr && xhr.status) || 0) + ').';
+                }
+                $('#DeleteLeaveError').text(msg).show();
+            });
+        });
+
+        $(function () {
+            loadStaff();
+            loadTypeOptions();
+            loadLeaves();
+        });
+    </script>
+}

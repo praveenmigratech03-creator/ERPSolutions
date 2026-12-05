@@ -1,0 +1,203 @@
+﻿
+@using System.Data
+@model ERPSolutions.Models.FeeHead
+@{
+    ViewBag.Title = "Fee Head Master";
+}
+
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE">
+        <strong>Error!</strong> @TempData["Errormsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong> @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+    <strong id="ptag"> </strong>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Fee Head Master</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+
+    <div class="widget-body panel-body">
+        <form asp-controller="FeesManagement" asp-action="FeeHead" method="post" id="frmFeeHead">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="FeeHeadId" id="FeeHeadId" value="0" />
+
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <label asp-for="HeadName" class="form-label">Fee Type Name</label>
+                    <input asp-for="HeadName" id="HeadName" class="form-control" placeholder="Enter Fee Type (e.g. Registration, Admission, Tuition Fees)" data-parsley-required="true" />
+                    <span asp-validation-for="HeadName" class="text-danger"></span>
+                    <small class="text-muted">Display order is automatic — Registration → Admission → Tuition → Examination → Transport → Hostel → Others → Sports</small>
+                </div>
+            </div>
+
+            <br />
+            <button class="btn btn-primary" id="btnSave" type="submit" name="FormCommand" value="Save">
+                <i class="fa fa-save"></i> Save
+            </button>
+            <button class="btn btn-warning" id="btnUpdate" name="FormCommand" value="Update" type="submit" style="display:none">
+                <i class="fa fa-save"></i> Update
+            </button>
+            <button class="btn btn-default" type="button" id="btnReset">Reset</button>
+        </form>
+    </div>
+</div>
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Fee Head List</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-default" data-toggle="panel-expand"><i class="fa fa-expand"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload"><i class="fa fa-redo"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+
+    <div class="panel-body">
+        <br />
+        <div class="table-responsive">
+            <table class="table table-hover" id="FeeHeadDetails">
+                <thead>
+                    <tr>
+                        <th>Action</th>
+                        <th>#</th>
+                        <th>Fee Type Name</th>
+                    </tr>
+                </thead>
+                <tbody id="tbFeeHeadData"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/plugins/parsleyjs/dist/parsley.min.js"></script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function () {
+            Pace.stop();
+            LoadFeeHeadList();
+
+            $(function () {
+                setTimeout(function () { $('.TEXTMESAGE').fadeOut('fast'); }, 5000);
+            });
+        });
+
+function LoadFeeHeadList() {
+    $.ajax({
+        type: "GET",
+        url: "/FeesManagement/GetFeeHeads",
+        contentType: "application/json",
+        datatype: "json",
+        success: function (data) {
+            var data = JSON.parse(data);
+
+            var tr = "";
+            for (var i = 0; i < data.length; i++) {
+                tr = tr + "<tr>";
+                tr = tr + '<td><i class="fa fa-pencil" onclick="EditFeeHead(\'' + data[i].FeeHeadId + '\')" aria-hidden="true" title="Edit" style="cursor: pointer;text-indent: 1em;"></i><i class="fa fa-trash" onclick="DeleteFeeHeadRow(\'' + data[i].FeeHeadId + '\')" aria-hidden="true" title="Delete" style="cursor: pointer;"></i></td>';
+                tr = tr + "<td>" + (i + 1) + "</td>";
+                tr = tr + "<td>" + data[i].HeadName + "</td>";
+                tr = tr + "</tr>";
+            }
+
+            // FIX: destroy the OLD DataTable instance first (before touching the DOM).
+            // Doing .html() first and destroy() after was wiping the freshly-inserted
+            // rows, because .clear() operates on DataTables' own internal cache and
+            // strips whatever is currently in the table when called.
+            if ($.fn.DataTable.isDataTable('#FeeHeadDetails')) {
+                $('#FeeHeadDetails').DataTable().destroy();
+            }
+
+            $('#tbFeeHeadData').html(tr);
+
+            $('#FeeHeadDetails').DataTable({
+                order: [],
+                language: { emptyTable: "No data found" }
+            });
+        },
+        error: function (e) {
+            console.log('LoadFeeHeadList fail');
+        }
+    });
+}
+
+        function EditFeeHead(id) {
+            $.ajax({
+                type: "GET",
+                url: "/FeesManagement/GetFeeHead",
+                data: { id: id },
+                contentType: "application/json",
+                datatype: "json",
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    if (data.length > 0) {
+                        $('#FeeHeadId').val(data[0].FeeHeadId);
+                        $('#HeadName').val(data[0].HeadName);
+                        $('#btnSave').hide();
+                        $('#btnUpdate').show();
+                        $('html, body').animate({ scrollTop: $('#frmFeeHead').offset().top - 20 }, 250);
+                    }
+                },
+                error: function (e) {
+                    console.log('EditFeeHead fail');
+                }
+            });
+        }
+
+        function DeleteFeeHeadRow(id) {
+            // Confirm before deleting
+            if (!confirm('Are you sure you want to delete this fee head?')) {
+                return;
+            }
+            $.ajax({
+                type: "GET",
+                url: "/FeesManagement/DeleteFeeHead",
+                data: { id: id },
+                contentType: "application/json",
+                datatype: "json",
+                success: function (data) {
+                    if (data > 0) {
+                        $('#ptag').html('Record Deleted Successfully');
+                        $('#showp').removeClass('alert-danger').addClass('alert-success').show();
+                    }
+                    else {
+                        $('#ptag').html('Error! The record has a reference');
+                        $('#showp').removeClass('alert-success').addClass('alert-danger').show();
+                    }
+                    setTimeout(function () { $('#showp').hide(); }, 2000);
+                    LoadFeeHeadList();
+                },
+                error: function (e) {
+                    console.log('DeleteFeeHeadRow fail');
+                }
+            });
+        }
+
+        $('#btnReset').click(function () {
+            $('#FeeHeadId').val(0);
+            $('#HeadName').val('');
+            $('#btnUpdate').hide();
+            $('#btnSave').show();
+        });
+    </script>
+}

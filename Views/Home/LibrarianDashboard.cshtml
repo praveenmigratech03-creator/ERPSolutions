@@ -1,0 +1,81 @@
+﻿@{
+	ViewData["Title"] = "Librarian Dashboard";
+}
+@section Scripts {
+	<script src="~/lib/gritter/js/jquery.gritter.js"></script>
+}
+
+<!-- BEGIN breadcrumb -->
+<ol class="breadcrumb float-xl-end">
+	<li class="breadcrumb-item"><a href="javascript:;">Home</a></li>
+	<li class="breadcrumb-item active">Librarian Dashboard</li>
+</ol>
+<!-- END breadcrumb -->
+<!-- BEGIN page-header -->
+<h1 class="page-header">Librarian Dashboard</h1>
+<!-- END page-header -->
+
+<div class="alert alert-warning">
+    <i class="fa fa-book me-2"></i> Welcome, Librarian! Manage library books, issues and returns here.
+</div>
+
+<!-- BEGIN row -->
+<div class="row">
+	<!-- BEGIN col-3 -->
+	<div class="col-xl-3 col-md-6">
+		<div class="widget widget-stats bg-purple" onclick="window.location='/Library/Index';">
+			<div class="stats-icon"><i class="fa fa-book"></i></div>
+			<div class="stats-info">
+				<h4>TOTAL BOOKS</h4>
+				<p>5,230</p>
+			</div>
+			<div class="stats-link">
+				<a href="javascript:;">View Detail <i class="fa fa-arrow-alt-circle-right"></i></a>
+			</div>
+		</div>
+	</div>
+	<!-- END col-3 -->
+	<!-- BEGIN col-3 -->
+	<div class="col-xl-3 col-md-6">
+		<div class="widget widget-stats bg-info" onclick="window.location='/Library/IssuedBooks';">
+			<div class="stats-icon"><i class="fa fa-book-open"></i></div>
+			<div class="stats-info">
+				<h4>ISSUED BOOKS</h4>
+				<p>342</p>
+			</div>
+			<div class="stats-link">
+				<a href="javascript:;">View Detail <i class="fa fa-arrow-alt-circle-right"></i></a>
+			</div>
+		</div>
+	</div>
+	<!-- END col-3 -->
+	<!-- BEGIN col-3 -->
+	<div class="col-xl-3 col-md-6">
+		<div class="widget widget-stats bg-green" onclick="window.location='/Library/Returns';">
+			<div class="stats-icon"><i class="fa fa-undo"></i></div>
+			<div class="stats-info">
+				<h4>RETURNED TODAY</h4>
+				<p>28</p>
+			</div>
+			<div class="stats-link">
+				<a href="javascript:;">View Detail <i class="fa fa-arrow-alt-circle-right"></i></a>
+			</div>
+		</div>
+	</div>
+	<!-- END col-3 -->
+	<!-- BEGIN col-3 -->
+	<div class="col-xl-3 col-md-6">
+		<div class="widget widget-stats bg-red">
+			<div class="stats-icon"><i class="fa fa-hourglass-half"></i></div>
+			<div class="stats-info">
+				<h4>PENDING RETURNS</h4>
+				<p>53</p>
+			</div>
+			<div class="stats-link">
+				<a href="javascript:;">View Detail <i class="fa fa-arrow-alt-circle-right"></i></a>
+			</div>
+		</div>
+	</div>
+	<!-- END col-3 -->
+</div>
+<!-- END row -->

@@ -1,0 +1,377 @@
+﻿<!DOCTYPE html>
+<html lang="en" @ViewData["AppHtmlAttr"]>
+<head>
+    <meta charset="utf-8" />
+    <title>ERPSolutions | @ViewData["Title"]</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="@ViewData["MetaDescription"]" />
+    <meta name="author" content="@ViewData["MetaAuthor"]" />
+    <meta name="keywords" content="@ViewData["MetaKeywords"]" />
+
+    @RenderSection("MetaTag", required: false)
+
+    <!-- ================== BEGIN core-css ================== -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet" />
+    <link href="~/css/vendor.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/default/app.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/plugins/datatables.net-bs5/css/dataTables.bootstrap5.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/default/Common.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/default/responsive.css" rel="stylesheet" asp-append-version="true" />
+    <style>
+        html {
+            height: 100%;
+            overflow: auto;
+            scroll-behavior: smooth;
+        }
+        body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-y: auto !important;
+            min-height: 100vh;
+        }
+        #app {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        #content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        /* Footer styling — the footer is rendered INSIDE #content, so it
+           automatically respects the sidebar offset in every state (expanded,
+           minified, mobile) and never slides underneath the fixed sidebar.
+           Neutralize the theme's full-bleed margin (margin:0 -30px -20px)
+           and keep the footer flush with the LEFT edge of the content column
+           so it connects seamlessly to the side bar menu (no left gap), while
+           the right corners stay rounded to match the content panels. */
+        .app-footer {
+            background: #212529;
+            color: #fff;
+            padding: 15px 20px;
+            text-align: center;
+            font-size: 13px;
+            border-top: none;
+            flex-shrink: 0;
+            margin: 12px 0 8px 0;
+            border-radius: 0 10px 10px 0;
+            width: 100%;
+        }
+        @@media (max-width: 767.98px) {
+            .app-footer {
+                margin: 12px 8px 8px 8px;
+                width: auto;
+            }
+        }
+        .app-footer a {
+            color: #fff;
+            text-decoration: none;
+        }
+        .app-footer a:hover {
+            text-decoration: underline;
+        }
+        /* Ensure scrollbars are always visible when needed */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+    <!-- ================== END core-css ================== -->
+    @RenderSection("Styles", required: false)
+</head>
+<body class="@ViewData["AppBodyClass"]">
+
+  
+
+
+    <!-- BEGIN #app -->
+    <div id="app" class="app @(ViewData["AppSidebarNone"] == null ? "app-sidebar-fixed" : "") @(ViewData["AppHeaderNone"] == null ? "app-header-fixed" : "") @ViewData["AppClass"]">
+        @if (ViewData["AppHeaderNone"] == null)
+        {
+            <partial name="_Header" />
+        }
+
+        @if (ViewData["AppTopMenu"] != null)
+        {
+            <partial name="_TopMenu" />
+        }
+
+        @if (ViewData["AppSidebarNone"] == null)
+        {
+            <partial name="_Sidebar" />
+        }
+
+        @if (ViewData["AppSidebarTwo"] != null)
+        {
+            <partial name="_SidebarRight" />
+        }
+
+        @if (ViewData["AppEmpty"] == null)
+        {
+           
+            <div id="content" class="app-content @ViewData["AppContentClass"]" @ViewData["AppContentAttr"]>
+                <div id="preloader" style="display:none;">
+                    <div class="waviy">
+                        <span style="--i:1">L</span>
+                        <span style="--i:2">o</span>
+                        <span style="--i:3">a</span>
+                        <span style="--i:4">d</span>
+                        <span style="--i:5">i</span>
+                        <span style="--i:6">n</span>
+                        <span style="--i:7">g</span>
+                        <span style="--i:8">.</span>
+                        <span style="--i:9">.</span>
+                        <span style="--i:10">.</span>
+                    </div>
+                </div>
+
+                @RenderBody()
+
+                <!-- Footer: rendered INSIDE the content column so it always
+                     respects the sidebar offset (expanded / minified / mobile)
+                     and never slides underneath the fixed sidebar menu. -->
+                <footer class="app-footer">
+                    <div class="container-fluid">
+                        <div class="row">
+                            <div class="col-12 text-center">
+                                &copy; @DateTime.Now.Year - Nice Preparatory Public School. All rights reserved.
+                            </div>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+        }
+        else
+        {
+            @RenderBody()
+        }
+       
+
+        @RenderSection("AppOutterContent", required: false)
+    </div>
+    <!-- END #app -->
+    <!-- ================== BEGIN core-js ================== -->
+    <script>
+        // Measure the REAL fixed-header height and publish it as a CSS variable.
+        // The theme reserves a hard-coded 50px for .app-header-fixed, but this app's
+        // header (two-line session picker) is taller, so responsive.css reserves
+        // var(--app-header-h) + 2px instead. Re-measures on resize and after fonts
+        // load so the reservation always matches the visible header.
+        (function () {
+            function measureHeader() {
+                var h = document.getElementById('header');
+                if (!h) return;
+                var height = Math.round(h.getBoundingClientRect().height);
+                if (height > 0) {
+                    document.documentElement.style.setProperty('--app-header-h', height + 'px');
+                }
+            }
+            document.addEventListener('DOMContentLoaded', measureHeader);
+            window.addEventListener('load', measureHeader);
+            window.addEventListener('resize', measureHeader);
+            if (document.fonts && document.fonts.ready) { document.fonts.ready.then(measureHeader); }
+        })();
+    </script>
+    <script src="~/lib/jquery/dist/jquery.min.js" asp-append-version="true"></script>
+    <script src="~/js/vendor.min.js" asp-append-version="true"></script>
+    <script src="~/js/app.min.js" asp-append-version="true"></script>
+    <script src="~/js/Scripts/SetUp.js" asp-append-version="true"></script>
+    <script src="~/plugins/datatables.net/js/jquery.dataTables.min.js" asp-append-version="true"></script>
+    <script src="~/plugins/datatables.net-bs5/js/dataTables.bootstrap5.js" asp-append-version="true"></script>
+    <script src="~/plugins/parsleyjs/dist/parsley.min.js" asp-append-version="true"></script>
+    <script src="~/js/Scripts/loader.js" asp-append-version="true"></script>
+    @if (User.Identity?.IsAuthenticated == true &&
+         !string.Equals(ViewContext.RouteData.Values["area"]?.ToString(), "Identity", System.StringComparison.OrdinalIgnoreCase))
+    {
+        @* OFFLINE FEATURE - TEMPORARILY DISABLED.
+           The offline save/sync UX layer (banner, pending rows, sync notifications)
+           is switched off for now. Keep OfflineSync.js in the project and
+           uncomment this line when the offline mode is enabled again.
+        <script src="~/js/Scripts/OfflineSync.js" asp-append-version="true"></script>
+        *@
+        <!-- Deleted records viewer: shared by every page that has a
+             "Deleted records" button. Nothing is hard deleted, so the admin can
+             always open the archived rows with the reason and the permission. -->
+        <script src="~/js/Scripts/DeletedRecords.js" asp-append-version="true"></script>
+    }
+
+    <!-- ================== END core-js ================== -->
+    @RenderSection("Scripts", required: false)
+    <script>
+
+        $(document).ready(function() {
+            // ---- Desktop topbar: always keep the header fixed at the top ----
+            // The theme stores an 'app-header-fixed' cookie from the old Theme
+            // Panel toggle; if it was ever switched off, the header stops being
+            // fixed and scrolls/sticks with the page content. Re-apply the class
+            // on desktop and clear the stale cookie so it can't recur.
+            try { document.cookie = 'app-header-fixed=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'; } catch (e) { }
+            var $appEl = $('#app'), $hdr = $('#header');
+            if ($appEl.length && $hdr.length && window.innerWidth >= 768 && !$appEl.hasClass('app-header-fixed')) {
+                $appEl.addClass('app-header-fixed');
+            }
+
+            const $input = $('#menuSearchInput');
+        const $dropdown = $('#searchDropdown');
+        let debounceTimeout = null;
+
+        $input.on('keyup', function() {
+            clearTimeout(debounceTimeout);
+            const keyword = $.trim($input.val());
+            if (keyword.length < 2) {
+                $dropdown.hide().empty();
+                return;
+            }
+            debounceTimeout = setTimeout(() => {
+                $.getJSON(`/Menu/SearchSubMenu?keyword=${encodeURIComponent(keyword)}`)
+                    .done(function(data) {
+                        if (!$.isArray(data) || data.length === 0) {
+                            $dropdown.hide().empty();
+                            return;
+                        }
+                        let html = '';
+                        let lastMainMenu = '';
+                        $.each(data, function(index, item) {
+                            if (item.mainMenu !== lastMainMenu) {
+                                html += `<div style="font-weight:bold; background:#f8f9fa; padding:4px 8px;">${item.mainMenu}</div>`;
+                                lastMainMenu = item.mainMenu;
+                            }
+                            html += `<div style="padding-left:20px; padding:2px 8px; display:flex; align-items:center;">
+                                <a href="/${item.controller}/${item.action}" style="text-decoration:none; margin-right:8px;">${item.subMenu}</a>
+                                <button class="star-btn" data-controller="${item.controller}" data-action="${item.action}" title="Add to Favorites" style="background:none;border:none;cursor:pointer;font-size:18px;">&#9733;</button>
+                            </div>`;
+                        });
+                        $dropdown.html(html).show();
+
+                        $dropdown.find('.star-btn').off('click').on('click', function(e) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            const controller = $(this).data('controller');
+                            const action = $(this).data('action');
+                            $.ajax({
+                                url: '/Menu/AddFavorite',
+                                method: 'POST',
+                                contentType: 'application/json',
+                                data: JSON.stringify({ controller, action }),
+                                success: function(response) {
+                                    // Optional: show notification
+                                }
+                            });
+                        });
+                    })
+                    .fail(function() {
+                        $dropdown.hide().empty();
+                    });
+            }, 250);
+        });
+
+                $('#favoritesBtn').on('click', function() {
+            const $favDropdown = $('#favoritesDropdown');
+
+            if ($favDropdown.is(':visible')) {
+                $favDropdown.hide();
+                return;
+            }
+
+            $.getJSON('/Menu/GetFavorites')
+            .done(function(data) {
+                if (!$.isArray(data) || data.length === 0) {
+                    $favDropdown.html('<div class="dropdown-item">No favorites found</div>').show();
+                    return;
+                }
+
+                let html = '';
+                $.each(data, function(index, item) {
+                    html += `<a class="dropdown-item" href="/${item.controller}/${item.action}">
+                                ${item.subMenu}
+                            </a>`;
+                });
+
+                $favDropdown.html(html).show();
+            })
+            .fail(function() {
+                $favDropdown.html('<div class="dropdown-item text-danger">Failed to load favorites</div>').show();
+            });
+        });
+
+        // Optional: Hide dropdown when clicking outside
+        $(document).on('click', function(e) {
+            if (!$(e.target).closest('#favoritesBtn, #favoritesDropdown').length) {
+                $('#favoritesDropdown').hide();
+            }
+        });
+                
+        // window.addEventListener("load", function () {
+        //     document.getElementById("pagePreloader").style.display = "none";
+        // });
+
+            
+    
+        });
+    </script>
+
+    <!--
+        Session Idle Timeout: Auto-logout after 10 minutes of inactivity.
+
+        TO CHANGE THE AUTO-LOGOUT TIME YOURSELF:
+        edit the IDLE_TIMEOUT line below. The number is minutes:
+            10 * 60 * 1000  => log out after 10 minutes of no activity
+             3 * 60 * 1000  => log out after 3 minutes
+             30 * 60 * 1000 => log out after 30 minutes
+        The warning popup automatically shows 5 seconds before logout.
+    -->
+    <script>
+        (function () {
+            var IDLE_TIMEOUT = 10 * 60 * 1000; // 10 minutes in milliseconds
+            var timer = null;
+            var warningTimer = null;
+
+            function resetTimer() {
+                clearTimeout(timer);
+                clearTimeout(warningTimer);
+
+                // Show warning 5 seconds before logout
+                warningTimer = setTimeout(function () {
+                    if (typeof swal !== 'undefined') {
+                        swal({
+                            title: 'Session Expiring!',
+                            text: 'Your session will expire in 5 seconds due to inactivity.',
+                            type: 'warning',
+                            timer: 5000,
+                            showConfirmButton: false
+                        });
+                    }
+                }, IDLE_TIMEOUT - 5000);
+
+                // Logout when the idle timeout is reached
+                timer = setTimeout(function () {
+                    window.location.href = '/Identity/Account/Login';
+                }, IDLE_TIMEOUT);
+            }
+
+            // Reset timer on user activity
+            ['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart', 'click'].forEach(function (evt) {
+                document.addEventListener(evt, resetTimer, { passive: true });
+            });
+
+            // Start timer on page load
+            resetTimer();
+        })();
+    </script>
+</body>
+</html>

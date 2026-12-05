@@ -1,0 +1,526 @@
+﻿@model waveofViewModel
+@{
+    ViewBag.Title = "Wave Off / Concession Apply";
+}
+<div class="card mb-4" id="ApplyWaveoff">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="m-0"> Wave Off Approval List</h5>
+        <button class="btn btn-primary" data-bs-toggle="modal" onclick="openWaveoffPage()">
+          Add Wave Off
+        </button>
+    </div>
+
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle mb-0">
+                <thead class="table-light text-center">
+                    <tr>
+                        <th>Student</th>
+                        <th>Due Session</th>
+                        <th>Invoice</th>
+                        <th>Head</th>
+                        <th>Wave</th>
+                        <th>Adjustment</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Approval Info</th>
+                        <th>Action</th>
+
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Concessions.Any())
+                    {
+                        foreach (var item in Model.Concessions)
+                        {
+                            <tr>
+                                WaveId
+                               <td class="text-center" style="display:none">@((item.WaveId).ToString())</td>
+                                <td class="text-center">@(item.StudentName ?? "")</td>
+                                <td class="text-center">@(item.DueSession ?? "")</td>
+                                <td class="text-center">@(item.InvoiceNo ?? "")</td>
+                                <td class="text-center">@(item.HeadName ?? "")</td>
+                                <td class="text-center">@(item.WaveAmount)</td>
+                                <td class="text-center">@(item.AdjustmentAmount)</td>
+                                <td class="text-center">@(item.Reason ?? "")</td>
+                                <td class="text-center">@(item.Status ?? "")</td>
+                                <td class="text-center">@(item.ApprovedBy ?? "")</td>
+                                <td class="text-center">
+                                    @if (item.IsCancel)
+                                    {
+                                        <button type="button"
+                                                class="btn btn-sm btn-danger remove-concession"
+                                                data-policyid="@item.WaveId"
+                                                 disabled="disabled"
+                                                data-studentid="@item.StudentId">
+                                            Cancel
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button"
+                                                class="btn btn-sm btn-danger remove-concession"
+                                               
+                                                aria-disabled="true"
+                                                title="Already deactivated"
+                                                data-policyid="@item.WaveId"
+                                                data-studentid="@item.StudentId">
+                                            Cancel
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="13" class="text-center text-muted">No concessions applied.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<div id="ApplyWaveoffSection" class="d-none">
+    
+     <div class="col-md-2">
+
+        <button id="btnBack" class="btn btn-secondary mb-3" >
+            ⬅ Back
+        </button>
+    </div>
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+        <strong id="ptag"> </strong>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+<div class="panel panel-inverse">
+       
+        <div class="panel-heading">
+            <h4 class="panel-title">Add / Edit Wave Off</h4>
+
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+            </div>
+        </div>
+    <div class="card-body">
+
+        <!-- 🔹 FILTER SECTION -->
+        <div class="row g-3">
+             <div class="col-12">
+                            <input id="SearchText" name="SearchText" class="form-control autosuggestc" placeholder="Search by admission / name" />
+                        </div>
+
+            <div class="col-md-3">
+                <label>Session</label>
+               <input id="txtSession" class="form-control" placeholder="Session" />
+                        
+            </div>
+
+            <div class="col-md-3">
+                <label>Class</label>
+                 <input id="txtClass" class="form-control" placeholder="Class"/>
+            </div>
+
+            <div class="col-md-3">
+                <label>Stream</label>
+            
+           <input id="txtStream" class="form-control" placeholder="Stream"/>
+            </div>
+
+            <div class="col-md-3">
+                <label>Section</label>
+                <input id="txtSection" class="form-control" placeholder="Section"/>
+            </div>
+
+              <div class="col-md-3">
+                <label>Due Session</label>
+                    <select asp-items="@(new SelectList(Model.Sessions, "SessionID", "SessionName"))" asp-for="SessionId" class="form-select">
+                        <option>Session</option>
+                    </select>
+            </div>
+            
+            <div class="col-md-1 mb-2">
+                <button id="btnFilter" class="btn btn-success mt-4">Filter</button>
+            </div>
+        </div>
+
+        
+        <!-- 🔹 FEE HEAD TABLE (Wave Off Grid) -->
+        <div class="table-responsive mb-3">
+            <table class="table table-bordered">
+                <thead class="bg-light text-center">
+                    <tr>
+                        <th>Invoice</th>
+                        <th>Head</th>
+                        <th>Total</th>
+                        <th>Received</th>
+                        <th>Balance</th>
+                        <th>Wave</th>
+                        <th>Adjustment</th>
+                    </tr>
+                </thead>
+                <tbody id="feeHeadTable">
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">Empty</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 🔹 REASON + REMARKS -->
+        <div class="row">
+            <div class="col-md-4">
+                <label>Reason</label>
+                <select id="ReasonId" class="form-control">
+                        <option value="">Select Reason</option>
+                        <option>Financial Issue</option>
+                        <option>Scholarship</option>
+                        <option>Special Approval</option>
+                </select>
+            </div>
+
+            <div class="col-md-8">
+                <label>Remarks</label>
+                <textarea id="Remarks" class="form-control"></textarea>
+            </div>
+        </div>
+
+        <!-- 🔹 SAVE BUTTONS -->
+        <div class="text-end mt-3">
+            <button id="btnSave" class="btn btn-primary">Save</button>
+            <button id="btnApprove" class="btn btn-success">Save & Approve</button>
+        </div>
+
+    </div>
+        <input type="hidden" name="Studentid" value="" id="hdnStudentid" />
+</div>
+</div>
+<!-- Approved BY Modal -->
+<div class="modal fade" id="ApprovedBYModal" tabindex="-1" aria-labelledby="ApprovedBYModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="frmApprovedBY">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title" id="ApprovedBY">Approved By:</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                   
+                    <div class="mb-3">
+                        <label class="form-label">Enter Approved By:</label>
+                        <input id="txtApprovedBY" name="ApprovedBY"  class="form-control" />
+                    </div>
+
+                    <div id="ApprovedBYError" class="alert alert-danger d-none"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="btnApprovedBYCancel" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" id="btnApprovedBYSave" class="btn btn-danger">ApprovedBY</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+
+        $(document).on("change", "#chkAll", function () {
+            $(".chkStudent").prop("checked", this.checked);
+        });
+
+     
+        $("#btnFilter").click(function () {
+           
+                let tbody = $('#feeHeadTable tbody');
+                 tbody.empty();
+            var SessionId=$("#SessionId").val();
+            var Studentid=$("#hdnStudentid").val()
+             $.ajax({
+            url: "/FeesManagement/GetWaveDetailByClassSectionSession",
+            type: "GET",
+            dataType: 'json',
+            data: { sessionId: SessionId, Studentid: Studentid },
+            success: function (data) {
+                var data=JSON.parse(data);;
+                let html = "";
+                data.forEach(s => {
+                    html += `<tr>
+
+                        <td class="text-center">${s.InvoiceNo}</td>
+                        <td class="text-center">${s.HeadName}</td>
+                        <td class="text-center amount">${s.amount}</td>
+                        <td class="text-center">${s.ReceivedAmount}</td>
+                        <td class="text-center balance" data-balance="${s.Balance}">${s.Balance }</td>
+                        <td class="text-center"> <input type="text" class="form-control waiveoff text-center" value="${s.WaiveOffAmount == 0 ? '' : s.WaiveOffAmount}" />
+                       </td>
+                        <td class="text-center"> <input type="text" class="form-control adjust text-center"  data-InvoiceDetailId="${s.InvoiceDetailId}" data-Headid="${s.HeadId}"  value="${s.AdjustAmount == 0 ? '' : s.AdjustAmount}" />
+                       </td>
+
+
+                    </tr>`;
+                });
+
+                $("#feeHeadTable").html(html);
+            }
+        });
+        })
+                $(document).on("change", ".waiveoff", function () {
+
+            let row = $(this).closest("tr");
+
+            let balance = parseFloat(row.find(".balance").data("balance")) || 0;
+            let waiveoff = parseFloat($(this).val()) || 0;
+
+            let adjustInput = row.find(".adjust");
+
+            if (waiveoff > balance) {
+                let extra = waiveoff - balance;
+
+                // Set WaiveOff = Balance
+                $(this).val(balance);
+
+                // Set Adjust Amount = Extra
+                adjustInput.val(extra);
+            }
+            else {
+                // If WaiveOff <= Balance then Adjust = 0
+                adjustInput.val("");
+            }
+        });
+        
+        // SAVE
+        $("#btnSave").click(function () {
+            saveWaveOff(false);
+        });
+        $("#btnApprove").click(function () {
+             if (isFeeTableEmpty()) {
+                 $('#ptag').text('Please add fee head rows (use Filter) before Save & Approve.');
+                    $('#showp').show();
+                return;
+            }
+             var modal = new bootstrap.Modal(document.getElementById('ApprovedBYModal'));
+            modal.show();
+        });
+
+        function saveWaveOff(approve) {
+
+            var Studentid=$("#hdnStudentid").val();
+        let feeData = [];
+
+          $("#feeHeadTable tr").each(function () {
+
+              let row = $(this);
+
+              let obj = {
+                  Studentid:Studentid,
+                  InvoiceDetailId: row.find(".adjust").data("invoicedetailid"),
+                  Amount: parseFloat(row.find(".amount").text()) || 0,
+                  WaiveOffAmount: parseFloat(row.find(".waiveoff").val()) || 0,
+                  Adjustment: parseFloat(row.find(".adjust").val()) || 0,
+                  Remark: $('#Remarks').val(),
+                  Reason: $('#ReasonId').val(),
+                  Headid: row.find(".adjust").data("headid"),
+                  ApprovedBY: $('#txtApprovedBY').val()
+                  
+              };
+
+              feeData.push(obj);
+          });
+
+            $.ajax({
+                url: "/FeesManagement/SaveWaveOff",
+                type: "POST",
+                data: JSON.stringify(feeData),
+                contentType: "application/json",
+                success: function () {
+                    alert("Saved Successfully");
+                    location.reload();
+                }
+            });
+        }
+         function openWaveoffPage(){
+                        $("#ApplyWaveoff").hide();
+            $("#ApplyWaveoffSection").removeClass("d-none");
+
+        }
+         $("#btnBack").click(function(){
+            $("#ApplyWaveoffSection").addClass("d-none");
+            $("#ApplyWaveoff").show();
+        });
+          $(function () {
+
+                $(".autosuggestc").autocomplete({
+                    appendTo: "body",
+                    minLength: 1,
+                    delay: 300,
+
+                    source: function (request, response) {
+                        $.ajax({
+                            url: '/FeesManagement/StudentAutoComplete',
+                            type: 'GET',
+                            dataType: 'json',
+                            data: { term: request.term },
+                            success: function (data) {
+                                response($.map(data, function (item) {
+                                    return {
+                                        label: item.studentName,
+                                        value: item.studentName,
+                                        data: item
+                                    };
+                                }));
+                            }
+                        });
+                    },
+
+                    select: function (event, ui) {
+
+                            const s = ui.item.data;
+            onStudentSelected(s);
+            return false;
+                    }
+                })
+                .autocomplete("instance")._renderItem = function (ul, item) {
+
+                    const s = item.data;
+
+                    return $("<li>")
+                        .append(`
+                            <div class="auto-item">
+                                <img src="${s.photo}"
+                                     onerror="this.src='/Images/StudentImages/nophoto.jpg'" />
+                                <div class="auto-text">
+                                    <b>${s.studentName}</b><br>
+                                    Father : ${s.fatherName}<br>
+                                    Admission No : ${s.admissionNo}<br>
+                                    Class : ${s.classSection}
+                                </div>
+                            </div>
+                        `)
+                        .appendTo(ul);
+                };
+
+            });
+              function onStudentSelected(s) {
+           $('#SearchText').val(s.studentName);
+          $('#txtSession').val(s.session);
+          $('#txtClass').val(s.className);
+          $('#txtStream').val(s.streamName);
+          $('#txtSection').val(s.sectionName);
+          $('#hdnStudentid').val(s.studentId);
+        }
+
+                $("#btnApprovedBYSave").click(function () {
+            var approvedBy = $('#txtApprovedBY').val().trim();
+            if (!approvedBy) {
+                $('#ApprovedBYError').text('Please enter Approved By.').removeClass('d-none');
+                $('#txtApprovedBY').focus();
+                return;
+            }
+
+            // hide any previous error
+            $('#ApprovedBYError').addClass('d-none');
+
+            // Call save with approval flag
+            saveWaveOff(true);
+
+            // Hide modal
+            var modalEl = document.getElementById('ApprovedBYModal');
+            var modalInstance = bootstrap.Modal.getInstance(modalEl);
+            if (modalInstance) {
+                modalInstance.hide();
+            } else {
+                // if there is no instance, create one to hide
+                var tmp = new bootstrap.Modal(modalEl);
+                tmp.hide();
+            }
+        });
+
+
+        function isFeeTableEmpty() {
+            var $tbody = $("#feeHeadTable");
+            var $rows = $tbody.find("tr");
+            if ($rows.length === 0) return true;
+
+            // If single placeholder row with "Empty" or similar text
+            if ($rows.length === 1) {
+                var $tds = $rows.first().find("td");
+                if ($tds.length === 1) {
+                    var txt = $tds.first().text().trim().toLowerCase();
+                    if (txt === "" || txt.includes("empty") || txt.includes("no data") || txt.includes("no concessions")) {
+                        return true;
+                    }
+                }
+            }
+
+            // Otherwise assume table has data rows (populated via AJAX)
+            return false;
+        }
+
+
+         // NEW: handle Cancel click for a concession (AJAX + UI update)
+        $(document).on('click', '.remove-concession', function (e) {
+            e.preventDefault();
+            var $btn = $(this);
+            var waveId = $btn.data('policyid');
+           
+
+            if (!waveId) {
+                console.warn('Missing WaveId for cancel action.');
+                return;
+            }
+
+            if ($btn.prop('disabled')) return;
+
+            if (!confirm('Are you sure you want to cancel this concession?')) return;
+
+           
+          
+            $btn.prop('disabled', true).text('Cancelling...');
+
+            $.ajax({
+                url: '/FeesManagement/CancelWaveOff',
+                type: 'POST',
+                contentType: 'application/json',
+                data: { waveId: waveId },
+                success: function (response) {
+                    // Update UI: mark status cell, approval info, and ensure button is disabled
+                    var $row = $btn.closest('tr');
+
+                    // Status column is the 8th <td> (zero-based index 7) in the table row
+                    var $statusCell = $row.find('td').eq(7);
+                    if ($statusCell.length) {
+                        $statusCell.text('Canceled');
+                    }
+
+                    // Optionally update approval info (9th column index 8)
+                    var $approvalCell = $row.find('td').eq(8);
+                    if ($approvalCell.length && response && response.approvedBy) {
+                        $approvalCell.text(response.approvedBy);
+                    }
+
+                    // Finalize button style/state
+                    $btn.prop('disabled', true).removeClass('btn-danger').addClass('btn-secondary').attr('title', 'Canceled').text('Canceled');
+
+                    // Show a brief success message
+                    $('<div class="alert alert-success mt-2">Concession canceled successfully.</div>')
+                        .insertBefore('#ApplyWaveoff')
+                        .delay(2500)
+                        .fadeOut(400, function () { $(this).remove(); });
+
+                },
+                error: function (xhr) {
+                    var msg = 'Failed to cancel concession.';
+                    if (xhr && xhr.responseJSON && xhr.responseJSON.error) msg = xhr.responseJSON.error;
+                    alert(msg);
+                    // re-enable button on failure
+                    $btn.prop('disabled', false).text('Cancel');
+                }
+            });
+        });
+    </script>
+}

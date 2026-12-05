@@ -1,0 +1,129 @@
+﻿<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+
+
+<div class="row">
+
+    <!-- Total Due vs Received -->
+    <div class="col-md-4">
+        <div class="panel panel-inverse">
+            <div class="panel-heading">
+                <h4 class="panel-title">Total Due vs Received</h4>
+            </div>
+            <div class="panel-body">
+                <canvas id="totalPie"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Class-wise Due -->
+    <div class="col-md-4">
+        <div class="panel panel-inverse">
+            <div class="panel-heading">
+                <h4 class="panel-title">Class Wise Due</h4>
+            </div>
+            <div class="panel-body">
+                <canvas id="classDuePie"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Class-wise Received -->
+    <div class="col-md-4">
+        <div class="panel panel-inverse">
+            <div class="panel-heading">
+                <h4 class="panel-title">Class Wise Received</h4>
+            </div>
+            <div class="panel-body">
+                <canvas id="classReceivedPie"></canvas>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="row mt-3">
+    <!-- Stacked Bar Chart -->
+    <div class="col-md-12">
+        <div class="panel panel-inverse">
+            <div class="panel-heading">
+                <h4 class="panel-title">Class Wise Due vs Received</h4>
+            </div>
+            <div class="panel-body">
+                <canvas id="stackedBar"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    // ---------- SAMPLE DATA (Replace with AJAX later) ----------
+    const classes = ['Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10'];
+    const dueData = [120000, 95000, 110000, 80000, 60000];
+    const receivedData = [100000, 90000, 98000, 75000, 58000];
+
+    const totalDue = dueData.reduce((a, b) => a + b, 0);
+    const totalReceived = receivedData.reduce((a, b) => a + b, 0);
+
+    // ---------- TOTAL PIE ----------
+    new Chart(document.getElementById('totalPie'), {
+        type: 'pie',
+        data: {
+            labels: ['Total Due', 'Total Received'],
+            datasets: [{
+                data: [totalDue, totalReceived],
+                backgroundColor: ['#ff5b57', '#00acac']
+            }]
+        }
+    });
+
+    // ---------- CLASS WISE DUE PIE ----------
+    new Chart(document.getElementById('classDuePie'), {
+        type: 'pie',
+        data: {
+            labels: classes,
+            datasets: [{
+                data: dueData,
+                backgroundColor: ['#348fe2', '#8753de', '#ffb848', '#00acac', '#ff5b57']
+            }]
+        }
+    });
+
+    // ---------- CLASS WISE RECEIVED PIE ----------
+    new Chart(document.getElementById('classReceivedPie'), {
+        type: 'pie',
+        data: {
+            labels: classes,
+            datasets: [{
+                data: receivedData,
+                backgroundColor: ['#00acac', '#348fe2', '#8753de', '#ffb848', '#ff5b57']
+            }]
+        }
+    });
+
+    // ---------- STACKED BAR ----------
+    new Chart(document.getElementById('stackedBar'), {
+        type: 'bar',
+        data: {
+            labels: classes,
+            datasets: [
+                {
+                    label: 'Due',
+                    data: dueData,
+                    backgroundColor: '#ff5b57'
+                },
+                {
+                    label: 'Received',
+                    data: receivedData,
+                    backgroundColor: '#00acac'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                x: { stacked: true },
+                y: { stacked: true }
+            }
+        }
+    });
+</script>

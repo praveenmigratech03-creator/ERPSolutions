@@ -1,0 +1,1111 @@
+@* @using Microsoft.AspNetCore.Mvc.Rendering
+@model ERPSolutions.Models.FeesCollectionPageVM
+@{
+    ViewBag.Title = "Fees Collection";
+}
+
+<link rel="stylesheet" href="~/css/feesCollectionDetail.css" />
+
+<div class="container-fluid p-4 bg-light">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-primary">Fees Collection</h3>
+    </div>
+
+    <!-- Card -->
+    <div class="card shadow-sm">
+        <div class="card-header text-white fw-bold" style="background: #20252a;">
+            Fees Collection
+        </div>
+
+        <div class="card-body">
+
+            <!-- Filter row: search + session + class + section -->
+            <div class="row g-3 align-items-end mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">Search</label>
+                    <input type="text" id="txtFeesCollectionSearch" class="form-control"
+                           placeholder="Search by Name or Admission No..." />
+                </div>
+
+
+                <div class="col-md-2">
+                    <label class="form-label">Class</label>
+                    <select id="ddlFeesCollectionClass" class="form-select"
+                            asp-items="@(new SelectList(Model.ClassList, "ClassId", "ClassName"))">
+                        <option value="">All</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Section</label>
+                    <select id="ddlFeesCollectionSection" class="form-select"
+                            asp-items="@(new SelectList(Model.SecList, "SectionID", "SectionName"))">
+                        <option value="">All</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle text-center" id="tblFeesCollection">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Admission No.</th>
+                            <th class="text-start ps-3">Name</th>
+                            <th>Class</th>
+                            <th>Section</th>
+                            <th>Status</th>
+                            <th style="width:120px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbFeesCollectionBody">
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- =====================================================
+     FEES COLLECTION DETAIL MODAL
+     Opens when "Collect" icon is clicked on a row above
+     ===================================================== -->
+<div class="modal fade" id="collectionDetailModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content" style="background:#eaf4f4;">
+
+            <div class="modal-header text-white" style="background:#20252a;">
+                <h5 class="modal-title">💰 Fees Collection — <span id="fcdSessionLabel"></span></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body p-4">
+
+                <!-- Student info row -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-3">
+                        <div class="bg-white rounded p-2 px-3 shadow-sm">
+                            <div class="text-uppercase text-muted small">Name</div>
+                            <div class="fw-bold" id="fcdName">-</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="bg-white rounded p-2 px-3 shadow-sm">
+                            <div class="text-uppercase text-muted small">Admission</div>
+                            <div class="fw-bold" id="fcdAdmission">-</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="bg-white rounded p-2 px-3 shadow-sm">
+                            <div class="text-uppercase text-muted small">Class</div>
+                            <div class="fw-bold" id="fcdClass">-</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="bg-white rounded p-2 px-3 shadow-sm">
+                            <div class="text-uppercase text-muted small">Section</div>
+                            <div class="fw-bold" id="fcdSection">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RTE Badge (hidden by default, shown for RTE students) -->
+                <div class="alert alert-info d-none mb-3" id="fcdRTEBadge" style="border-left: 4px solid #0d6efd;">
+                    <i class="fa fa-graduation-cap"></i> RTE Student — Tuition fees exempted
+                </div>
+
+                <!-- Summary cards -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <div class="bg-white rounded p-3 shadow-sm">
+                            <div class="text-primary small">Total Annual Due</div>
+                            <div class="fw-bold fs-5" id="fcdTotalDue">₹0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="rounded p-3 shadow-sm" style="background:#e6f7ec;">
+                            <div class="text-success small">Total Paid</div>
+                            <div class="fw-bold fs-5 text-success" id="fcdTotalPaid">₹0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="rounded p-3 shadow-sm" style="background:#fdeaea;">
+                            <div class="text-danger small">Total Balance</div>
+                            <div class="fw-bold fs-5 text-danger" id="fcdTotalBalance">₹0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-1 d-flex align-items-center">
+                        <button type="button" class="btn btn-outline-dark btn-sm w-100" id="btnFcdPaymentHistory">
+                            <i class="fa fa-history"></i> History
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Month chip selector -->
+                <div class="bg-white rounded p-3 shadow-sm mb-3">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                        <div><i class="fa fa-calendar"></i> <strong>Select Month(s) to View / Collect</strong></div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="btnFcdSelectAll">Select all</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" id="btnFcdClearAll">Clear all</button>
+                        </div>
+                    </div>
+
+                    <div id="fcdMonthChips" class="d-flex flex-wrap gap-2 mb-2"></div>
+
+                    <div class="small text-muted d-flex flex-wrap align-items-center gap-2">
+                        <span><span class="badge rounded-pill" style="background:#198754;">&nbsp;</span> Next Payable</span>
+                        <span><span class="badge rounded-pill" style="background:#0d6efd;">&nbsp;</span> Selected</span>
+                        <span><span class="badge rounded-pill" style="background:#6c757d;">&nbsp;</span> Locked (Pay previous first)</span>
+                        <span><span class="badge rounded-pill" style="background:#198754;"><i class="fa fa-check"></i></span> Paid</span>
+                    </div>
+                    <div class="small text-warning mt-1"><i class="fa fa-info-circle"></i> Months must be paid sequentially — pay earlier months first.</div>
+                </div>
+
+                <!-- Month table -->
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle text-center mb-0">
+                        <thead style="background:#20252a; color:#fff;">
+                            <tr>
+                                <th>Month</th>
+                                <th>Total Fees</th>
+                                <th>Paid</th>
+                                <th>Total Due</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fcdMonthTableBody">
+                            <tr>
+                                <td colspan="6" class="text-muted">Select a month above to see details.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Combined collect bar (shown when 2+ pending months selected) -->
+                <div class="d-none justify-content-end mt-3 flex-wrap gap-2" id="fcdCombinedBar">
+                    <button type="button" class="btn btn-success" id="btnFcdCollectSelected">
+                        <i class="fa fa-money"></i> Collect Selected (<span id="fcdSelectedCount">0</span> months) — ₹<span id="fcdSelectedTotal">0</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- =====================================================
+     PAYMENT HISTORY MODAL
+     ===================================================== -->
+<div class="modal fade" id="paymentHistoryModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title mb-0">Payment History</h5>
+                    <div class="small text-muted"><span id="phCount">0</span> transactions</div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="max-height:60vh; overflow-y:auto;">
+                <div id="phList"></div>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <strong>Total Collected</strong>
+                <strong>₹<span id="phTotal">0</span></strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- =====================================================
+     COLLECT PAYMENT MODAL
+     ===================================================== -->
+<div class="modal fade" id="collectPaymentModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cpModalTitle">Collect Payment</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body cp-modal-body">
+
+                <!-- Compact, vertically scrollable month list: only the rows
+                     scroll, the modal keeps a compact height and the
+                     summary / payment fields / footer stay visible. -->
+                <div id="cpMonthsSummary" class="cp-months-scroll mb-3"></div>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Month Fees:</span>
+                    <strong>₹<span id="cpMonthFees">0</span></strong>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Balance:</span>
+                    <strong class="text-danger">₹<span id="cpBalance">0</span></strong>
+                </div>
+
+                <div class="bg-light rounded p-2 px-3 d-flex justify-content-between align-items-center mb-3">
+                    <strong>Total to Collect</strong>
+                    <strong class="text-primary fs-5">₹<span id="cpTotalToCollect">0</span></strong>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Payment Method</label>
+                    <select id="cpPaymentMethod" class="form-select">
+                        <option value="Cash">Cash</option>
+                        <option value="Cheque">Cheque</option>
+                        <option value="DD">DD</option>
+                        <option value="Card">Card</option>
+                        <option value="NEFT">NEFT / Online</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Transaction ID (optional)</label>
+                    <input type="text" id="cpTranxId" class="form-control" placeholder="e.g. UPI ref no. / Cheque no." />
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label">Remarks (optional)</label>
+                    <input type="text" id="cpRemarks" class="form-control" placeholder="e.g. Paid in cash at counter" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success w-100" id="btnConfirmCollect">
+                    Confirm &amp; Collect ₹<span id="cpFooterAmount">0</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script src="~/js/Scripts/FeesManagement.js"></script>
+    <script>
+        $(document).ready(function () {
+            Pace.stop();
+            loadFeesCollectionList();
+
+            var searchTimer;
+            $('#txtFeesCollectionSearch').on('keyup', function () {
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(loadFeesCollectionList, 350);
+            });
+
+            // Session/Class/Section dropdown also triggers reload
+            $('#ddlFeesCollectionSession, #ddlFeesCollectionClass, #ddlFeesCollectionSection').on('change', function () {
+                loadFeesCollectionList();
+            });
+        });
+
+        // ---------------------------------------------------------
+        // Grid: render rows, "Collect" action opens the detail modal
+        // (loadFeesCollectionList() itself lives in FeesManagement.js —
+        //  just make sure each row's Action column renders a button like this:
+        //  <button class="btn btn-sm btn-primary btnOpenFcd" data-id="${item.studentId}">Collect</button>)
+        // ---------------------------------------------------------
+        $(document).on('click', '.btnOpenFcd', function () {
+            var studentId = $(this).data('id');
+            openFeesCollectionDetail(studentId);
+        });
+
+        // ---------------------------------------------------------
+        // FEES COLLECTION DETAIL MODAL LOGIC
+        // ---------------------------------------------------------
+        var fcdCurrentStudentId = null;
+        var fcdMonths = [];          // full list from server
+        var fcdSelectedMonths = [];  // month numbers currently selected (chip multi-select)
+
+        function openFeesCollectionDetail(studentId) {
+            fcdCurrentStudentId = studentId;
+            fcdSelectedMonths = [];
+
+            $.getJSON('/FeesManagement/GetFeesCollectionDetail', {
+                studentId: studentId,
+                sessionId: $('#ddlFeesCollectionSession').val()
+            })
+                .done(function (resp) {
+                    if (!resp.success) {
+                        alert(resp.message || 'Could not load details.');
+                        return;
+                    }
+
+                    var d = resp.data;
+                    fcdMonths = d.months;
+
+                    $('#fcdSessionLabel').text(d.sessionLabel);
+                    $('#fcdName').text(d.studentName);
+                    $('#fcdAdmission').text(d.admissionNo);
+                    $('#fcdClass').text(d.className);
+                    $('#fcdSection').text(d.sectionName);
+
+                    // Show RTE badge if student is RTE
+                    if (d.isRTE) {
+                        $('#fcdRTEBadge').removeClass('d-none').text(d.rteMessage || 'RTE Student — Tuition fees exempted');
+                    } else {
+                        $('#fcdRTEBadge').addClass('d-none');
+                    }
+
+                    $('#fcdTotalDue').text('₹' + Number(d.totalAnnualDue).toLocaleString());
+                    $('#fcdTotalPaid').text('₹' + Number(d.totalPaid).toLocaleString());
+                    $('#fcdTotalBalance').text('₹' + Number(d.totalBalance).toLocaleString());
+
+                    // Auto-select the current month by default
+                    var current = fcdMonths.find(function (m) { return m.isCurrentMonth; });
+                    if (current) fcdSelectedMonths = [current.monthNo];
+
+                    renderFcdChips();
+                    renderFcdMonthTable();
+
+                    var modal = new bootstrap.Modal(document.getElementById('collectionDetailModal'));
+                    modal.show();
+                })
+                .fail(function () {
+                    alert('Error loading fees collection details.');
+                });
+        }
+
+        function renderFcdChips() {
+            var html = '';
+            fcdMonths.forEach(function (m) {
+                var isPaid = m.status === 'Paid';
+                var isSelected = fcdSelectedMonths.indexOf(m.monthNo) !== -1;
+
+                var classes = 'btn btn-sm fcd-chip';
+                if (isPaid) {
+                    classes += ' btn-light text-muted';
+                } else if (isSelected) {
+                    classes += ' btn-primary text-white';
+                } else if (m.isCurrentMonth) {
+                    classes += ' btn-outline-primary';
+                } else if (m.isOverduePending) {
+                    classes += ' btn-outline-danger';
+                } else {
+                    classes += ' btn-outline-secondary';
+                }
+
+                html += '<button type="button" class="' + classes + '" ' +
+                        'data-month="' + m.monthNo + '" ' +
+                        (isPaid ? 'disabled' : '') + '>' +
+                        m.monthName +
+                        (isPaid ? ' <i class="fa fa-check text-success"></i>' : '') +
+                        '</button>';
+            });
+            $('#fcdMonthChips').html(html);
+        }
+
+        $(document).on('click', '.fcd-chip:not([disabled])', function () {
+            var monthNo = parseInt($(this).data('month'));
+            var idx = fcdSelectedMonths.indexOf(monthNo);
+
+            if (idx === -1) {
+                fcdSelectedMonths.push(monthNo);
+            } else {
+                fcdSelectedMonths.splice(idx, 1);
+            }
+
+            renderFcdChips();
+            renderFcdMonthTable();
+        });
+
+        $('#btnFcdSelectAll').on('click', function () {
+            fcdSelectedMonths = fcdMonths.filter(function (m) { return m.status !== 'Paid'; })
+                                          .map(function (m) { return m.monthNo; });
+            renderFcdChips();
+            renderFcdMonthTable();
+        });
+
+        $('#btnFcdClearAll').on('click', function () {
+            fcdSelectedMonths = [];
+            renderFcdChips();
+            renderFcdMonthTable();
+        });
+
+        function renderFcdMonthTable() {
+            if (fcdSelectedMonths.length === 0) {
+                $('#fcdMonthTableBody').html('<tr><td colspan="6" class="text-muted">Select a month above to see details.</td></tr>');
+                $('#fcdCombinedBar').addClass('d-none').removeClass('d-flex');
+                return;
+            }
+
+            var rows = fcdMonths.filter(function (m) { return fcdSelectedMonths.indexOf(m.monthNo) !== -1; });
+            var html = '';
+
+            rows.forEach(function (m) {
+                var isPaid = m.status === 'Paid';
+                var statusBadge = isPaid
+                    ? '<span class="badge bg-success">Paid</span>'
+                    : '<span class="badge bg-danger">Pending</span>';
+
+                var actionHtml = isPaid
+                    ? '<button class="btn btn-sm btn-success" disabled><i class="fa fa-check"></i> Paid</button>'
+                    : '<button class="btn btn-sm btn-success btnFcdCollectOne" data-month="' + m.monthNo + '"><i class="fa fa-credit-card"></i></button> ' +
+                      '<button class="btn btn-sm btn-outline-warning btnFcdRemind" data-month="' + m.monthNo + '"><i class="fa fa-bell"></i></button>';
+
+                html += '<tr>' +
+                        '<td>' + m.monthName + '</td>' +
+                        '<td>₹' + Number(m.totalFees).toLocaleString() + '</td>' +
+                        '<td>' + (m.paid > 0 ? '₹' + Number(m.paid).toLocaleString() : '—') + '</td>' +
+                        '<td>' + (m.totalDue > 0 ? '₹' + Number(m.totalDue).toLocaleString() : '—') + '</td>' +
+                        '<td>' + statusBadge + '</td>' +
+                        '<td>' + actionHtml + '</td>' +
+                        '</tr>';
+            });
+
+            $('#fcdMonthTableBody').html(html);
+
+            var pendingSelected = rows.filter(function (m) { return m.status !== 'Paid'; });
+            if (pendingSelected.length >= 2) {
+                var total = pendingSelected.reduce(function (sum, m) { return sum + m.totalDue; }, 0);
+                $('#fcdSelectedCount').text(pendingSelected.length);
+                $('#fcdSelectedTotal').text(total.toLocaleString());
+                $('#fcdCombinedBar').removeClass('d-none').addClass('d-flex');
+            } else {
+                $('#fcdCombinedBar').addClass('d-none').removeClass('d-flex');
+            }
+        }
+
+        $(document).on('click', '.btnFcdCollectOne', function () {
+            var monthNo = parseInt($(this).data('month'));
+            openCollectPaymentModal([monthNo]);
+        });
+
+        $('#btnFcdCollectSelected').on('click', function () {
+            var pendingMonths = fcdMonths
+                .filter(function (m) { return fcdSelectedMonths.indexOf(m.monthNo) !== -1 && m.status !== 'Paid'; })
+                .map(function (m) { return m.monthNo; });
+            openCollectPaymentModal(pendingMonths);
+        });
+
+        $(document).on('click', '.btnFcdRemind', function () {
+            var monthNo = parseInt($(this).data('month'));
+            var m = fcdMonths.find(function (x) { return x.monthNo === monthNo; });
+            alert('Reminder sent for ' + (m ? m.monthName : '') + ' (dummy — wire this to your notification/SMS API).');
+        });
+
+        // ---------------------------------------------------------
+        // COLLECT PAYMENT MODAL
+        // ---------------------------------------------------------
+        var cpActiveMonths = [];
+
+        function openCollectPaymentModal(monthNos) {
+            cpActiveMonths = monthNos;
+
+            var rows = fcdMonths.filter(function (m) { return monthNos.indexOf(m.monthNo) !== -1; });
+            var total = rows.reduce(function (sum, m) { return sum + m.totalDue; }, 0);
+            var monthLabel = rows.map(function (m) { return m.monthName; }).join(', ');
+
+            $('#cpModalTitle').text('Collect Payment — ' + monthLabel);
+            $('#cpMonthsSummary').html(rows.map(function (m) {
+                return '<div class="d-flex justify-content-between small"><span>' + m.monthName + '</span><span>₹' + Number(m.totalDue).toLocaleString() + '</span></div>';
+            }).join(''));
+
+            $('#cpMonthFees').text(total.toLocaleString());
+            $('#cpBalance').text(total.toLocaleString());
+            $('#cpTotalToCollect').text(total.toLocaleString());
+            $('#cpFooterAmount').text(total.toLocaleString());
+            $('#cpRemarks').val('');
+            $('#cpTranxId').val('');
+            $('#cpPaymentMethod').val('Cash');
+
+            var modal = new bootstrap.Modal(document.getElementById('collectPaymentModal'));
+            modal.show();
+        }
+
+        $('#btnConfirmCollect').on('click', function () {
+            var rows = fcdMonths.filter(function (m) { return cpActiveMonths.indexOf(m.monthNo) !== -1; });
+            var total = rows.reduce(function (sum, m) { return sum + m.totalDue; }, 0);
+
+            var payload = {
+                StudentId: fcdCurrentStudentId,
+                SessionId: $('#ddlFeesCollectionSession').val(),
+                MonthNos: cpActiveMonths,
+                PaymentMethod: $('#cpPaymentMethod').val(),
+                TransactionId: $('#cpTranxId').val(),
+                Remarks: $('#cpRemarks').val(),
+                TotalAmount: total
+            };
+
+            $.ajax({
+                url: '/FeesManagement/CollectFeesCollectionPayment',
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                data: JSON.stringify(payload),
+                success: function (res) {
+                    if (res.success) {
+                        alert(res.message);
+                        bootstrap.Modal.getInstance(document.getElementById('collectPaymentModal')).hide();
+
+                        fcdMonths.forEach(function (m) {
+                            if (cpActiveMonths.indexOf(m.monthNo) !== -1) {
+                                m.status = 'Paid';
+                                m.paid = m.totalFees;
+                                m.totalDue = 0;
+                            }
+                        });
+                        renderFcdChips();
+                        renderFcdMonthTable();
+
+                        loadFeesCollectionList();
+                    } else {
+                        alert(res.message || 'Could not collect payment.');
+                    }
+                },
+                error: function () {
+                    alert('Error while collecting payment.');
+                }
+            });
+        });
+
+        // ---------------------------------------------------------
+        // PAYMENT HISTORY MODAL
+        // ---------------------------------------------------------
+        $('#btnFcdPaymentHistory').on('click', function () {
+            if (!fcdCurrentStudentId) return;
+
+            $.getJSON('/FeesManagement/GetFeesCollectionPaymentHistory', {
+                studentId: fcdCurrentStudentId,
+                sessionId: $('#ddlFeesCollectionSession').val()
+            })
+                .done(function (resp) {
+                    if (!resp.success) {
+                        alert(resp.message || 'Could not load history.');
+                        return;
+                    }
+
+                    var items = resp.data;
+                    var total = 0;
+                    var html = '';
+
+                    items.forEach(function (h) {
+                        total += h.amount;
+                        var meta = [];
+                        if (h.transactionId) meta.push('Txn: ' + h.transactionId);
+                        if (h.remarks) meta.push(h.remarks);
+                        html += '<div class="d-flex justify-content-between align-items-center border-bottom py-2">' +
+                                '<div><strong>' + h.monthName + '</strong><br><span class="text-muted small">' + h.paymentDate + (meta.length ? ' &middot; ' + meta.join(' &middot; ') : '') + '</span></div>' +
+                                '<div><span class="badge bg-light text-dark border">' + h.paymentMethod + '</span></div>' +
+                                '<div class="fw-bold">₹' + Number(h.amount).toLocaleString() + '</div>' +
+                                '</div>';
+                    });
+
+                    $('#phCount').text(items.length);
+                    $('#phList').html(html);
+                    $('#phTotal').text(total.toLocaleString());
+
+                    var modal = new bootstrap.Modal(document.getElementById('paymentHistoryModal'));
+                    modal.show();
+                })
+                .fail(function () {
+                    alert('Error loading payment history.');
+                });
+        });
+    </script>
+} *@
+
+
+
+
+
+
+
+
+@* <link rel="stylesheet" href="~/css/feesCollectionDetail.css" /> *@
+
+<!-- =====================================================
+     FEES COLLECTION DETAIL MODAL
+     Opens when "Collect" icon is clicked on a row in Feescollection.cshtml
+     ===================================================== -->
+<div class="modal fade" id="collectionDetailModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content" style="background:#eaf4f4;">
+
+            <div class="modal-header text-white" style="background:#20252a;">
+                <h5 class="modal-title">💰 Fees Collection — <span id="fcdSessionLabel"></span></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body p-4">
+
+                <!-- Student info row -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-3">
+                        <div class="bg-white rounded p-2 px-3 shadow-sm">
+                            <div class="text-uppercase text-muted small">Name</div>
+                            <div class="fw-bold" id="fcdName">-</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="bg-white rounded p-2 px-3 shadow-sm">
+                            <div class="text-uppercase text-muted small">Admission</div>
+                            <div class="fw-bold" id="fcdAdmission">-</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="bg-white rounded p-2 px-3 shadow-sm">
+                            <div class="text-uppercase text-muted small">Class</div>
+                            <div class="fw-bold" id="fcdClass">-</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="bg-white rounded p-2 px-3 shadow-sm">
+                            <div class="text-uppercase text-muted small">Section</div>
+                            <div class="fw-bold" id="fcdSection">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RTE Badge (hidden by default, shown for RTE students) -->
+                <div class="alert alert-info d-none mb-3" id="fcdRTEBadge" style="border-left: 4px solid #0d6efd;">
+                    <i class="fa fa-graduation-cap"></i> RTE Student — Tuition fees exempted
+                </div>
+
+                <!-- Summary cards -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <div class="bg-white rounded p-3 shadow-sm">
+                            <div class="text-primary small">Total Annual Due</div>
+                            <div class="fw-bold fs-5" id="fcdTotalDue">₹0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="rounded p-3 shadow-sm" style="background:#e6f7ec;">
+                            <div class="text-success small">Total Paid</div>
+                            <div class="fw-bold fs-5 text-success" id="fcdTotalPaid">₹0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="rounded p-3 shadow-sm" style="background:#fdeaea;">
+                            <div class="text-danger small">Total Due</div>
+                            <div class="fw-bold fs-5 text-danger" id="fcdTotalBalance">₹0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-1 d-flex align-items-center">
+                        <button type="button" class="btn btn-outline-dark btn-sm w-100" id="btnFcdPaymentHistory">
+                            <i class="fa fa-history"></i> History
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Month chip selector -->
+                <div class="bg-white rounded p-3 shadow-sm mb-3">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                        <div><i class="fa fa-calendar"></i> <strong>Select Month(s) to View / Collect</strong></div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="btnFcdSelectAll">Select all</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" id="btnFcdClearAll">Clear all</button>
+                        </div>
+                    </div>
+
+                    <div id="fcdMonthChips" class="d-flex flex-wrap gap-2 mb-2"></div>
+
+                    <div class="small text-muted d-flex flex-wrap align-items-center gap-2">
+                        <span><span class="badge rounded-pill" style="background:#198754;">&nbsp;</span> Next Payable</span>
+                        <span><span class="badge rounded-pill" style="background:#0d6efd;">&nbsp;</span> Selected</span>
+                        <span><span class="badge rounded-pill" style="background:#6c757d;">&nbsp;</span> Locked (Pay previous first)</span>
+                        <span><span class="badge rounded-pill" style="background:#198754;"><i class="fa fa-check"></i></span> Paid</span>
+                    </div>
+                    <div class="small text-warning mt-1"><i class="fa fa-info-circle"></i> Months must be paid sequentially — pay earlier months first.</div>
+                </div>
+
+                <!-- Month table -->
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle text-center mb-0">
+                        <thead style="background:#20252a; color:#fff;">
+                            <tr>
+                                <th>Month</th>
+                                <th>Total Fees</th>
+                                <th>Paid</th>
+                                <th>Total Due</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fcdMonthTableBody">
+                            <tr>
+                                <td colspan="6" class="text-muted">Select a month above to see details.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Combined collect bar (shown when 2+ pending months selected) -->
+                <div class="d-none justify-content-end mt-3 flex-wrap gap-2" id="fcdCombinedBar">
+                    <button type="button" class="btn btn-success" id="btnFcdCollectSelected">
+                        <i class="fa fa-money"></i> Collect Selected (<span id="fcdSelectedCount">0</span> months) — ₹<span id="fcdSelectedTotal">0</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- =====================================================
+     PAYMENT HISTORY MODAL
+     ===================================================== -->
+<div class="modal fade" id="paymentHistoryModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title mb-0">Payment History</h5>
+                    <div class="small text-muted"><span id="phCount">0</span> transactions</div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="btnPhPrint" title="Print History">
+                        <i class="fa fa-print"></i>
+                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <div class="modal-body" style="max-height:60vh; overflow-y:auto;">
+                <div id="phList"></div>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <strong>Total Collected</strong>
+                <strong>₹<span id="phTotal">0</span></strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<style>
+    /* COLLECT PAYMENT MODAL — compact + only content scrolls */
+    #collectPaymentModal .modal-dialog {
+        max-width: 460px;
+    }
+
+    /* the month fee list: fixed max height, internal scroll */
+    #collectPaymentModal .cp-months-scroll {
+        max-height: 240px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        border: 1px solid #e8ecf0;
+        border-radius: 8px;
+        padding: 6px 10px;
+        background: #fafbfc;
+    }
+    /* slim scrollbar so the list looks tidy */
+    #collectPaymentModal .cp-months-scroll::-webkit-scrollbar {
+        width: 6px;
+    }
+    #collectPaymentModal .cp-months-scroll::-webkit-scrollbar-thumb {
+        background: #c3cbda;
+        border-radius: 6px;
+    }
+    #collectPaymentModal .cp-months-scroll::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    /* keep the whole modal compact: body scrolls if the screen is short */
+    #collectPaymentModal .modal-body {
+        max-height: calc(100vh - 210px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    @@media (max-width: 575.98px) {
+        #collectPaymentModal .cp-months-scroll {
+            max-height: 160px;
+        }
+        #collectPaymentModal .modal-body {
+            max-height: calc(100vh - 190px);
+        }
+    }
+
+    /* ===== PAYMENT SUCCESS / RECEIPT MODAL — attractive + compact ===== */
+    #paymentSuccessModal .modal-dialog {
+        max-width: 430px;
+    }
+    #paymentSuccessModal .modal-content {
+        border: none;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 12px 40px rgba(15, 23, 42, 0.18);
+    }
+    #paymentSuccessModal .ps-header {
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        border-bottom: none;
+        padding: 14px 18px;
+    }
+    #paymentSuccessModal .ps-header .modal-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 17px;
+        font-weight: 700;
+    }
+    #paymentSuccessModal .ps-success-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.25);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+    }
+    #paymentSuccessModal .ps-body {
+        padding: 18px 20px 8px;
+    }
+    #paymentSuccessModal .ps-amount-block {
+        margin-bottom: 14px;
+    }
+    #paymentSuccessModal .ps-label {
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        font-weight: 600;
+        color: #6b7280;
+    }
+    #paymentSuccessModal .ps-amount {
+        font-size: 2.2rem;
+        line-height: 1.25;
+        color: #059669;
+    }
+    #paymentSuccessModal .ps-sub {
+        font-size: 12.5px;
+        color: #6b7280;
+    }
+    #paymentSuccessModal .ps-details {
+        background: #f8fafc;
+        border: 1px solid #e9edf2;
+        border-radius: 12px;
+        padding: 4px 14px;
+        margin-bottom: 12px;
+    }
+    #paymentSuccessModal .ps-detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px dashed #e2e8f0;
+        font-size: 13px;
+    }
+    #paymentSuccessModal .ps-detail-row:last-child {
+        border-bottom: none;
+    }
+    #paymentSuccessModal .ps-detail-row strong {
+        color: #1e293b;
+    }
+    #paymentSuccessModal .ps-breakdown-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #64748b;
+        margin-bottom: 6px;
+    }
+    /* ONLY the fee-breakdown list scrolls — the modal itself stays compact */
+    #paymentSuccessModal .ps-breakdown-scroll {
+        max-height: 200px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-right: 4px;
+    }
+    /* fee-breakdown item cards */
+    #paymentSuccessModal .ps-breakdown-item {
+        background: #fff;
+        border: 1px solid #e9edf2;
+        border-radius: 10px;
+        padding: 8px 12px;
+        margin-bottom: 8px;
+    }
+    #paymentSuccessModal .ps-month-badge {
+        display: inline-block;
+        background: #ecfdf5;
+        color: #059669;
+        border: 1px solid #a7f3d0;
+        border-radius: 20px;
+        padding: 2px 12px;
+        font-size: 12.5px;
+        font-weight: 700;
+    }
+    #paymentSuccessModal .ps-month-total {
+        font-size: 14px;
+        color: #1e293b;
+    }
+    #paymentSuccessModal .ps-fee-line {
+        font-size: 13px;
+        padding: 2px 0;
+        color: #334155;
+    }
+    #paymentSuccessModal .ps-balance-row {
+        font-size: 12.5px;
+        color: #dc2626;
+        border-top: 1px dashed #e2e8f0;
+        margin-top: 5px;
+        padding-top: 5px;
+    }
+    #paymentSuccessModal .ps-breakdown-scroll::-webkit-scrollbar {
+        width: 6px;
+    }
+    #paymentSuccessModal .ps-breakdown-scroll::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 6px;
+    }
+    #paymentSuccessModal .ps-breakdown-scroll::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    #paymentSuccessModal .ps-footer {
+        border-top: 1px solid #eef2f7;
+        padding: 12px 20px;
+        display: flex;
+        gap: 8px;
+    }
+    #paymentSuccessModal .ps-footer .btn {
+        border-radius: 8px;
+        font-weight: 600;
+        flex: 1;
+    }
+    @@media (max-width: 575.98px) {
+        #paymentSuccessModal .ps-breakdown-scroll {
+            max-height: 160px;
+        }
+    }
+</style>
+
+<!-- =====================================================
+     COLLECT PAYMENT MODAL
+     ===================================================== -->
+<div class="modal fade" id="collectPaymentModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cpModalTitle">Collect Payment</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body cp-modal-body">
+
+                <div id="cpMonthsSummary" class="cp-months-scroll mb-3"></div>
+
+                <!-- Add Discount (collapsed state) -->
+                <div id="cpDiscountCollapsed" class="mb-3">
+                    <button type="button" class="btn btn-outline-success w-100" id="btnCpAddDiscount">
+                        💰 Add Discount
+                    </button>
+                </div>
+
+                <!-- Add Discount (expanded state) -->
+                <div id="cpDiscountExpanded" class="d-none border border-success rounded p-3 mb-3" style="background:#eafaf0;">
+                    <label class="form-label text-success fw-bold">Discount Amount</label>
+                    <div class="d-flex gap-2">
+                        <input type="number" min="0" id="cpDiscountAmount" class="form-control" value="0" />
+                        <button type="button" class="btn btn-success" id="btnCpDiscountSave">Save</button>
+                        <button type="button" class="btn btn-outline-secondary" id="btnCpDiscountCancel">Cancel</button>
+                    </div>
+                    <label class="form-label text-success fw-bold mt-2">Authorized By <span class="text-danger">*</span></label>
+                    <select id="cpDiscountAuthorizedBy" class="form-select">
+                        <option value="">Select the admin who approved this discount</option>
+                    </select>
+                    <div class="form-text">The authorizer is saved with the discount and appears in the Fees Report.</div>
+                </div>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Month Fees:</span>
+                    <strong>₹<span id="cpMonthFees">0</span></strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2" id="cpDiscountRow" style="display:none;">
+                    <span class="text-success">Discount:</span>
+                    <strong class="text-success">− ₹<span id="cpDiscountApplied">0</span></strong>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Balance:</span>
+                    <strong class="text-danger">₹<span id="cpBalance">0</span></strong>
+                </div>
+
+                <div class="bg-light rounded p-2 px-3 d-flex justify-content-between align-items-center mb-3">
+                    <strong>Total to Collect</strong>
+                    <strong class="text-primary fs-5">₹<span id="cpTotalToCollect">0</span></strong>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Payment Method</label>
+                    <select id="cpPaymentMethod" class="form-select">
+                        <option value="Cash">Cash</option>
+                        <option value="Cheque">Cheque</option>
+                        <option value="DD">DD</option>
+                        <option value="Card">Card</option>
+                        <option value="NEFT">NEFT / Online</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Transaction ID (optional)</label>
+                    <input type="text" id="cpTranxId" class="form-control" placeholder="e.g. UPI ref no. / Cheque no." />
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label">Remarks (optional)</label>
+                    <input type="text" id="cpRemarks" class="form-control" placeholder="e.g. Paid in cash at counter" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success w-100" id="btnConfirmCollect">
+                    Confirm &amp; Collect ₹<span id="cpFooterAmount">0</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- =====================================================
+     PAYMENT SUCCESS / RECEIPT MODAL
+     ===================================================== -->
+<div class="modal fade" id="paymentSuccessModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header ps-header text-white">
+                <h5 class="modal-title"><span class="ps-success-icon"><i class="fa fa-check"></i></span> Payment Successful</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body ps-body">
+                <div class="text-center ps-amount-block">
+                    <div class="text-muted small text-uppercase ps-label">Total Amount Paid</div>
+                    <div class="fw-bold ps-amount">₹<span id="psAmount">0</span></div>
+                    <div class="text-muted small ps-sub">for <span id="psMonthLabel"></span></div>
+                </div>
+
+                <div class="ps-details">
+                    <div class="ps-detail-row">
+                        <span class="text-muted">Student Name</span><strong id="psStudentName">-</strong>
+                    </div>
+                    <div class="ps-detail-row">
+                        <span class="text-muted">Admission No.</span><strong id="psAdmission">-</strong>
+                    </div>
+                    <div class="ps-detail-row">
+                        <span class="text-muted">Class</span><strong id="psClass">-</strong>
+                    </div>
+                    <div class="ps-detail-row">
+                        <span class="text-muted">Payment Date</span><strong id="psDate">-</strong>
+                    </div>
+                    <div class="ps-detail-row">
+                        <span class="text-muted">Payment Method</span><strong id="psMethod">-</strong>
+                    </div>
+                </div>
+
+                <div class="ps-breakdown-label">Fee Breakdown</div>
+                <div id="psMonthBreakdown" class="ps-breakdown-scroll text-start"></div>
+            </div>
+            <div class="modal-footer ps-footer">
+                <button type="button" class="btn btn-primary" id="btnPsPrint">
+                    <i class="fa fa-print"></i> Print Receipt
+                </button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>

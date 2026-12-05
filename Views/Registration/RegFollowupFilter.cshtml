@@ -1,0 +1,107 @@
+﻿@using System.Data
+@model ERPSolutions.Models.Enquiry
+@{
+    ViewBag.Title = "Registration Form";
+}
+<style>
+    .bg-dangercolor { background-color: #FFB6C1; }
+    .bg-lightcolor { background-color: #FFFFFF; }
+    .bg-successcolor { background-color: #008000; }
+
+    #badgeOverdue, #badgeToday, #badgeFuture {
+        transition: all 0.15s ease-in-out;
+        border: 2px solid transparent;
+        display: inline-block;
+    }
+    #badgeOverdue:hover, #badgeToday:hover, #badgeFuture:hover {
+        opacity: 0.75;
+        transform: scale(1.05);
+    }
+    .badge-active {
+        border: 2px solid #000 !important;
+        box-shadow: 0 0 6px rgba(0,0,0,0.5);
+        transform: scale(1.08);
+    }
+</style>
+<div id="ShowfollowUpRegistration">
+    <div class="panel panel-inverse">
+        <div class="panel-heading">
+            <h4 class="panel-title">Follow UP Details</h4>
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-default" data-toggle="panel-expand"><i class="fa fa-expand"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload"><i class="fa fa-redo"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+            </div>
+
+        </div>
+        <div class="panel-body">
+            <div class="row">
+                <div class="col-sm-3">
+                    <button class="btn btn-danger" type="button" id="showgrid">
+                        Back to List
+                    </button>
+                </div>
+            </div>
+
+            <br />
+
+            <div class="row">
+                <h5 style="text-align:right;">
+                    <span id="badgeOverdue" class="badge bg-dangercolor rounded-0 text-dark" style="cursor:pointer;"> &nbsp; Overdue &nbsp; </span>
+                    <span id="badgeToday" class="badge bg-lightcolor rounded-0 text-dark" style="cursor:pointer;"> &nbsp; Today &nbsp; </span>
+                    <span id="badgeFuture" class="badge bg-successcolor rounded-0 text-dark" style="cursor:pointer;"> &nbsp; Future &nbsp; </span>
+                </h5>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-responsive table-bordered align-middle" id="FollowUPFilterR">
+                    <thead>
+                        <tr>
+                            <th>Registration No</th>
+                            <th>Student Name</th>
+                            <th>ContactNo</th>
+                            <th>Class</th>
+                            <th>FollowDate</th>
+                            <th>Purpose</th>
+                            <th>Next Communication Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbRegFFollowUPR"></tbody>
+                </table>
+            </div>
+
+
+        </div>
+    </div>
+
+
+
+</div>
+
+
+
+
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+@* <script src="~/js/Scripts/SetUp.js"></script> *@
+<script src="~/js/Scripts/Common.js"></script>
+<script src="~/js/Scripts/loader.js"></script>
+<script src="~/js/Scripts/Registration.js"></script>
+
+<link href="~/plugins/bootstrap-datepicker/dist/css/bootstrap-datepicker.css" rel="stylesheet" />
+<script src="~/plugins/bootstrap-datepicker/dist/js/bootstrap-datepicker.js"></script>
+
+
+<link href="~/lib/lightbox2/dist/css/lightbox.css" rel="stylesheet" />
+<script src="~/lib/isotope-layout/dist/isotope.pkgd.min.js"></script>
+<script src="~/lib/lightbox2/dist/js/lightbox.min.js"></script>
+<script src="~/js/demo/gallery.demo.js"></script>
+
+
+<script>
+    loadFollowUpFRegistration();
+    $('#showgrid').click(function () {
+        window.location.href = window.location.origin + '/Registration/Index';
+    });
+</script>

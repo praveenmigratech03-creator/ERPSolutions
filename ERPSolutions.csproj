@@ -1,0 +1,69 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+	<PropertyGroup>
+		<TargetFramework>net6.0</TargetFramework>
+		<PreserveCompilationContext>true</PreserveCompilationContext>
+		<RazorCompileOnPublish>false</RazorCompileOnPublish>
+		<UserSecretsId>aspnet-ERPSolutions-1F5D3C4F-0890-4CC7-9F09-68A81047D315</UserSecretsId>
+		<CopyRefAssembliesToPublishDirectory>false</CopyRefAssembliesToPublishDirectory>
+	</PropertyGroup>
+	<ItemGroup>
+		<!-- Nested test project (has its own Program/Main) - must not be compiled into this web app -->
+		<Compile Remove="EnquiryMultiTest\**" />
+		<Content Remove="EnquiryMultiTest\**" />
+		<None Remove="EnquiryMultiTest\**" />
+	</ItemGroup>
+	<ItemGroup>
+		<!-- Nested scratch project (has its own Program/Main) - must not be compiled into this web app -->
+		<Compile Remove="tmp_hash\**" />
+		<Content Remove="tmp_hash\**" />
+		<None Remove="tmp_hash\**" />
+	</ItemGroup>
+	<ItemGroup>
+		<Content Update="wwwroot\css\apple\**\*.*" CopyToPublishDirectory="Never" />
+		<Content Update="wwwroot\css\facebook\**\*.*" CopyToPublishDirectory="Never" />
+		<Content Update="wwwroot\css\fonts\**\*.*" CopyToPublishDirectory="Never" />
+		<Content Update="wwwroot\css\google\**\*.*" CopyToPublishDirectory="Never" />
+		<Content Update="wwwroot\css\material\**\*.*" CopyToPublishDirectory="Never" />
+		<Content Update="wwwroot\css\transparent\**\*.*" CopyToPublishDirectory="Never" />
+		<Content Update="wwwroot\css\webfonts\**\*.*" CopyToPublishDirectory="Never" />
+	</ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Aspose.Cells" Version="22.12.0" />
+		<PackageReference Include="AWSSDK.Extensions.NETCore.Setup" Version="3.7.2" />
+		<PackageReference Include="AWSSDK.S3" Version="3.7.9.52" />
+		<PackageReference Include="DocumentFormat.OpenXml" Version="2.18.0" />
+		<PackageReference Include="EPPlus" Version="8.4.2" />
+		<PackageReference Include="MailKit" Version="4.17.0" />
+		<PackageReference Include="Microsoft.AspNet.Identity.Core" Version="2.2.4" />
+		<PackageReference Include="Microsoft.AspNet.WebPages" Version="3.3.0" />
+		<PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="6.0.8" />
+		<PackageReference Include="Microsoft.AspNetCore.Http" Version="2.2.2" />
+		<PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="6.0.8" />
+		<PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="6.0.8" />
+		<PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="6.0.8" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="6.0.8">
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+			<PrivateAssets>all</PrivateAssets>
+		</PackageReference>
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="6.0.8" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="6.0.8" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="6.0.8">
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+			<PrivateAssets>all</PrivateAssets>
+		</PackageReference>
+		<PackageReference Include="Microsoft.Graph" Version="4.48.0" />
+		<PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="6.0.18" />
+		<PackageReference Include="System.Data.OleDb" Version="6.0.0" />
+	</ItemGroup>
+	<ItemGroup>
+	  <Content Update="wwwroot\js\Scripts\Enquiry.js">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </Content>
+	</ItemGroup>
+	<ItemGroup>
+	  <Folder Include="Areas\Identity\Data\" />
+	  <Folder Include="Views\Employee\" />
+	</ItemGroup>
+
+</Project>

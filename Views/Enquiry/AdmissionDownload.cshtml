@@ -1,0 +1,572 @@
+﻿@using System.Data
+@model ERPSolutions.Models.DownloadAdmissionForm
+@{
+    ViewBag.Title = "Admission Reciept";
+}
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Admission Form</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+
+    <div class="widget-body  panel-body" id="pdfDownlod">
+        
+     <div class="row">
+             <div class="col-sm-3"><img src="@ViewBag.AdmDownload.SchoolLogo" class="dynamicImg" height="125" width="125"/></div>
+            <div class="col-sm-9">
+                <h2>@ViewBag.AdmDownload.SchoolName</h2>
+                <h5>@ViewBag.AdmDownload.SchoolAddress1,@ViewBag.AdmDownload.SchoolAddress2,</h5>
+                <h5>@ViewBag.AdmDownload.scity,@ViewBag.AdmDownload.sstate,@ViewBag.AdmDownload.scountry</h5>
+                <h5>@ViewBag.AdmDownload.ContactNo,@ViewBag.AdmDownload.Email</h5>
+
+            </div>
+        </div>
+        <br />
+            <div class="card">
+                <h5 class="card-header">Student Detail</h5>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-12"> <label class="form-label">Admission Number : </label>  @ViewBag.AdmDownload.AdmissionNo</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-3 form-group">
+                            <label class="form-label">First Name :</label>  @ViewBag.AdmDownload.FirstName
+                        </div>
+                        <div class="col-sm-3 form-group">
+                            <label class="form-label">Middle Name :</label> @ViewBag.AdmDownload.MiddleName
+                        </div>
+                        <div class="col-sm-3 form-group">
+                            <label class="form-label">Last Name :</label> @ViewBag.AdmDownload.LastName
+                        </div>
+                        <div class="col-sm-3 form-group">
+                              <label class="form-label">DOB : </label> @ViewBag.AdmDownload.SDOB
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-3 form-group">
+                            <label class="form-label">Gender :</label> @ViewBag.AdmDownload.Gender
+                        </div>
+                        <div class="col-sm-3 form-group"> 
+                            <label class="form-label">Contact No (For Communication) :</label> @ViewBag.AdmDownload.StudendMobile
+                        </div>
+
+                        <div class="col-sm-3 form-group">
+                            <label class="form-label">EmailID :</label> @ViewBag.AdmDownload.StudendEmail
+                        </div>
+                        <div class="col-sm-3 form-group">
+                          <label class="form-label">Religion :</label> @ViewBag.AdmDownload.SReligion
+                        </div>
+
+
+                    </div>
+                    <br />
+                    <div class="row">
+                        <div class="col-sm-3 form-group">
+                            <label class="form-label">Aadhar Number :</label> @ViewBag.AdmDownload.SAadharNumber
+                        </div>
+
+                        <div class="col-sm-3 form-group">
+                            <label class="form-label"> Pan Number :</label> @ViewBag.AdmDownload.SPanNumber
+                        </div>
+
+                        <div class="col-sm-3 form-group">
+                            <label class="form-label">Category :</label> @ViewBag.AdmDownload.SCategory
+                        </div>
+
+                        <div class="col-sm-3 form-group">
+                            <label class="form-label">Sub Category :</label> @ViewBag.AdmDownload.SSubCategory
+                        </div>
+
+                    </div>
+                </div>
+              
+
+
+            </div>
+
+            <br />
+             <div class="card">
+                <h5 class="card-header">Admitted In</h5>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-3 form-group">
+                            <label class="form-label">Admission Date : </label> @ViewBag.AdmDownload.AdmissionDate
+                        </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label">Date of joining: </label> @ViewBag.AdmDownload.joiningDate
+                    </div>
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label">Session : </label> @ViewBag.AdmDownload.AdmSession
+                            </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label">Admission Category : </label> @ViewBag.AdmDownload.AdmissionCategory
+                    </div>
+                  
+                        
+                      
+
+                      
+                      
+                    </div>
+                    <br />
+                    <div class="row">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label">Class : </label>  @ViewBag.AdmDownload.AClass
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label">Stream : </label> @ViewBag.AdmDownload.AStream
+                    </div>
+                    <div class="col-sm-3 form-group">
+                            <label class="form-label">Section : </label> @ViewBag.AdmDownload.ASection
+                        </div>
+                         <div class="col-sm-3 form-group">
+                            <label class="form-label">Roll No. : </label> @ViewBag.AdmDownload.ARollNo
+                        </div>
+
+                      
+                    </div>
+                    <br />
+                    <div class="row">
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label">House : </label> @ViewBag.AdmDownload.AHouse
+                            </div>
+                       
+                            <div class="col-sm-3 form-group">
+                                 <label class="form-label">Transport Required :</label> <span id="transport"></span>
+                             </div>
+                            <div class=col-sm-3 form-group>
+                                        <label class="form-label" for="RTEStudentYes">RTE STUDENT :  </label> &nbsp;<span id="RTEStudent"> </span><br />
+                    
+                        
+                            </div>
+                    <div class=col-sm-3></div>
+                </div>
+                <div class="row" id="ShowRTEDetails">
+                    <div class="col-sm-6"></div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="RTEBaseOn">RTE Student Base ON (BPL/CAST/NO) : </label> @ViewBag.AdmDownload.RTEStudentBase 
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="RCertificate">Certificate No(BPL/CAST) : </label> @ViewBag.AdmDownload.CertificateNo
+                    </div>
+                </div> 
+                
+                       
+                    </div>
+                    <br />
+                </div>
+      
+              
+            <br />
+                  <div class="card">
+                <h5 class="card-header">Father's Detail</h5>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-3 form-group">
+                            <label class="form-label">Title : </label> @ViewBag.AdmDownload.FatherTitle
+                        </div>
+
+                        <div class="col-sm-3 form-group"> 
+                            <label class="form-label">Name : </label> @ViewBag.AdmDownload.FatherName
+                        </div>
+                        <div class="col-sm-3 form-group">
+                            <label class="form-label">Qualification : </label> @ViewBag.AdmDownload.FQualification
+                        </div>
+                        <div class="col-sm-3 form-group">
+                            <label class="form-label">Occupation : </label> @ViewBag.AdmDownload.FOccupation
+                        </div>
+                    </div>
+                      <div class="row">
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label">Contact No : </label> @ViewBag.AdmDownload.F_ContactNo
+                            </div>
+
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label">Email-ID : </label> @ViewBag.AdmDownload.F_Email
+                            </div>
+                            <div class="col-sm-6"></div>
+                        </div>
+
+                </div>
+            </div>
+            <br />
+            <div class="card">
+                <h5 class="card-header">Mother's Detail</h5>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-3 form-group">
+                            <label class="form-label"> Title : </label> @ViewBag.AdmDownload.MotherTitle
+                        </div>
+
+                        <div class="col-sm-3 form-group">
+                            <label class="form-label">Name : </label> @ViewBag.AdmDownload.MotherName
+                        </div>
+                        <div class="col-sm-3 form-group">
+                            <label class="form-label">Qualification : </label> @ViewBag.AdmDownload.MQualification
+                        </div>
+                        <div class="col-sm-3 form-group">
+                            <label class="form-label">Occupation : </label> @ViewBag.AdmDownload.MOccupation
+                        </div>
+                    </div>
+                     <div class="row">
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label">Contact No : </label> @ViewBag.AdmDownload.M_ContactNo
+                            </div>
+
+                            <div class="col-sm-3 form-group">
+                                <label class="form-label">Email-ID : </label> @ViewBag.AdmDownload.M_Email
+                            </div>
+                            <div class="col-sm-6"></div>
+                        </div>
+                </div>
+            </div>
+            <br />
+               <div class="card">
+            <h5 class="card-header">Guardian's Detail</h5>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label">Title : </label> @ViewBag.AdmDownload.GTitle
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label">Name : </label> @ViewBag.AdmDownload.GName
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label">Qualification : </label> @ViewBag.AdmDownload.GQualification
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label">Occupation : </label> @ViewBag.AdmDownload.GOccupation
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label">Contact No : </label> @ViewBag.AdmDownload.GuardianMobile
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label">EmailID : </label> @ViewBag.AdmDownload.GuardianEmail
+                    </div>
+                    <div class="col-sm-6"></div>
+                </div>
+            </div>
+
+
+        </div>
+            <br />
+               <div class="card">
+            <h5 class="card-header">Address</h5>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-6">
+                         <div class="card">
+                             <h5 class="card-header">Permanent Address</h5>
+                            <div class="card-body">
+                                 <label class="form-label"> Address : </label> @ViewBag.AdmDownload.PAddress <br />
+                                 <label class="form-label">Country : </label> @ViewBag.AdmDownload.PCountry <br />
+                                  <label class="form-label">State : </label> @ViewBag.AdmDownload.PState <br />
+                                  <label class="form-label">City : </label> @ViewBag.AdmDownload.PCity <br />
+                                <label class="form-label">Post : </label> @ViewBag.AdmDownload.PPost <br />
+                                <label class="form-label">Thana : </label> @ViewBag.AdmDownload.PThana <br />
+                                <label class="form-label">Tahsil : </label> @ViewBag.AdmDownload.PTahsil <br />
+                                <label class="form-label">PinCode : </label> @ViewBag.AdmDownload.PPincode <br />
+                            </div>
+                          </div>
+
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="card">
+                            <h5 class="card-header">Corresponding Address</h5>
+                            <div class="card-body">
+                                <label class="form-label"> Address : </label> @ViewBag.AdmDownload.CAddress <br />
+                                <label class="form-label">Country : </label> @ViewBag.AdmDownload.CCountry <br />
+                                <label class="form-label">State : </label> @ViewBag.AdmDownload.CState <br />
+                                <label class="form-label">City : </label> @ViewBag.AdmDownload.CCity <br />
+                                <label class="form-label">Post : </label> @ViewBag.AdmDownload.CPost <br />
+                                <label class="form-label">Thana : </label> @ViewBag.AdmDownload.CThana <br />
+                                <label class="form-label">Tahsil : </label> @ViewBag.AdmDownload.CTahsil <br />
+                                <label class="form-label" >PinCode : </label> @ViewBag.AdmDownload.CPincode <br />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        
+            </div>
+        </div>
+        <br />
+        
+    @*     <div class="card">
+            <h5 class="card-header">Bank Detail</h5>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-4 form-group">
+                        <label class="form-label">Bank A/C Number : </label> @ViewBag.AdmDownload.BankACNumber
+                    </div>
+
+                    <div class="col-sm-4 form-group">
+                        <label class="form-label">Bank A/C Name : </label> @ViewBag.AdmDownload.BankACName
+                    </div>
+
+                    <div class="col-sm-4 form-group">
+                        <label class="form-label">IFSC Code : </label> @ViewBag.AdmDownload.IFSCCode
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+        <br />
+
+        <div class="card" id="LastSchoolDetails" style="display:none;">
+            <h5 class="card-header">Last School Detail</h5>
+            <div class="card-body">
+              @*  <div class="row">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label">School Name : </label> @ViewBag.AdmDownload.LSchoolName
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label">Address : </label> @ViewBag.AdmDownload.LAddress
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label"> Class : </label> @ViewBag.AdmDownload.LastClass
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label">Year : </label> @ViewBag.AdmDownload.Year
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label">Max Marks : </label> @ViewBag.AdmDownload.MaxMark
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label">Pass Marks : </label> @ViewBag.AdmDownload.PassMark
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label">Percentage : </label> @ViewBag.AdmDownload.Percentage
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label">Board : </label> @ViewBag.AdmDownload.Board
+                    </div>
+                </div>*@
+                 <div id="showRegLastSchool">
+                    <div class="panel panel-inverse">
+
+                        <div class="panel-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-bordered align-middle" id="RegLastSchoolData">
+
+                                    <thead>
+                                        <tr>
+                                            <th>School Name</th>
+                                            <th>Address</th>
+                                            <th>Class</th>
+                                            <th>Year</th>
+                                            <th>Max Marks</th>
+                                            <th>Pass Marks</th>
+                                            <th>Percentage</th>
+                                            <th>Board</th>
+                                    </thead>
+                                    <tbody id="tbRegLastSchooldata">
+                                        @{
+                                            if (ViewBag.AdmDownload.DownloadLastSchoolDetails.Count > 0)
+                                            {
+                                                for (int i = 0; i < ViewBag.AdmDownload.DownloadLastSchoolDetails.Count; i++)
+                                                {
+                                                                <tr>
+                                                                    <td>@ViewBag.AdmDownload.DownloadLastSchoolDetails[i].LSchoolName</td>
+                                                                    <td>@ViewBag.AdmDownload.DownloadLastSchoolDetails[i].LAddress</td>
+                                                                    <td>@ViewBag.AdmDownload.DownloadLastSchoolDetails[i].LastClass</td>
+                                                                    <td>@ViewBag.AdmDownload.DownloadLastSchoolDetails[i].Year</td>
+                                                                    <td>@ViewBag.AdmDownload.DownloadLastSchoolDetails[i].MaxMark</td>
+                                                                    <td>@ViewBag.AdmDownload.DownloadLastSchoolDetails[i].PassMark</td>
+                                                                    <td>@ViewBag.AdmDownload.DownloadLastSchoolDetails[i].Percentage</td>
+                                                                    <td>@ViewBag.AdmDownload.DownloadLastSchoolDetails[i].Board</td>
+                                                                </tr>
+                                                }
+                                            }
+
+                                        }
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <br />
+        <div class="card" id="siblingDetails" style="display:none;">
+            <h5 class="card-header">Sibling Detail</h5>
+            <div class="card-body">
+      @*          <div class="row">
+                    <div class="col-sm-4 form-group">
+                        <label class="form-label">Name : </label> @ViewBag.AdmDownload.SiblingName
+                    </div>
+
+
+                    <div class="col-sm-4 form-group">
+                        <label class="form-label">Class : </label> @ViewBag.AdmDownload.SClass
+                    </div>
+                    <div class="col-sm-4 form-group">
+                        <label class="form-label">Relation : </label> @ViewBag.AdmDownload.SRelation
+                    </div>
+  
+                </div>*@
+                                <div id="showRegSibling">
+                    <div class="panel panel-inverse">
+                        <div class="panel-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-bordered align-middle" id="RegSiblingData">
+
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Class</th>
+                                            <th>Relation</th>
+                                    </thead>
+                                    <tbody id="tbRegsibdata">
+                                        @{
+                                            if (ViewBag.AdmDownload.DownloadSiblingDetails.Count > 0)
+                                            {
+                                                for (int i = 0; i < ViewBag.AdmDownload.DownloadSiblingDetails.Count; i++)
+                                                {
+                                                                <tr>
+                                                                    <td>@ViewBag.AdmDownload.DownloadSiblingDetails[i].SiblingName</td>
+                                                                    <td>@ViewBag.AdmDownload.DownloadSiblingDetails[i].SClass</td>
+                                                                    <td>@ViewBag.AdmDownload.DownloadSiblingDetails[i].SRelation</td>
+                                                                </tr>
+                                                }
+                                            }
+
+                                        }
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br />
+   @*     <div class="card">
+            <h5 class="card-header">RTE Student</h5>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-12 form-group">
+                        <label class="form-label">RTE STUDENT :  </label> &nbsp;<span id="RTEStudent"> </span><br />
+                    </div>
+                </div>
+                <div class="row" id="ShowRTEDetails">
+                    <div class="col-sm-6 form-group">
+                        <label class="form-label">RTE Student Base ON (BPL/CAST/NO) : </label> @ViewBag.AdmDownload.RTEStudentBase 
+                    </div>
+                    <div class="col-sm-6 form-group">
+                        <label class="form-label">Certificate No(BPL/CAST) : </label> @ViewBag.AdmDownload.CertificateNo
+                    </div>
+                </div>
+            </div>
+        </div>*@
+    </div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/js/Scripts/FileSaver.js"></script>
+<script src="~/js/Scripts/jquery.wordexport.js"></script>
+
+
+<link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.common.min.css" />
+<link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.rtl.min.css" />
+<link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.silver.min.css" />
+<link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.mobile.all.min.css" />
+
+<script src="https://kendo.cdn.telerik.com/2022.1.301/js/jquery.min.js"></script>
+<script src="https://kendo.cdn.telerik.com/2022.1.301/js/kendo.all.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.0/FileSaver.min.js"></script>
+
+<script>
+    $(document).ready(function() {
+           if (@ViewBag.AdmDownload.DownloadLastSchoolDetails.Count > 0) {
+            $('#LastSchoolDetails').show();
+        }
+            if (@ViewBag.AdmDownload.DownloadSiblingDetails.Count > 0) {
+            $('#siblingDetails').show();
+        }
+         var transport = "@ViewBag.AdmDownload.Transport";
+        if (transport == "True") {
+            $('#transport').text("Yes")
+        }
+        else {
+            $('#transport').text("No")
+        }
+        var rte = "@ViewBag.AdmDownload.RTEStudent";
+        if (rte == "True") {
+            $('#RTEStudent').text("Yes")
+              $('#ShowRTEDetails').show();
+        }
+        else{
+            $('#RTEStudent').text("No");
+            $('#ShowRTEDetails').hide();
+        }
+
+        var Report = "@ViewBag.Message";
+        if (Report == "Download PDF") {
+            downloadPdf();
+            setTimeout(function () {
+               window.close();
+            }, 1000); 
+        }
+        else {
+            exportHTML();
+        }
+
+        //window.close();
+    })
+    function downloadPdf() {
+        kendo.drawing.drawDOM("#pdfDownlod", {
+            paperSize: "A4",
+            margin: { left: "0cm", top: "0cm", right: "0cm", bottom: "0cm" }
+        }).then(function(group) {
+            kendo.drawing.pdf.saveAs(group, "Student Admission.pdf");
+        });
+            var images = [];
+            $(".dynamicImg").each(function () {
+                if (images.indexOf($(this).attr('src')) < 0) {
+                    images.push($(this).attr('src'))
+                }
+            })
+            if (images != "") {
+                RemoveImages(images);
+
+            }
+       
+    }
+
+    function exportHTML(){
+        $("#pdfDownlod").wordExport();
+    }
+    function RemoveImages(images) {
+    $.ajax({
+        type: "GET",
+        url: "/Enquiry/RemoveImages",
+        data: { Img: images.join("~") },
+        contentType: "application/json",
+        datatype: "json",
+        success: function (responseFromServer) {
+            console.log(responseFromServer)
+        }
+    });
+}
+</script>
+

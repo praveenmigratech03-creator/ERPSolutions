@@ -1,0 +1,986 @@
+
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model ERPSolutions.Models.FeesCollectionPageVM
+@{
+    ViewBag.Title = "Fees Collection";
+}
+
+<div class="container-fluid p-4 bg-light">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-primary">Fees Collection</h3>
+    </div>
+
+    <!-- Card -->
+    <div class="card shadow-sm">
+        <div class="card-header text-white fw-bold" style="background: #20252a;">
+            Fees Collection
+        </div>
+
+        <div class="card-body">
+
+            <!-- Filter row: search + class + section (session from topbar) -->
+            <input type="hidden" id="ddlFeesCollectionSession" value="@Model.CurrentSessionId" />
+            <div class="row g-3 align-items-end mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">Search</label>
+                    <input type="text" id="txtFeesCollectionSearch" class="form-control"
+                           placeholder="Search by Name or Admission No..." />
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Class</label>
+                    <select id="ddlFeesCollectionClass" class="form-select">
+                        <option value="">All</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Section</label>
+                    <select id="ddlFeesCollectionSection" class="form-select">
+                        <option value="">All</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Student Status</label>
+                    <select id="ddlFeesStudentStatus" class="form-select">
+                        <option value="1" selected>Active Students</option>
+                        <option value="0">Inactive Students</option>
+                        <option value="-1">All Students</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle text-center" id="tblFeesCollection">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Admission No.</th>
+                            <th class="text-start ps-3">Name</th>
+                            <th>Class</th>
+                            <th>Section</th>
+                            <th>Status</th>
+                            <th style="width:120px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbFeesCollectionBody">
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@* All modals (Detail / Payment History / Collect Payment / Success-Receipt) live in the partial below *@
+@await Html.PartialAsync("FeescollectionDetail")
+
+@section Scripts {
+    <script src="~/js/Scripts/Common.js"></script>
+    <script src="~/js/Scripts/FeesManagement.js"></script>
+    <script>
+        $(document).ready(function () {
+            if (typeof Pace !== 'undefined') Pace.stop();
+
+            // Sync session dropdown with topbar cookie
+            // Set session from topbar cookie (hidden field)
+            var cookieSessionId = getCookie('SelectedSessionId');
+            if (cookieSessionId) {
+                $('#ddlFeesCollectionSession').val(cookieSessionId);
+            }
+
+            // Load classes on session change
+            loadFeesClasses();
+            // Load fees collection list on page load
+            loadFeesCollectionList();
+
+            var searchTimer;
+            $('#txtFeesCollectionSearch').on('keyup', function () {
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(loadFeesCollectionList, 350);
+            });
+
+            // Class change → load sections → reload list
+            $('#ddlFeesCollectionClass').on('change', function () {
+                loadFeesSections();
+                loadFeesCollectionList();
+            });
+
+            // Section change → reload list
+            $('#ddlFeesCollectionSection').on('change', function () {
+                loadFeesCollectionList();
+            });
+
+            // Student Status change → reload list
+            $('#ddlFeesStudentStatus').on('change', function () {
+                loadFeesCollectionList();
+            });
+        });
+
+        function loadFeesClasses() {
+            var sessionId = $('#ddlFeesCollectionSession').val();
+            $.ajax({
+                type: 'GET',
+                url: '/CommonBinder/loadSchoolWiseClassData',
+                dataType: 'json',
+                success: function (data) {
+                    var parsed = typeof data === 'string' ? JSON.parse(data) : data;
+                    var s = '<option value="">All</option>';
+                    for (var i = 0; i < parsed.length; i++) {
+                        s += '<option value="' + parsed[i].classId + '">' + parsed[i].ClassName + '</option>';
+                    }
+                    $('#ddlFeesCollectionClass').html(s);
+                }
+            });
+        }
+
+        function loadFeesSections() {
+            var classId = $('#ddlFeesCollectionClass').val();
+            var sessionId = $('#ddlFeesCollectionSession').val() || 0;
+            if (!classId) {
+                $('#ddlFeesCollectionSection').html('<option value="">All</option>');
+                return;
+            }
+            $.ajax({
+                type: 'GET',
+                url: '/CommonBinder/loadClassWiseSection',
+                data: { classId: classId, sessionID: sessionId },
+                dataType: 'json',
+                success: function (data) {
+                    var parsed = typeof data === 'string' ? JSON.parse(data) : data;
+                    var s = '<option value="">All</option>';
+                    if (parsed && parsed.length) {
+                        for (var i = 0; i < parsed.length; i++) {
+                            s += '<option value="' + parsed[i].SectionID + '">' + parsed[i].SectionName + '</option>';
+                        }
+                    }
+                    $('#ddlFeesCollectionSection').html(s);
+                }
+            });
+        }
+
+        // ---------------------------------------------------------
+        // Grid: render rows, "Collect" action opens the detail modal
+        // (loadFeesCollectionList() itself lives in FeesManagement.js —
+        //  just make sure each row's Action column renders a button like this:
+        //  <button class="btn btn-sm btn-primary btnOpenFcd" data-id="${item.studentId}">Collect</button>)
+        // ---------------------------------------------------------
+        $(document).on('click', '.btnOpenFcd', function () {
+            var studentId = $(this).data('id');
+            openFeesCollectionDetail(studentId);
+        });
+
+        // ---------------------------------------------------------
+        // FEES COLLECTION DETAIL MODAL LOGIC
+        // ---------------------------------------------------------
+        var fcdCurrentStudentId = null;
+        var fcdMonths = [];          // full list from server
+        var fcdSelectedMonths = [];  // month numbers currently selected (chip multi-select)
+
+        function openFeesCollectionDetail(studentId) {
+            fcdCurrentStudentId = studentId;
+            fcdSelectedMonths = [];
+
+            $.getJSON('/FeesManagement/GetFeesCollectionDetail', {
+                studentId: studentId,
+                sessionId: $('#ddlFeesCollectionSession').val()
+            })
+                .done(function (resp) {
+                    if (!resp.success) {
+                        alert(resp.message || 'Could not load details.');
+                        return;
+                    }
+
+                    var d = resp.data;
+                    fcdMonths = d.months;
+
+                    $('#fcdSessionLabel').text(d.sessionLabel);
+                    $('#fcdName').text(d.studentName);
+                    $('#fcdAdmission').text(d.admissionNo);
+                    $('#fcdClass').text(d.className);
+                    $('#fcdSection').text(d.sectionName);
+
+                    // Show RTE badge if student is RTE
+                    if (d.isRTE) {
+                        $('#fcdRTEBadge').removeClass('d-none').text(d.rteMessage || 'RTE Student — Tuition fees exempted');
+                    } else {
+                        $('#fcdRTEBadge').addClass('d-none');
+                    }
+
+                    $('#fcdTotalDue').text('₹' + Number(d.totalAnnualDue).toLocaleString());
+                    $('#fcdTotalPaid').text('₹' + Number(d.totalPaid).toLocaleString());
+                    $('#fcdTotalBalance').text('₹' + Number(d.totalBalance).toLocaleString());
+
+                    // Don't auto-select current month — just highlight it.
+                    // User must manually select months to collect.
+                    fcdSelectedMonths = [];
+
+                    renderFcdChips();
+                    renderFcdMonthTable();
+
+                    var modal = new bootstrap.Modal(document.getElementById('collectionDetailModal'));
+                    modal.show();
+                })
+                .fail(function () {
+                    alert('Error loading fees collection details.');
+                });
+        }
+
+        // SEQUENTIAL MONTH SELECTION:
+        // A month is clickable only if ALL previous unpaid months are already selected.
+        // This enforces paying in order — can't skip months.
+        function isMonthClickable(m) {
+            if (m.status === 'Paid') return false;
+            // Check every month before this one: if it's unpaid and NOT selected, block this one
+            for (var i = 0; i < fcdMonths.length; i++) {
+                var prev = fcdMonths[i];
+                if (prev.monthNo >= m.monthNo) break;
+                if (prev.status !== 'Paid' && fcdSelectedMonths.indexOf(prev.monthNo) === -1) {
+                    return false; // earlier unpaid month not yet selected — block
+                }
+            }
+            return true;
+        }
+
+        function renderFcdChips() {
+            var html = '';
+            fcdMonths.forEach(function (m) {
+                var isPaid = m.status === 'Paid';
+                var isSelected = fcdSelectedMonths.indexOf(m.monthNo) !== -1;
+                var clickable = isMonthClickable(m);
+                var isCurrent = m.isCurrentMonth;
+
+                var classes = 'btn btn-sm fcd-chip';
+                if (isPaid) {
+                    classes += ' btn-light text-muted';
+                } else if (isSelected) {
+                    classes += ' btn-primary text-white';
+                } else if (clickable && isCurrent) {
+                    // current month + payable = bold green highlight
+                    classes += ' btn-success text-white';
+                } else if (clickable) {
+                    // next payable month
+                    classes += ' btn-outline-success border-2';
+                } else {
+                    classes += ' btn-outline-secondary opacity-50';
+                }
+
+              var disabled = (isPaid || !clickable) ? 'disabled' : '';
+                var currentBadge = (isCurrent && !isPaid) ? ' <span style="font-size:0.55em;vertical-align:super;">●</span>' : '';
+                html += '<button type="button" class="' + classes + '" ' +
+                        'data-month="' + m.monthNo + '" ' + disabled + '>' +
+                        m.monthName + currentBadge +
+                        (isPaid ? ' <i class="fa fa-check text-success"></i>' : '') +
+                        '</button>';
+            });
+            $('#fcdMonthChips').html(html);
+        }
+
+        $(document).on('click', '.fcd-chip:not([disabled])', function () {
+            var monthNo = parseInt($(this).data('month'));
+            var idx = fcdSelectedMonths.indexOf(monthNo);
+
+            if (idx === -1) {
+                fcdSelectedMonths.push(monthNo);
+            } else {
+                // Only allow deselecting if no later selected month depends on this one
+                // i.e. check if all months after this one in selection are also blocked if we remove this
+                fcdSelectedMonths.splice(idx, 1);
+                // Re-validate: remove any later selected months that are no longer valid
+                var changed = true;
+                while (changed) {
+                    changed = false;
+                    for (var i = fcdSelectedMonths.length - 1; i >= 0; i--) {
+                        var m = fcdMonths.find(function (x) { return x.monthNo === fcdSelectedMonths[i]; });
+                        if (m && !isMonthClickable(m)) {
+                            fcdSelectedMonths.splice(i, 1);
+                            changed = true;
+                        }
+                    }
+                }
+            }
+
+            renderFcdChips();
+            renderFcdMonthTable();
+        });
+
+        // Select All: select ALL consecutive pending months from the first unpaid onward
+        $('#btnFcdSelectAll').on('click', function () {
+            fcdSelectedMonths = [];
+            for (var i = 0; i < fcdMonths.length; i++) {
+                var m = fcdMonths[i];
+                if (m.status === 'Paid') continue;
+                fcdSelectedMonths.push(m.monthNo);
+            }
+            renderFcdChips();
+            renderFcdMonthTable();
+        });
+
+        $('#btnFcdClearAll').on('click', function () {
+            fcdSelectedMonths = [];
+            renderFcdChips();
+            renderFcdMonthTable();
+        });
+
+        function renderFcdMonthTable() {
+            if (fcdSelectedMonths.length === 0) {
+                $('#fcdMonthTableBody').html('<tr><td colspan="6" class="text-muted">Select a month above to see details.</td></tr>');
+                $('#fcdCombinedBar').addClass('d-none').removeClass('d-flex');
+                return;
+            }
+
+            var rows = fcdMonths.filter(function (m) { return fcdSelectedMonths.indexOf(m.monthNo) !== -1; });
+            var pendingRows = rows.filter(function (m) { return m.status !== 'Paid'; });
+            var html = '';
+
+            rows.forEach(function (m) {
+                var isPaid = m.status === 'Paid';
+                var statusBadge = isPaid
+                    ? '<span class="badge bg-success">Paid</span>'
+                    : '<span class="badge bg-danger">Pending</span>';
+
+                // Only show individual collect button when exactly 1 pending month is selected
+                var actionHtml;
+                if (isPaid) {
+                    actionHtml = '<button class="btn btn-sm btn-success" disabled><i class="fa fa-check"></i> Paid</button>';
+                } else if (pendingRows.length === 1) {
+                    actionHtml = '<button class="btn btn-sm btn-success btnFcdCollectOne" data-month="' + m.monthNo + '"><i class="fa fa-credit-card"></i> Collect</button>';
+                } else {
+                    actionHtml = '<span class="text-muted small">See below ↓</span>';
+                }
+
+                html += '<tr>' +
+                        '<td>' + m.monthName + '</td>' +
+                        '<td>₹' + Number(m.totalFees).toLocaleString() + '</td>' +
+                        '<td>' + (m.paid > 0 ? '₹' + Number(m.paid).toLocaleString() : '—') + '</td>' +
+                        '<td>' + (m.totalDue > 0 ? '₹' + Number(m.totalDue).toLocaleString() : '—') + '</td>' +
+                        '<td>' + statusBadge + '</td>' +
+                        '<td>' + actionHtml + '</td>' +
+                        '</tr>';
+            });
+
+            $('#fcdMonthTableBody').html(html);
+
+            if (pendingRows.length >= 2) {
+                var total = pendingRows.reduce(function (sum, m) { return sum + m.totalDue; }, 0);
+                $('#fcdSelectedCount').text(pendingRows.length);
+                $('#fcdSelectedTotal').text(total.toLocaleString());
+                $('#fcdCombinedBar').removeClass('d-none').addClass('d-flex');
+            } else {
+                $('#fcdCombinedBar').addClass('d-none').removeClass('d-flex');
+            }
+        }
+
+        $(document).on('click', '.btnFcdCollectOne', function () {
+            var monthNo = parseInt($(this).data('month'));
+            openCollectPaymentModal([monthNo]);
+        });
+
+        $('#btnFcdCollectSelected').on('click', function () {
+            var pendingMonths = fcdMonths
+                .filter(function (m) { return fcdSelectedMonths.indexOf(m.monthNo) !== -1 && m.status !== 'Paid'; })
+                .map(function (m) { return m.monthNo; });
+            openCollectPaymentModal(pendingMonths);
+        });
+
+        $(document).on('click', '.btnFcdRemind', function () {
+            var monthNo = parseInt($(this).data('month'));
+            var m = fcdMonths.find(function (x) { return x.monthNo === monthNo; });
+            alert('Reminder sent for ' + (m ? m.monthName : '') + ' (dummy — wire this to your notification/SMS API).');
+        });
+
+        // ---------------------------------------------------------
+        // COLLECT PAYMENT MODAL
+        // ---------------------------------------------------------
+        var cpActiveMonths = [];
+        var cpDiscountAmount = 0;
+        var cpDiscountAuthorizerId = '';
+        var cpAuthorizersLoaded = false;
+        // Months (selected in the collect modal) where the counter removed
+        // transport because the student did not use it that month.
+        var cpTransportExemptMonths = [];
+
+        // ---------------------------------------------------------
+        // Head-wise collection: every fee head of the selected months has its
+        // own amount box, so the parent can pay e.g. Rs 1,000 of tuition now
+        // and leave the Rs 500 transport for the next visit.
+        // ---------------------------------------------------------
+        function cpAllocationTotal() {
+            var total = 0;
+            $('#cpMonthsSummary .cp-alloc').each(function () {
+                if (this.disabled) return;
+                total += parseFloat($(this).val()) || 0;
+            });
+            return Math.round(total * 100) / 100;
+        }
+
+        function cpCollectAllocations() {
+            var list = [];
+            $('#cpMonthsSummary .cp-alloc').each(function () {
+                if (this.disabled) return;
+                var amt = parseFloat($(this).val());
+                if (!amt || amt <= 0) return;
+                list.push({
+                    MonthId: parseInt($(this).data('month')),
+                    FeeTypeId: parseInt($(this).data('feetypeid')),
+                    Amount: amt
+                });
+            });
+            return list;
+        }
+
+        function loadCpDiscountAuthorizers() {
+            if (cpAuthorizersLoaded) return;
+            $.getJSON('/FeesManagement/GetDiscountAuthorizers', function (res) {
+                var s = '<option value="">Select the admin who approved this discount</option>';
+                (res && res.data ? res.data : []).forEach(function (u) {
+                    s += '<option value="' + u.id + '">' + u.name + '</option>';
+                });
+                $('#cpDiscountAuthorizedBy').html(s);
+                cpAuthorizersLoaded = true;
+            });
+        }
+
+        // A discount reduces what is collectible. Spread it across the head
+        // amount boxes so the parent only pays the remaining balance.
+        function cpApplyDiscountToInputs(gross) {
+            var net = Math.max(0, gross - cpDiscountAmount);
+            var factor = gross > 0 ? (net / gross) : 0;
+            var inputs = $('#cpMonthsSummary .cp-alloc').filter(function () { return !this.disabled; });
+            inputs.each(function (i) {
+                var bal = parseFloat($(this).attr('max')) || 0;
+                var val = (i === inputs.length - 1)
+                    ? Math.round((net - inputs.slice(0, i).toArray().reduce(function (s, el) {
+                        return s + (parseFloat($(el).val()) || 0); }, 0)) * 100) / 100
+                    : Math.round(bal * factor * 100) / 100;
+                if (val < 0) val = 0;
+                $(this).val(val);
+            });
+        }
+
+        function getTransportAmount(m) {
+            var total = 0;
+            (m.feeTypes || []).forEach(function (ft) {
+                if (ft && ft.feeTypeName && /transport/i.test(ft.feeTypeName)) {
+                    total += Number(ft.amount) || 0;
+                }
+            });
+            return total;
+        }
+
+        // Month total after the temporary transport opt-out (used on the receipt).
+        function effectiveMonthFees(m) {
+            var total = Number(m.totalFees) || 0;
+            if (!m.transportExempt && cpTransportExemptMonths.indexOf(m.monthNo) !== -1) {
+                total -= getTransportAmount(m);
+            }
+            return Math.max(0, total);
+        }
+
+        // Due for a month after the temporary transport opt-out.
+        function cpMonthDue(m) {
+            var due = Number(m.totalDue) || 0;
+            if (!m.transportExempt && cpTransportExemptMonths.indexOf(m.monthNo) !== -1) {
+                due -= getTransportAmount(m);
+            }
+            return Math.max(0, due);
+        }
+
+        // Recompute Month Fees / Balance / Total to Collect from the month rows,
+        // the transport opt-outs and any discount already applied in this modal.
+        function recalcCollectPaymentTotals() {
+            var rows = fcdMonths.filter(function (m) { return cpActiveMonths.indexOf(m.monthNo) !== -1; });
+            var gross = rows.reduce(function (sum, m) { return sum + cpMonthDue(m); }, 0);
+            var net = Math.max(0, gross - cpDiscountAmount);
+            // What is actually being collected now (head amount boxes).
+            var collecting = cpAllocationTotal();
+
+            $('#cpMonthFees').text(gross.toLocaleString());
+            $('#cpBalance').text(net.toLocaleString());
+            $('#cpTotalToCollect').text(collecting.toLocaleString());
+            $('#cpFooterAmount').text(collecting.toLocaleString());
+
+            if (cpDiscountAmount > 0) {
+                $('#cpDiscountRow').show();
+                $('#cpDiscountApplied').text(cpDiscountAmount.toLocaleString());
+                $('#btnCpAddDiscount').text('💰 Discount Applied (₹' + cpDiscountAmount.toLocaleString() + ')');
+            }
+        }
+
+        // Builds the fee-type-wise breakdown HTML for a list of month
+        // objects. Each month renders its name once, then one line per
+        // fee type (e.g. "Tuition Fee  ₹3,000"). Falls back to a plain
+        // "Month Fees" line if a month has no feeTypes[] (e.g. older
+        // students / older sessions saved before the breakdown existed).
+        function buildFeeTypeBreakdownHtml(rows) {
+            return rows.map(function (m) {
+                var lines;
+                if (m.feeTypes && m.feeTypes.length > 0) {
+                    lines = m.feeTypes.map(function (ft) {
+                        var isTransport = ft.feeTypeName && /transport/i.test(ft.feeTypeName);
+                        var paid = Number(ft.paidAmount) || 0;
+                        var balance = Math.max(0, (Number(ft.amount) || 0) - paid);
+                        var paidHint = paid > 0
+                            ? ' <span class="text-success" style="font-size:0.75rem;">(paid ₹' + paid.toLocaleString() + ')</span>'
+                            : '';
+
+                        // Amount box: the counter can collect less than the head's
+                        // balance (e.g. ₹1,000 of the ₹1,500 tuition).
+                        var amountBox = '<input type="number" min="0" step="1" class="form-control form-control-sm cp-alloc"' +
+                            ' style="width:110px;text-align:right;"' +
+                            ' data-month="' + m.monthNo + '" data-feetypeid="' + ft.feeTypeId + '"' +
+                            ' max="' + balance + '" value="' + balance + '"' +
+                            (isTransport && cpTransportExemptMonths.indexOf(m.monthNo) !== -1 ? ' disabled' : '') + ' />';
+
+                        // A student who has transport can be marked "not used"
+                        // for this month. The fee is then removed and recorded.
+                        if (isTransport && !m.transportExempt) {
+                            var checked = cpTransportExemptMonths.indexOf(m.monthNo) !== -1 ? ' checked' : '';
+                            return '<div class="d-flex justify-content-between align-items-center small ps-2 gap-2">' +
+                                   '<span class="text-muted d-flex align-items-center gap-1">' +
+                                   '<input type="checkbox" class="form-check-input cp-transport-exempt"' +
+                                   ' data-month="' + m.monthNo + '" data-amount="' + ft.amount + '"' + checked + ' />' +
+                                   ft.feeTypeName + paidHint + ' <span class="text-danger" style="font-size:0.75rem;">(not used — remove)</span>' +
+                                   '</span>' +
+                                   '<span class="d-flex align-items-center gap-1">' + amountBox + '</span>' +
+                                   '</div>';
+                        }
+
+                        return '<div class="d-flex justify-content-between align-items-center small ps-2 gap-2">' +
+                               '<span class="text-muted">' + ft.feeTypeName + paidHint + '</span>' +
+                               '<span class="d-flex align-items-center gap-1">' +
+                               '<span class="text-muted" style="font-size:0.75rem;">of ₹' + Number(ft.amount).toLocaleString() + '</span>' +
+                               amountBox +
+                               '</span>' +
+                               '</div>';
+                    }).join('');
+
+                    if (m.transportExempt) {
+                        lines += '<div class="small ps-2 text-success">Transport removed for this month.</div>';
+                    }
+                } else {
+                    lines = '<div class="d-flex justify-content-between align-items-center small ps-2 gap-2">' +
+                            '<span class="text-muted">Month Fees</span>' +
+                            '<span class="d-flex align-items-center gap-1">' +
+                            '<span class="text-muted" style="font-size:0.75rem;">of ₹' + Number(m.totalDue).toLocaleString() + '</span>' +
+                            '<input type="number" min="0" step="1" class="form-control form-control-sm cp-alloc"' +
+                            ' style="width:110px;text-align:right;"' +
+                            ' data-month="' + m.monthNo + '" data-feetypeid="0"' +
+                            ' max="' + Number(m.totalDue) + '" value="' + Number(m.totalDue) + '" />' +
+                            '</span>' +
+                            '</div>';
+                }
+
+                return '<div class="mb-2">' +
+                       '<div class="d-flex justify-content-between fw-bold small">' +
+                       '<span>' + m.monthName + '</span>' +
+                       '<span>₹' + cpMonthDue(m).toLocaleString() + '</span>' +
+                       '</div>' +
+                       lines +
+                       '</div>';
+            }).join('');
+        }
+
+        function openCollectPaymentModal(monthNos) {
+            cpActiveMonths = monthNos;
+            cpDiscountAmount = 0;
+            cpDiscountAuthorizerId = '';
+            cpTransportExemptMonths = [];
+            $('#cpDiscountRow').hide();
+            $('#cpDiscountExpanded').addClass('d-none');
+            $('#cpDiscountCollapsed').removeClass('d-none');
+            $('#btnCpAddDiscount').text('💰 Add Discount');
+            $('#cpDiscountAmount').val(0);
+            $('#cpDiscountAuthorizedBy').val('');
+            loadCpDiscountAuthorizers();
+
+            var rows = fcdMonths.filter(function (m) { return monthNos.indexOf(m.monthNo) !== -1; });
+            var monthLabel = rows.map(function (m) { return m.monthName; }).join(', ');
+
+            $('#cpModalTitle').text('Collect Payment — ' + monthLabel);
+
+            // CHANGED: fee-type-wise breakdown instead of one flat line per month
+            $('#cpMonthsSummary').html(buildFeeTypeBreakdownHtml(rows));
+
+            recalcCollectPaymentTotals();
+            $('#cpRemarks').val('');
+            $('#cpPaymentMethod').val('Cash');
+
+            var modal = new bootstrap.Modal(document.getElementById('collectPaymentModal'));
+            modal.show();
+        }
+
+        // ---- Add Discount logic ----
+        $('#btnCpAddDiscount').on('click', function () {
+            $('#cpDiscountCollapsed').addClass('d-none');
+            $('#cpDiscountExpanded').removeClass('d-none');
+        });
+
+        $('#btnCpDiscountCancel').on('click', function () {
+            $('#cpDiscountExpanded').addClass('d-none');
+            $('#cpDiscountCollapsed').removeClass('d-none');
+            $('#cpDiscountAmount').val(0);
+        });
+
+        // Transport "not used this month" checkbox inside the collect modal.
+        $(document).on('change', '.cp-transport-exempt', function () {
+            var monthNo = parseInt($(this).data('month'));
+            if (isNaN(monthNo)) return;
+
+            var idx = cpTransportExemptMonths.indexOf(monthNo);
+            if (this.checked && idx === -1) cpTransportExemptMonths.push(monthNo);
+            if (!this.checked && idx !== -1) cpTransportExemptMonths.splice(idx, 1);
+
+            recalcCollectPaymentTotals();
+
+            // Refresh the month header totals in the summary list.
+            var rows = fcdMonths.filter(function (m) { return cpActiveMonths.indexOf(m.monthNo) !== -1; });
+            $('#cpMonthsSummary').html(buildFeeTypeBreakdownHtml(rows));
+            recalcCollectPaymentTotals();
+        });
+
+        // Editing a head amount immediately updates "Total to Collect".
+        $(document).on('input change', '.cp-alloc', function () {
+            recalcCollectPaymentTotals();
+        });
+
+        $('#btnCpDiscountSave').on('click', function () {
+            var val = parseFloat($('#cpDiscountAmount').val()) || 0;
+            var monthFees = parseFloat($('#cpMonthFees').text().replace(/,/g, '')) || 0;
+
+            if (val < 0) { alert('Discount cannot be negative.'); return; }
+            if (val > monthFees) { alert('Discount cannot be greater than Month Fees.'); return; }
+
+            // Every discount must name the admin who authorized it (shown in reports).
+            if (val > 0) {
+                cpDiscountAuthorizerId = $('#cpDiscountAuthorizedBy').val();
+                if (!cpDiscountAuthorizerId) {
+                    alert('Please select who authorized this discount.');
+                    return;
+                }
+            }
+
+            cpDiscountAmount = val;
+            cpApplyDiscountToInputs(monthFees);
+            recalcCollectPaymentTotals();
+            if (cpDiscountAmount <= 0) {
+                $('#cpDiscountRow').hide();
+                $('#btnCpAddDiscount').text('💰 Add Discount');
+            }
+
+            $('#cpDiscountExpanded').addClass('d-none');
+            $('#cpDiscountCollapsed').removeClass('d-none');
+        });
+
+        // ---- Confirm & Collect ----
+        $('#btnConfirmCollect').on('click', function () {
+            var rows = fcdMonths.filter(function (m) { return cpActiveMonths.indexOf(m.monthNo) !== -1; });
+            var totalToCollect = cpAllocationTotal();
+
+            // Only send head-wise amounts when every selected month exposes its
+            // fee heads. Otherwise fall back to the legacy "collect full month".
+            var hasFallbackHead = $('#cpMonthsSummary .cp-alloc').filter(function () {
+                return String($(this).data('feetypeid')) === '0';
+            }).length > 0;
+            var allocations = hasFallbackHead ? null : cpCollectAllocations();
+            if (allocations && allocations.length === 0) allocations = null;
+
+            if (totalToCollect <= 0) {
+                alert('Enter the amount being collected for at least one fee head.');
+                return;
+            }
+
+            var authorizerName = $('#cpDiscountAuthorizedBy option:selected').text() || '';
+            var monthsLabel = rows.map(function (m) { return m.monthName; }).join(', ');
+
+            var payload = {
+                StudentId: fcdCurrentStudentId,
+                SessionId: $('#ddlFeesCollectionSession').val(),
+                MonthNos: cpActiveMonths,
+                PaymentMethod: $('#cpPaymentMethod').val(),
+                Remarks: $('#cpRemarks').val(),
+                DiscountAmount: cpDiscountAmount,
+                DiscountAuthorizedById: cpDiscountAuthorizerId,
+                DiscountAuthorizedBy: authorizerName,
+                DiscountMonthsLabel: monthsLabel,
+                SkipTransportMonths: cpTransportExemptMonths,
+                TotalAmount: totalToCollect,
+                Allocations: allocations
+            };
+
+            // Collected amount per (month, head) for the printed receipt.
+            var collectedMap = {};
+            (allocations || []).forEach(function (a) {
+                collectedMap[a.MonthId + '|' + a.FeeTypeId] = (collectedMap[a.MonthId + '|' + a.FeeTypeId] || 0) + Number(a.Amount || 0);
+            });
+
+            $.ajax({
+                url: '/FeesManagement/CollectFeesCollectionPayment',
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                data: JSON.stringify(payload),
+                success: function (res) {
+                    if (res.success) {
+                        bootstrap.Modal.getInstance(document.getElementById('collectPaymentModal')).hide();
+
+                        var monthLabel = rows.map(function (m) { return m.monthName; }).join(', ');
+
+                        $('#psAmount').text(totalToCollect.toLocaleString());
+                        $('#psMonthLabel').text(monthLabel + ' · ' + (getCookie('SelectedSessionName') || 'Current Session'));
+                        $('#psStudentName').text($('#fcdName').text());
+                        $('#psAdmission').text($('#fcdAdmission').text());
+                        var sectionText = $('#fcdSection').text();
+                        $('#psClass').text($('#fcdClass').text() + (sectionText && sectionText !== '-' ? ' - ' + sectionText : ''));
+                        $('#psDate').text(new Date().toLocaleDateString('en-GB'));
+                        $('#psMethod').text($('#cpPaymentMethod').val());
+
+                        // CHANGED: receipt breakdown now shows fee-type-wise lines
+                        // per month (Tuition/Transport/etc.) instead of a single
+                        // hardcoded "Tuition Fees" line, with balance-remaining = ₹0
+                        // since these months are now fully paid.
+                        var breakdownHtml = rows.map(function (m) {
+                            var transportOff = !m.transportExempt && cpTransportExemptMonths.indexOf(m.monthNo) !== -1;
+                            var feeTypeLines;
+                            var monthCollected = 0, monthBalance = 0;
+
+                            if (m.feeTypes && m.feeTypes.length > 0) {
+                                feeTypeLines = m.feeTypes.map(function (ft) {
+                                    if (transportOff && ft.feeTypeName && /transport/i.test(ft.feeTypeName)) {
+                                        return '<div class="d-flex justify-content-between ps-fee-line">' +
+                                               '<span class="text-muted">' + ft.feeTypeName + ' (not used this month)</span><span>₹0</span>' +
+                                               '</div>';
+                                    }
+
+                                    var headBalance = Math.max(0, (Number(ft.amount) || 0) - (Number(ft.paidAmount) || 0));
+                                    var got = collectedMap[m.monthNo + '|' + ft.feeTypeId];
+                                    var collected = (got === undefined) ? Number(ft.amount) : got;
+                                    monthCollected += collected;
+                                    monthBalance += Math.max(0, headBalance - collected);
+
+                                    var note = collected < headBalance
+                                        ? ' <span class="text-danger" style="font-size:0.75rem;">(balance ₹' + Math.round(headBalance - collected).toLocaleString() + ')</span>'
+                                        : '';
+                                    return '<div class="d-flex justify-content-between ps-fee-line">' +
+                                           '<span class="text-muted">' + ft.feeTypeName + note + '</span><span>₹' + Number(collected).toLocaleString() + '</span>' +
+                                           '</div>';
+                                }).join('');
+                            } else {
+                                var monthDue = Number(m.totalDue) || Number(m.totalFees) || 0;
+                                var gotAll = collectedMap[m.monthNo + '|0'];
+                                monthCollected = (gotAll === undefined) ? monthDue : gotAll;
+                                monthBalance = Math.max(0, monthDue - monthCollected);
+                                feeTypeLines = '<div class="d-flex justify-content-between ps-fee-line">' +
+                                               '<span class="text-muted">Tuition Fees</span><span>₹' + Number(monthCollected).toLocaleString() + '</span>' +
+                                               '</div>';
+                            }
+
+                            return '<div class="ps-breakdown-item">' +
+                                   '<div class="d-flex justify-content-between align-items-center mb-1">' +
+                                   '<span class="ps-month-badge">' + m.monthName + '</span>' +
+                                   '<strong class="ps-month-total">₹' + Number(monthCollected).toLocaleString() + '</strong>' +
+                                   '</div>' +
+                                   feeTypeLines +
+                                   '<div class="d-flex justify-content-between ps-balance-row">' +
+                                   '<span>Balance remaining</span><span>₹' + Math.round(monthBalance).toLocaleString() + '</span>' +
+                                   '</div>' +
+                                   '</div>';
+                        }).join('');
+                        $('#psMonthBreakdown').html(breakdownHtml);
+
+                        // update in-memory month state (and make the transport
+                        // opt-out permanent for that month)
+                        fcdMonths.forEach(function (m) {
+                            if (cpActiveMonths.indexOf(m.monthNo) !== -1) {
+                                if (!m.transportExempt && cpTransportExemptMonths.indexOf(m.monthNo) !== -1) {
+                                    m.totalFees = effectiveMonthFees(m);
+                                    m.feeTypes = (m.feeTypes || []).filter(function (ft) {
+                                        return !(ft.feeTypeName && /transport/i.test(ft.feeTypeName));
+                                    });
+                                    m.transportExempt = true;
+                                }
+
+                                // Head-wise update: a partial collection leaves the
+                                // month PARTIAL and keeps the balance for the next visit.
+                                (m.feeTypes || []).forEach(function (ft) {
+                                    var got = collectedMap[m.monthNo + '|' + ft.feeTypeId];
+                                    var collected = (got === undefined) ? Number(ft.amount) : got;
+                                    ft.paidAmount = (Number(ft.paidAmount) || 0) + Number(collected || 0);
+                                    ft.balance = Math.max(0, (Number(ft.amount) || 0) - Number(ft.paidAmount || 0));
+                                });
+
+                                var newDue = (m.feeTypes && m.feeTypes.length > 0)
+                                    ? m.feeTypes.reduce(function (s, ft) { return s + (Number(ft.balance) || 0); }, 0)
+                                    : Math.max(0, (Number(m.totalDue) || 0) - Number(totalToCollect || 0));
+
+                                m.totalDue = newDue;
+                                m.paid = Math.max(0, Number(m.totalFees || 0) - newDue);
+                                m.status = newDue <= 0 ? 'Paid' : (m.paid > 0 ? 'Partial' : m.status);
+                            }
+                        });
+                        renderFcdChips();
+                        renderFcdMonthTable();
+
+                        // Recompute the summary cards (Total Annual Due / Total Paid / Total Due)
+                        // from the updated in-memory months so they reflect the collection
+                        // immediately — no page refresh needed. Matches the server calc:
+                        // annualDue = Σ totalFees, paid = Σ paid, balance = annualDue - paid.
+                        var newAnnualDue = fcdMonths.reduce(function (s, m) { return s + m.totalFees; }, 0);
+                        var newTotalPaid = fcdMonths.reduce(function (s, m) { return s + m.paid; }, 0);
+                        $('#fcdTotalDue').text('₹' + newAnnualDue.toLocaleString());
+                        $('#fcdTotalPaid').text('₹' + newTotalPaid.toLocaleString());
+                        $('#fcdTotalBalance').text('₹' + Math.max(0, newAnnualDue - newTotalPaid).toLocaleString());
+
+                        loadFeesCollectionList();
+
+                        var successModal = new bootstrap.Modal(document.getElementById('paymentSuccessModal'));
+                        successModal.show();
+                    } else {
+                        alert(res.message || 'Could not collect payment.');
+                    }
+                },
+                error: function () {
+                    alert('Error while collecting payment.');
+                }
+            });
+        });
+
+        // ---- Print Receipt ----
+        $('#btnPsPrint').on('click', function () {
+            printReceipt();
+        });
+
+        function printReceipt() {
+            var breakdown = $('#psMonthBreakdown').html();
+            var printHtml =
+                '<html><head><title>Receipt - ' + $('#psAdmission').text() + '</title>' +
+                '<style>' +
+                'body{font-family:Arial,sans-serif;padding:24px;color:#222;}' +
+                'h2{margin-bottom:4px;color:#20a15a;}' +
+                '.amount{font-size:1.8rem;font-weight:bold;color:#20a15a;margin:8px 0;}' +
+                '.info-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #ddd;}' +
+                '.ps-breakdown-item{border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px;margin-bottom:8px;}' +
+                '.ps-month-badge{display:inline-block;background:#ecfdf5;color:#059669;border:1px solid #a7f3d0;border-radius:20px;padding:2px 12px;font-size:12px;font-weight:bold;}' +
+                '.ps-month-total{font-size:14px;}' +
+                '.ps-fee-line{display:flex;justify-content:space-between;font-size:13px;padding:2px 0;}' +
+                '.ps-balance-row{display:flex;justify-content:space-between;font-size:12.5px;color:#dc2626;border-top:1px dashed #e2e8f0;margin-top:5px;padding-top:5px;}' +
+                '</style></head><body>' +
+                '<h2>Payment Receipt</h2>' +
+                '<div class="amount">₹' + $('#psAmount').text() + '</div>' +
+                '<div class="info-row"><span>Student Name</span><strong>' + $('#psStudentName').text() + '</strong></div>' +
+                '<div class="info-row"><span>Admission No.</span><strong>' + $('#psAdmission').text() + '</strong></div>' +
+                '<div class="info-row"><span>Class</span><strong>' + $('#psClass').text() + '</strong></div>' +
+                '<div class="info-row"><span>Payment Date</span><strong>' + $('#psDate').text() + '</strong></div>' +
+                '<div class="info-row"><span>Payment Method</span><strong>' + $('#psMethod').text() + '</strong></div>' +
+                '<div class="breakdown" style="margin-top:16px;">' + breakdown + '</div>' +
+                '</body></html>';
+
+            var printWindow = window.open('', '_blank', 'width=600,height=800');
+            printWindow.document.write(printHtml);
+            printWindow.document.close();
+            printWindow.onload = function () {
+                printWindow.focus();
+                printWindow.print();
+            };
+        }
+
+        // ---------------------------------------------------------
+        // PAYMENT HISTORY MODAL
+        // ---------------------------------------------------------
+        var phHistoryItems = [];
+        var phStudentInfo = {};
+
+        $('#btnFcdPaymentHistory').on('click', function () {
+            if (!fcdCurrentStudentId) return;
+
+            phStudentInfo = {
+                name: $('#fcdName').text(),
+                admission: $('#fcdAdmission').text(),
+                className: $('#fcdClass').text(),
+                section: $('#fcdSection').text()
+            };
+
+            $.getJSON('/FeesManagement/GetFeesCollectionPaymentHistory', {
+                studentId: fcdCurrentStudentId,
+                sessionId: $('#ddlFeesCollectionSession').val()
+            })
+                .done(function (resp) {
+                    if (!resp.success) {
+                        alert(resp.message || 'Could not load history.');
+                        return;
+                    }
+
+                    phHistoryItems = resp.data;
+                    var total = 0;
+                    var html = '';
+
+                    phHistoryItems.forEach(function (h) {
+                        total += h.amount;
+                        html += '<div class="d-flex justify-content-between align-items-center border-bottom py-2">' +
+                                '<div><strong>' + h.monthName + '</strong><br><span class="text-muted small">' + h.paymentDate + '</span></div>' +
+                                '<div><span class="badge bg-light text-dark border">' + h.paymentMethod + '</span></div>' +
+                                '<div class="fw-bold">₹' + Number(h.amount).toLocaleString() + '</div>' +
+                                '</div>';
+                    });
+
+                    $('#phCount').text(phHistoryItems.length);
+                    $('#phList').html(html);
+                    $('#phTotal').text(total.toLocaleString());
+
+                    var modal = new bootstrap.Modal(document.getElementById('paymentHistoryModal'));
+                    modal.show();
+                })
+                .fail(function () {
+                    alert('Error loading payment history.');
+                });
+        });
+
+        $('#btnPhPrint').on('click', function () {
+            printPaymentHistory();
+        });
+
+        function printPaymentHistory() {
+            var total = phHistoryItems.reduce(function (sum, h) { return sum + h.amount; }, 0);
+
+            var rowsHtml = phHistoryItems.map(function (h) {
+                return '<tr>' +
+                       '<td>' + h.monthName + '</td>' +
+                       '<td>' + h.paymentDate + '</td>' +
+                       '<td>' + h.paymentMethod + '</td>' +
+                       '<td style="text-align:right;">₹' + Number(h.amount).toLocaleString() + '</td>' +
+                       '</tr>';
+            }).join('');
+
+            var printHtml =
+                '<html><head><title>Payment History - ' + phStudentInfo.admission + '</title>' +
+                '<style>' +
+                'body{font-family:Arial,sans-serif;padding:24px;color:#222;}' +
+                'h2{margin-bottom:4px;} .meta{margin-bottom:16px;color:#555;}' +
+                'table{width:100%;border-collapse:collapse;margin-top:12px;}' +
+                'th,td{border:1px solid #ccc;padding:8px 10px;text-align:left;}' +
+                'th{background:#20252a;color:#fff;}' +
+                'tfoot td{font-weight:bold;background:#f4f4f4;}' +
+                '</style></head><body>' +
+                '<h2>Payment History</h2>' +
+                '<div class="meta"><div><strong>' + phStudentInfo.name + '</strong> (' + phStudentInfo.admission + ')</div>' +
+                '<div>Class ' + phStudentInfo.className + ' - ' + phStudentInfo.section + '</div></div>' +
+                '<table><thead><tr><th>Month</th><th>Date</th><th>Method</th><th style="text-align:right;">Amount</th></tr></thead>' +
+                '<tbody>' + rowsHtml + '</tbody>' +
+                '<tfoot><tr><td colspan="3">Total Collected</td><td style="text-align:right;">₹' + total.toLocaleString() + '</td></tr></tfoot>' +
+                '</table></body></html>';
+
+            var printWindow = window.open('', '_blank', 'width=800,height=900');
+            printWindow.document.write(printHtml);
+            printWindow.document.close();
+            printWindow.onload = function () {
+                printWindow.focus();
+                printWindow.print();
+            };
+        }
+    </script>
+}

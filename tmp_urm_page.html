@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <title>ERPSolutions | Role master</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" />
+    <meta name="author" />
+    <meta name="keywords" />
+
+    
+
+    <!-- ================== BEGIN core-css ================== -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet" />
+    <link href="/css/vendor.min.css?v=_De41yRCNcG5droUoPYNxwP7cpdCvkIn4mNTmWDS3Bs" rel="stylesheet" />
+    <link href="/css/default/app.min.css?v=uBbT99lCmjoihOIAaRqPIiISf7HawO6uCHx3WitF_VU" rel="stylesheet" />
+    <link href="/plugins/datatables.net-bs5/css/dataTables.bootstrap5.css?v=9LqrdzxpP7bz0d_JdMYDhRyqWpz203gffMISRz8VkY8" rel="stylesheet" />
+    <link href="/css/default/Common.css?v=C2Qb3vUnDDwJGMEakWp95NqhKEaBMJIBMlubZMCqjl0" rel="stylesheet" />
+    <link href="/css/default/responsive.css?v=04_v3EZFNscqsCeGaYM35EzDJlTEKoXtcI0eDBggxVU" rel="stylesheet" />
+    <style>
+        html {
+            height: 100%;
+            overflow: auto;
+            scroll-behavior: smooth;
+        }
+        body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-y: auto !important;
+            min-height: 100vh;
+        }
+        #app {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        #content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        /* Footer styling — the footer is rendered INSIDE #content, so it
+           automatically respects the sidebar offset in every state (expanded,
+           minified, mobile) and never slides underneath the fixed sidebar.
+           Neutralize the theme's full-bleed margin (margin:0 -30px -20px)
+           and keep the footer flush with the LEFT edge of the content column
+           so it connects seamlessly to the side bar menu (no left gap), while
+           the right corners stay rounded to match the content panels. */
+        .app-footer {
+            background: #212529;
+            color: #fff;
+            padding: 15px 20px;
+            text-align: center;
+            font-size: 13px;
+            border-top: none;
+            flex-shrink: 0;
+            margin: 12px 0 8px 0;
+            border-radius: 0 10px 10px 0;
+            width: 100%;
+        }
+        @media (max-width: 767.98px) {
+            .app-footer {
+                margin: 12px 8px 8px 8px;
+                width: auto;
+            }
+        }
+        .app-footer a {
+            color: #fff;
+            text-decoration: none;
+        }
+        .app-footer a:hover {
+            text-decoration: underline;
+        }
+        /* Ensure scrollbars are always visible when needed */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+    <!-- ================== END core-css ================== -->
+    
+</head>
+<body>
+
+  
+
+
+    <!-- BEGIN #app -->
+    <div id="app" class="app app-sidebar-fixed app-header-fixed">
+            <!-- BEGIN #header -->
+<div id="header" class="app-header ">
+    <!-- BEGIN navbar-header -->
+    <div class="navbar-header">
+        <a href="/" class="navbar-brand"><span class="navbar-logo"></span> <span><b>Nice Preparatory Public School</b></span></a>
+            <button type="button" class="navbar-mobile-toggler" data-toggle="app-sidebar-mobile">
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+    </div>
+    <!-- END navbar-header -->
+    </ul>
+    <!-- BEGIN header-nav -->
+    <div class="navbar-nav">
+        
+        <div class="navbar-item navbar-form position-relative" style="display:flex; align-items:center;">
+            <div class="navbar-item dropdown" style="margin-left:10px;">
+                <a href="#" class="navbar-link dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown" id="sessionDropdownBtn" style="white-space:nowrap;">
+                    <i class="fa fa-calendar-alt me-1"></i>
+                    <span class="d-flex flex-column align-items-start" style="line-height:1.15;">
+                        <span id="selectedSessionText" style="white-space:nowrap;">Loading...</span>
+                        <span id="sessionAccessBadge" class="badge bg-success mt-1" style="font-size:9px;line-height:1.15;position:static;display:none;">Current</span>
+                    </span>
+                    <b class="caret ms-1"></b>
+                </a>
+                <div class="dropdown-menu" id="sessionDropdownMenu" style="min-width:160px;">
+                    <a href="javascript:;" class="dropdown-item" style="color:#999;">Loading sessions...</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="navbar-item dropdown">
+            <a href="#" data-bs-toggle="dropdown" class="navbar-link dropdown-toggle icon">
+                <i class="fa fa-bell"></i>
+                <span class="badge" id="notificationBadge">0</span>
+            </a>
+            <div class="dropdown-menu media-list dropdown-menu-end" style="width: 360px;">
+                <div class="dropdown-header" id="notificationHeader">NOTIFICATIONS (0)</div>
+                <div id="notificationList" style="max-height: 320px; overflow-y: auto;">
+                    <div class="text-center w-300px py-3">No notification found</div>
+                </div>
+            </div>
+        </div>
+        <div class="navbar-item navbar-user dropdown">
+            <a href="#" class="navbar-link dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown">
+                <div class="image image-icon bg-gray-800 text-gray-600">
+                    <i class="fa fa-user"></i>
+                </div>
+                <span>
+                    <span class="d-none d-md-inline">buffytest@example.com</span>
+                    <b class="caret"></b>
+                </span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-end me-1">
+                <a class="dropdown-item d-flex align-items-center" href="/Identity/Account/Manage">Edit Profile</a>
+                    <a href="javascript:;" class="dropdown-item d-flex align-items-center" data-deleted-records="">
+                        <i class="fa fa-fw fa-trash-alt me-1 ms-n1"></i> Deleted Records
+                    </a>
+                <a href="javascript:;" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#schoolChangeModal">School Change</a>
+                <div class="dropdown-divider"></div>
+       
+                <form class="form-inline" method="post" action="/Identity/Account/Logout?returnUrl=%2FSetUp%2FUserRoleMaster%3Fpage%3D%252F">
+                    <button type="submit" class="dropdown-item"><i class="fa fa-fw fa-sign-out-alt me-1 ms-n1"></i> Log Out</button>
+                <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Oc6uSaeXc9Mmiq2xme9Ng8Cch8dc6VL5dRO1h2wledUHS5fKAoLVOnfOkInRLomQakTeYYroLtsXHxMLyYZY7xt1dH4M6F8-Qtve-3QXXNWLkQ2FT6DiS_yVMWEN-kupbFmWMZ5s16fpoLfj4ywLCPJDT6aCEI1egXGqfL4IGhApZXEzkAQ8cC0AQpPuYHCVA" /></form>
+
+            </div>
+        </div>
+
+
+
+
+    </div>
+    <!-- END header-nav -->
+    <!-- end header-nav -->
+</div>
+<!-- END #header -->
+<div class="modal fade" id="schoolChangeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Change School</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="list-group" id="schoolList"></ul>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="/lib/jquery/dist/jquery.min.js"></script>
+
+<script>
+    var userEmail = 'buffytest@example.com';
+    $(document).ready(function () {
+
+        $('#schoolChangeModal').on('shown.bs.modal', function () {
+            loadSchools();
+        });
+
+        // Vehicle document expiry notifications (topbar bell)
+        loadExpiryNotifications();
+        setInterval(loadExpiryNotifications, 5 * 60 * 1000);
+
+        // Dynamic session dropdown - loaded from SessionMaster table
+        function loadSessionDropdown() {
+            // First get the current (latest) session ID from backend
+            $.ajax({
+                type: 'GET',
+                url: '/CommonBinder/GetCurrentSession',
+                dataType: 'json',
+                success: function (sessionInfo) {
+                    var info = typeof sessionInfo === 'string' ? JSON.parse(sessionInfo) : sessionInfo;
+                    var currentSessionId = info.currentSessionId || 0;
+                    setCookie('CurrentSessionId', currentSessionId, 365);
+
+                    // Now load all sessions for the dropdown
+                    $.ajax({
+                        type: 'GET',
+                        url: '/CommonBinder/loadSchoolWiseSession',
+                        dataType: 'json',
+                        success: function (data) {
+                            var parsed = typeof data === 'string' ? JSON.parse(data) : data;
+                            if (!parsed || parsed.length === 0) {
+                                // This school has no sessions yet -> clear any session
+                                // cookie left over from another school so no foreign
+                                // data can load through it.
+                                setCookie('SelectedSessionId', '', -365);
+                                setCookie('SelectedSessionName', '', -365);
+                                $('#selectedSessionText').text('Select Session');
+                                return;
+                            }
+
+                            var savedSessionId = getCookie('SelectedSessionId');
+                            // If the saved session belongs to a DIFFERENT school (e.g. the
+                            // user switched school), drop it and fall back to this school's
+                            // own session - otherwise pages would keep loading the other
+                            // school's data.
+                            var savedSessionExists = false;
+                            for (var si = 0; si < parsed.length; si++) {
+                                if (String(parsed[si].SessionID) === String(savedSessionId)) {
+                                    savedSessionExists = true;
+                                    break;
+                                }
+                            }
+                            if (savedSessionId && !savedSessionExists) {
+                                setCookie('SelectedSessionId', '', -365);
+                                setCookie('SelectedSessionName', '', -365);
+                                savedSessionId = null;
+                            }
+                            var menuHtml = '';
+                            var defaultSelected = null;
+                            var firstNamed = null;
+
+                            for (var i = 0; i < parsed.length; i++) {
+                                var sid = parsed[i].SessionID;
+                                var sname = parsed[i].SessionName;
+                                if (!sname) continue;
+
+                                var isActive = (savedSessionId && String(savedSessionId) === String(sid));
+                                // When there is no saved session, pre-select the CURRENT
+                                // academic year (fetched above) instead of the first row -
+                                // otherwise a fresh login would start locked in an old
+                                // "Previous" session.
+                                var isDefaultCurrent = (!savedSessionId && currentSessionId && String(currentSessionId) === String(sid));
+                                if (isActive || isDefaultCurrent) {
+                                    defaultSelected = { id: sid, name: sname };
+                                }
+                                if (!savedSessionId && !defaultSelected && firstNamed === null) {
+                                    firstNamed = { id: sid, name: sname };
+                                }
+                                menuHtml += '<a href="javascript:;" class="dropdown-item session-item' + (isActive || isDefaultCurrent ? ' active' : '') + '" data-session-id="' + sid + '" data-session="' + sname + '">' + sname + '</a>';
+                            }
+
+                            // If nothing matched (no saved session and current id missing/absent
+                            // from the list), fall back to the first session in the list.
+                            if (!savedSessionId && !defaultSelected && firstNamed) {
+                                defaultSelected = firstNamed;
+                                $('#sessionDropdownMenu').find('.session-item').first().addClass('active');
+                            }
+
+                            $('#sessionDropdownMenu').html(menuHtml);
+
+                            if (defaultSelected) {
+                                $('#selectedSessionText').text(defaultSelected.name);
+                                setCookie('SelectedSessionId', defaultSelected.id, 365);
+                                setCookie('SelectedSessionName', defaultSelected.name, 365);
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
+        // Session access control: current session = full CRUD, previous = edit/delete only
+        function applySessionAccessControl() {
+            var selectedId = getCookie('SelectedSessionId');
+            var currentId = getCookie('CurrentSessionId');
+            if (!selectedId || !currentId) return;
+
+            var isCurrentSession = String(selectedId) === String(currentId);
+            var path = window.location.pathname.toLowerCase();
+
+            // ── Detect page type ──
+            var isDataPage = (path.indexOf('/enquiry') !== -1 || path.indexOf('/registration') !== -1 || path.indexOf('/studentmanagement') !== -1);
+            var isMasterPage = (path.indexOf('/setup/') !== -1 || path.indexOf('/feehead') !== -1 || path.indexOf('/feetype') !== -1 || path.indexOf('/feestructure') !== -1 || path.indexOf('/feestructuremapping') !== -1 || path.indexOf('/concessionpolicy') !== -1 || path.indexOf('/transport/') !== -1);
+
+            // ── Data page Add buttons ──
+            var addBtnSelectors = '#addSchool, #addEnquiry, #addReg, .btn-add-student, .btn-add-enquiry, .btn-add-registration';
+            // ── Common Master page Add/Save buttons ──
+            var masterSaveBtnSelectors = '#btnSave, #btnAdd, #ConbtnSave';
+            // ── Master page form container (to grey out) ──
+            var masterFormSelectors = '.panel-form, .card-body form, #form1';
+            // ── Edit/Delete icons on master listing tables ──
+            var masterEditDeleteSelectors = 'table .fa-pencil, table .fa-trash, table .fa-edit';
+
+            if (isCurrentSession) {
+                // ── FULL ACCESS ──
+                $(addBtnSelectors).show();
+                $(masterSaveBtnSelectors).show().prop('disabled', false);
+                $('button[type=submit]').prop('disabled', false);
+                $(masterFormSelectors).css('opacity', '1');
+                $(masterEditDeleteSelectors).css('opacity', '1').css('pointer-events', 'auto');
+                $('#sessionAccessBadge').text('Current').removeClass('bg-warning bg-danger').addClass('bg-success').show();
+                // Remove any previous session banner
+                $('#prevSessionBanner').remove();
+            } else {
+                // ── PREVIOUS SESSION ──
+                $(addBtnSelectors).hide();
+                $('#sessionAccessBadge').text('Previous').removeClass('bg-success bg-warning').addClass('bg-danger').show();
+
+                // Common Master pages: hide Add/Save buttons, grey out form, disable edit/delete
+                if (isMasterPage) {
+                    $(masterSaveBtnSelectors).hide();
+                    $(masterFormSelectors).css('opacity', '0.5');
+                    $(masterEditDeleteSelectors).css('opacity', '0.4').css('pointer-events', 'none');
+                    // Show info banner if not already present
+                    if ($('#prevSessionBanner').length === 0) {
+                        var banner = '<div id="prevSessionBanner" class="alert alert-warning d-flex align-items-center" role="alert" style="margin:10px 15px;padding:10px 15px;border-radius:6px;">'
+                            + '<i class="fa fa-exclamation-triangle me-2"></i>'
+                            + '<strong>Previous Session Active</strong>&nbsp;— You can only view data. Adding new records is disabled.'
+                            + '</div>';
+                        var target = $('h4.panel-title').first().parent().parent();
+                        if (target.length) { target.before(banner); }
+                        else { $('body').prepend(banner); }
+                    }
+                }
+
+                // Data pages: hide Add buttons (already done above)
+                // Block form submission for add forms
+                $('form[asp-action]').each(function() {
+                    var action = $(this).attr('asp-action');
+                    if (action && action.toLowerCase().indexOf('filter') === -1) {
+                        $(this).off('submit.sessionBlock').on('submit.sessionBlock', function(e) {
+                            e.preventDefault();
+                            swal('Restricted', 'You cannot add new records in a previous session. Only Edit and Delete are allowed.', 'warning');
+                            return false;
+                        });
+                    }
+                });
+            }
+        }
+
+        function setCookie(name, value, days) {
+            var d = new Date();
+            d.setTime(d.getTime() + (days * 24 * 60 * 60 * 1000));
+            document.cookie = name + '=' + value + ';expires=' + d.toUTCString() + ';path=/';
+        }
+
+        function getCookie(name) {
+            var v = document.cookie.match('(^|;) ?' + name + '=([^;]*)(;|$)');
+            return v ? v[2] : null;
+        }
+
+        // Load on page ready
+        loadSessionDropdown();
+        setTimeout(applySessionAccessControl, 1500);
+
+        // Session dropdown handler (delegated, fires for all current/future items)
+        $(document).on('click', '.session-item', function (e) {
+            e.preventDefault();
+            var sessionText = $(this).text();
+            var sessionId = $(this).data('session-id');
+            $('#selectedSessionText').text(sessionText);
+            $('.session-item').removeClass('active');
+            $(this).addClass('active');
+            setCookie('SelectedSessionId', sessionId, 365);
+            setCookie('SelectedSessionName', sessionText, 365);
+            location.reload();
+        });
+
+    });
+
+    function loadExpiryNotifications() {
+        $.getJSON('/Home/GetExpiryNotifications')
+            .done(function (data) {
+                var count = (data && data.count) ? data.count : 0;
+                $('#notificationBadge').text(count);
+                $('#notificationHeader').text('NOTIFICATIONS (' + count + ')');
+
+                var html = '';
+                if (!data || ((data.upcoming || []).length === 0 && (data.expired || []).length === 0)) {
+                    html = '<div class="text-center w-100 py-3">No notification found</div>';
+                } else {
+                    if (data.upcoming && data.upcoming.length) {
+                        html += '<div class="dropdown-header small text-uppercase" style="background:#f8f9fa;color:#b7791f;">Expiring Soon</div>';
+                        $.each(data.upcoming, function (i, n) {
+                            html += '<a class="dropdown-item d-flex align-items-start" href="' + n.url + '">' +
+                                '<div class="flex-1">' +
+                                '<div class="fw-bold" style="color:#b7791f;">' + n.title + '</div>' +
+                                '<div class="small text-muted">' + n.message + '</div>' +
+                                '</div></a>';
+                        });
+                    }
+                    if (data.expired && data.expired.length) {
+                        html += '<div class="dropdown-header small text-uppercase" style="background:#f8f9fa;color:#d9534f;">Expired</div>';
+                        $.each(data.expired, function (i, n) {
+                            html += '<a class="dropdown-item d-flex align-items-start" href="' + n.url + '">' +
+                                '<div class="flex-1">' +
+                                '<div class="fw-bold text-danger">' + n.title + '</div>' +
+                                '<div class="small text-muted">' + n.message + '</div>' +
+                                '</div></a>';
+                        });
+                    }
+                }
+                $('#notificationList').html(html);
+            })
+            .fail(function () { });
+    }
+    function loadSchools() {
+        $.ajax({
+            url: '/Home/GetSchools',
+            type: 'GET',
+            data: { userEmail: userEmail },
+            success: function (data) {
+                var html = '';
+
+                $.each(data, function (i, s) {
+                    html += `
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        ${s.schoolName}
+                        ${s.isActive ? '<span class="badge bg-success">Active</span>' : `<button class="btn btn-sm btn-primary"onclick="changeSchool(${s.schoolId})"> Activate</button>`}
+                    </li>`;
+                });
+
+                $('#schoolList').html(html);
+            }
+        });
+    }
+       
+     function changeSchool(schoolId) {
+        $.ajax({
+            url: '/Home/ChangeSchool',
+            type: 'POST',
+            data: {
+                schoolId: schoolId,
+                userEmail: userEmail
+            },
+            success: function () {
+                location.reload();
+            }
+        });
+    }
+    
+</script>
+
+
+
+
+            
+<!-- BEGIN #sidebar -->
+<div id="sidebar" class="app-sidebar ">
+    <div class="app-sidebar-content" data-scrollbar="true" data-height="100%">
+        <div class="menu">
+                <div class="menu-profile">
+                    <a href="javascript:;" class="menu-profile-link" data-toggle="app-sidebar-profile" data-target="#appSidebarProfileMenu">
+                        <div class="menu-profile-cover with-shadow"></div>
+                            <div class="menu-profile-image menu-profile-image-icon">
+                                <i class="fa fa-user"></i>
+                            </div>
+                        <div class="menu-profile-info">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1" style="font-size:0.75rem; line-height:1.35; word-break:break-word; overflow:visible; white-space:normal;">buffytest</div>
+                                <div class="menu-caret ms-auto"></div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="menu-item has-sub ">
+                    <a href="javascript:;" class="menu-link">
+                            <div class="menu-icon"><i class="fa fa-university"></i></div>
+                        <div class="menu-text">School Setup</div>
+                            <div class="menu-caret"></div>
+                    </a>
+
+                        <div class="menu-submenu">
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/SetUp/AcademicSessionMaster">
+                                        <div class="menu-text">Academic Session Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/SetUp/BoardMaster">
+                                        <div class="menu-text">Board Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/SetUp/ClassMaster">
+                                        <div class="menu-text">Class &amp; Section Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/SetUp/SchoolMaster">
+                                        <div class="menu-text">School Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/SetUp/StreamMaster">
+                                        <div class="menu-text">Stream Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Home/LoginHistory">
+                                        <div class="menu-text">Login History</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/ActivityLog">
+                                        <div class="menu-text">Activity Log</div>
+                                    </a>
+                                </div>
+                        </div>
+                </div>
+                <div class="menu-item has-sub ">
+                    <a href="javascript:;" class="menu-link">
+                            <div class="menu-icon"><i class="fa fa-folder"></i></div>
+                        <div class="menu-text">Common Masters</div>
+                            <div class="menu-caret"></div>
+                    </a>
+
+                        <div class="menu-submenu">
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Common/Category">
+                                        <div class="menu-text">Caste Category</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Common/Qualification">
+                                        <div class="menu-text">Qualification Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Common/Occupation">
+                                        <div class="menu-text">Occupation Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Common/Country">
+                                        <div class="menu-text">Country Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Common/State">
+                                        <div class="menu-text">State Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Common/City">
+                                        <div class="menu-text">City Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Common/TitleMaster">
+                                        <div class="menu-text">Title Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Common/ReligionMaster">
+                                        <div class="menu-text">Religion Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Common/HouseMaster">
+                                        <div class="menu-text">Student House Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Common/RolePermission">
+                                        <div class="menu-text">Role Permission</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Common/RoleMaster">
+                                        <div class="menu-text">Role Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Common/FeeDueReminder">
+                                        <div class="menu-text">Fee Due Reminder</div>
+                                    </a>
+                                </div>
+                        </div>
+                </div>
+                <div class="menu-item has-sub ">
+                    <a href="javascript:;" class="menu-link">
+                            <div class="menu-icon"><i class="fa fa-folder"></i></div>
+                        <div class="menu-text">Student Enquiry</div>
+                            <div class="menu-caret"></div>
+                    </a>
+
+                        <div class="menu-submenu">
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Enquiry/Enquiry">
+                                        <div class="menu-text">Enquiry Form</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Enquiry/EnqFollowupFilter">
+                                        <div class="menu-text">Enquiry FollowUp</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Enquiry/EnquiryDeleteLog">
+                                        <div class="menu-text">Deletion Log</div>
+                                    </a>
+                                </div>
+                        </div>
+                </div>
+                <div class="menu-item has-sub ">
+                    <a href="javascript:;" class="menu-link">
+                            <div class="menu-icon"><i class="fa fa-folder"></i></div>
+                        <div class="menu-text">Student Registration</div>
+                            <div class="menu-caret"></div>
+                    </a>
+
+                        <div class="menu-submenu">
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Registration">
+                                        <div class="menu-text">Registration Form</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Registration/RegFollowupFilter">
+                                        <div class="menu-text">Registration FollowUp</div>
+                                    </a>
+                                </div>
+                        </div>
+                </div>
+                <div class="menu-item has-sub ">
+                    <a href="javascript:;" class="menu-link">
+                            <div class="menu-icon"><i class="fa fa-folder"></i></div>
+                        <div class="menu-text">Student Management</div>
+                            <div class="menu-caret"></div>
+                    </a>
+
+                        <div class="menu-submenu">
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/StudentManagement/StudentDetail">
+                                        <div class="menu-text">Student Detail</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/ActivityLog/InactiveApprovals">
+                                        <div class="menu-text">Inactive Approvals</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/StudentManagement/RTEApprovals">
+                                        <div class="menu-text">RTE Approvals</div>
+                                    </a>
+                                </div>
+                        </div>
+                </div>
+                <div class="menu-item has-sub ">
+                    <a href="javascript:;" class="menu-link">
+                            <div class="menu-icon"><i class="fa fa-folder"></i></div>
+                        <div class="menu-text">Transport</div>
+                            <div class="menu-caret"></div>
+                    </a>
+
+                        <div class="menu-submenu">
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Transport/Route">
+                                        <div class="menu-text">Route Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Transport/Vehicle">
+                                        <div class="menu-text">Vehicle Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Transport/PickupPoint">
+                                        <div class="menu-text">Pickup Point Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Transport/DraftVehicles">
+                                        <div class="menu-text">Draft Vehicles</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Transport/KmRate">
+                                        <div class="menu-text">Per Km Charges</div>
+                                    </a>
+                                </div>
+                        </div>
+                </div>
+                <div class="menu-item has-sub ">
+                    <a href="javascript:;" class="menu-link">
+                            <div class="menu-icon"><i class="fa fa-wallet"></i></div>
+                        <div class="menu-text">Fees Management</div>
+                            <div class="menu-caret"></div>
+                    </a>
+
+                        <div class="menu-submenu">
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/FeesManagement/FeeHead">
+                                        <div class="menu-text">Fee Type</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/FeesManagement/FeeType">
+                                        <div class="menu-text">Add Fees</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/FeesManagement/FeesCollection">
+                                        <div class="menu-text">Fees Collection</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/FeesManagement/DuesFees">
+                                        <div class="menu-text">Dues Fees</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/FeesManagement/FeesReport">
+                                        <div class="menu-text">Fees Report</div>
+                                    </a>
+                                </div>
+                        </div>
+                </div>
+                <div class="menu-item has-sub ">
+                    <a href="javascript:;" class="menu-link">
+                            <div class="menu-icon"><i class="fa fa-calendar-alt"></i></div>
+                        <div class="menu-text">Leave Management</div>
+                            <div class="menu-caret"></div>
+                    </a>
+
+                        <div class="menu-submenu">
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/LeaveManagement/Holidays">
+                                        <div class="menu-text">Holiday Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/LeaveManagement/LeaveTypes">
+                                        <div class="menu-text">Leave Types</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/LeaveManagement">
+                                        <div class="menu-text">Staff Leaves</div>
+                                    </a>
+                                </div>
+                        </div>
+                </div>
+                <div class="menu-item has-sub active">
+                    <a href="javascript:;" class="menu-link">
+                            <div class="menu-icon"><i class="fa fa-user-cog"></i></div>
+                        <div class="menu-text">User Setup</div>
+                            <div class="menu-caret"></div>
+                    </a>
+
+                        <div class="menu-submenu">
+                                <div class="menu-item active">
+                                    <a class="menu-link" href="/SetUp/UserRoleMaster">
+                                        <div class="menu-text">User Role Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/SetUp/SchoolUser">
+                                        <div class="menu-text">School User</div>
+                                    </a>
+                                </div>
+                        </div>
+                </div>
+
+            <!-- BEGIN minify-button -->
+            <div class="menu-item d-flex">
+                <a href="javascript:;" class="app-sidebar-minify-btn ms-auto" data-toggle="app-sidebar-minify"><i class="fa fa-angle-double-left"></i></a>
+            </div>
+            <!-- END minify-button -->
+        </div>
+    </div>
+</div>
+<div class="app-sidebar-bg"></div>
+<div class="app-sidebar-mobile-backdrop"><a href="#" data-dismiss="app-sidebar-mobile" class="stretched-link"></a></div>
+<!-- END #sidebar -->
+
+
+
+            <div id="content" class="app-content" >
+                <div id="preloader" style="display:none;">
+                    <div class="waviy">
+                        <span style="--i:1">L</span>
+                        <span style="--i:2">o</span>
+                        <span style="--i:3">a</span>
+                        <span style="--i:4">d</span>
+                        <span style="--i:5">i</span>
+                        <span style="--i:6">n</span>
+                        <span style="--i:7">g</span>
+                        <span style="--i:8">.</span>
+                        <span style="--i:9">.</span>
+                        <span style="--i:10">.</span>
+                    </div>
+                </div>
+
+                <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+    <strong id="ptag"> </strong>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">User Role Master</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+
+
+    </div>
+    <div class="widget-body  panel-body">
+        <form method="post" action="/SetUp/UserRoleMaster">
+
+            <div class="row">
+                <h6 style="color:red">Please enter all mandatory fields</h6>
+                <div class="col col-6">
+                    <input type="hidden" name="userID" id="hdnUserID" />
+
+                    <label class="form-label" for="UserDropdown">User</label><span style="color:red">*</span>
+                    <select id="UserDropdown" class="form-select">
+                        <option value="-1">Select User</option>
+                    </select>
+                </div>
+
+                <div class="col col-6">
+                    <input type="hidden" name="roleID" id="hdnRoleId" />
+                    <label class="form-label" for="ddlRoleID">Roles</label><span style="color:red">*</span>
+                    <select id="ddlRoleID" class="multiple-select2 form-select" multiple>
+                        <!-- Multi-select dropdown -->
+                    </select>
+                </div>
+
+            </div>
+                <div class="row">
+                    <div class="col col-6">
+                        <label class="form-label" for="txtEmailID">Registered Email ID (Login Email)</label>
+                        <input type="email" class="form-control" id="txtEmailID" name="emailID" placeholder="Leave blank to keep current email" autocomplete="off" />
+                        <small class="text-muted">
+                            Admin only: to change a user's registered email id, select the user, enter the new email and save.
+                            This works for every account - other administrator accounts included. The user logs in with the new
+                            email id (same password).
+                        </small>
+                    </div>
+                </div>
+            <br />
+            <footer>
+                <div class="row">
+
+                    <div class="col-sm-12">
+                        <center>
+                            <button class="btn btn-primary" id="btnSave" type="submit" value="Save" name="FormCommand">
+                                <i class="fa fa-save"></i>
+                                Save
+                            </button>
+                            <button class="btn btn-default float-right" type="reset" value="reset">
+                                Clear
+                            </button>
+                        </center>
+
+
+                    </div>
+                </div>
+            </footer>
+
+
+        <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Oc6uSaeXc9Mmiq2xme9Ng8Cch8dc6VL5dRO1h2wledUHS5fKAoLVOnfOkInRLomQakTeYYroLtsXHxMLyYZY7xt1dH4M6F8-Qtve-3QXXNWLkQ2FT6DiS_yVMWEN-kupbFmWMZ5s16fpoLfj4ywLCPJDT6aCEI1egXGqfL4IGhApZXEzkAQ8cC0AQpPuYHCVA" /></form>
+    </div>
+
+</div>
+
+
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">School Details</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-default" data-toggle="panel-expand"><i class="fa fa-expand"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload"><i class="fa fa-redo"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+
+
+
+    </div>
+    <div class="panel-body">
+
+        <div class="table-responsive">
+            <table class="table table-hover" id=UserRoleMasterDetails>
+                <thead>
+                    <tr>
+                        <th>User Name</th>
+                        <th>User EmailID</th>
+                        <th>Role Name</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tbData"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="/lib/jquery/dist/jquery.min.js"></script>
+<link href="/plugins/select2/dist/css/select2.min.css" rel="stylesheet" />
+<script src="/plugins/select2/dist/js/select2.min.js"></script>
+
+
+<script src="/plugins/parsleyjs/dist/parsley.min.js"></script>
+<script src="/js/Scripts/SetUp.js"></script>
+
+<script>
+    $(document).ready(function() {
+          if (typeof $.fn.select2 === 'undefined') {
+            $.getScript('/plugins/select2/dist/js/select2.min.js', function () {
+                $(".multiple-select2").select2({
+                    placeholder: "Select a role id"
+                });
+            });
+        } else {
+            $(".multiple-select2").select2({
+                placeholder: "Select a role id"
+            });
+        }
+       LoadUsers();
+       AllRoleListUser();
+       loadUserRoleMaster();
+
+       // Optional: Load roles on user selection (for update case)
+    $("#UserDropdown").change(function () {
+        let userId = $(this).val();
+        if (userId !== "-1") {
+            LoadUserRoles(userId); // Preselect roles for the selected user
+        }
+    });
+
+    // $("#saveBtn").click(function () {
+    //     SaveUserRoles();
+    // });       $('#btnSave').on('click', function (e) {
+        const userId = $("#UserDropdown").val();
+    const roleIds = $("#ddlRoleID").val();
+    const emailID = $("#txtEmailID").val();
+
+    if (userId === "-1" || (!roleIds.length && !emailID)) {
+        alert("Please select a user, and roles and/or a new email id.");
+        e.preventDefault(); // ❌ prevent submit
+            return;
+    }
+
+     
+
+        // ✅ Set hidden field values
+        $('#hdnRoleId').val(roleIds);
+        $('#hdnUserID').val(userId);
+
+        // ✅ Form will now submit normally
+        // Do NOT call e.preventDefault() here
+    });
+       $(function() {
+            setTimeout(function() {
+                $('.TEXTMESAGE').fadeOut('fast');
+            }, 2000); // <-- time in milliseconds
+
+        });
+    })
+</script>
+
+                <!-- Footer: rendered INSIDE the content column so it always
+                     respects the sidebar offset (expanded / minified / mobile)
+                     and never slides underneath the fixed sidebar menu. -->
+                <footer class="app-footer">
+                    <div class="container-fluid">
+                        <div class="row">
+                            <div class="col-12 text-center">
+                                &copy; 2026 - Nice Preparatory Public School. All rights reserved.
+                            </div>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+       
+
+        
+    </div>
+    <!-- END #app -->
+    <!-- ================== BEGIN core-js ================== -->
+    <script>
+        // Measure the REAL fixed-header height and publish it as a CSS variable.
+        // The theme reserves a hard-coded 50px for .app-header-fixed, but this app's
+        // header (two-line session picker) is taller, so responsive.css reserves
+        // var(--app-header-h) + 2px instead. Re-measures on resize and after fonts
+        // load so the reservation always matches the visible header.
+        (function () {
+            function measureHeader() {
+                var h = document.getElementById('header');
+                if (!h) return;
+                var height = Math.round(h.getBoundingClientRect().height);
+                if (height > 0) {
+                    document.documentElement.style.setProperty('--app-header-h', height + 'px');
+                }
+            }
+            document.addEventListener('DOMContentLoaded', measureHeader);
+            window.addEventListener('load', measureHeader);
+            window.addEventListener('resize', measureHeader);
+            if (document.fonts && document.fonts.ready) { document.fonts.ready.then(measureHeader); }
+        })();
+    </script>
+    <script src="/lib/jquery/dist/jquery.min.js?v=o88AwQnZB-VDvE9tvIXrMQaPlFFSUTR-nldQm1LuPXQ"></script>
+    <script src="/js/vendor.min.js?v=kmmXBT_AZKkDDzEHTRLBL4KPnIgLDnldU_oG9iWe_xU"></script>
+    <script src="/js/app.min.js?v=8O4hdhIkW7gcZrLDdjHlN-IjORwsFLzbqgObs47ifZM"></script>
+    <script src="/js/Scripts/SetUp.js?v=srsnVFoZMjStd95H_3B-SoTvzV3P4okdMUqezg1ywFk"></script>
+    <script src="/plugins/datatables.net/js/jquery.dataTables.min.js?v=hMOOju_zavxcwBsZt0hWn5kBaKk6QOfAKiAUgCJvUi0"></script>
+    <script src="/plugins/datatables.net-bs5/js/dataTables.bootstrap5.js?v=EJU3ep3zEnIJG3defPTDCYT-VuEay23sA7pDISNW9eM"></script>
+    <script src="/plugins/parsleyjs/dist/parsley.min.js?v=pEdn_pJ2tyT37axbEIPkyUUfuG1yXR0-YV-h-jphem4"></script>
+    <script src="/js/Scripts/loader.js?v=ZV3RnKjf7n4ahgyNhD6rZscXi7VyLuYK7r-FSRH2aeo"></script>
+    <!-- Offline save/sync UX layer: banner, pending rows in listings, sync notifications.
+         Skipped for anonymous users (login/register pages) and Identity-area pages — the
+         offline queue only applies to authenticated ERP data-entry forms, so the plug
+         banner must never appear on the login screen. -->
+        <script src="/js/Scripts/OfflineSync.js?v=VOsmWdMJVfqspgTq_Kn6MALKbUD2HItoy-CknMj-hno"></script>
+        <!-- Deleted records viewer: shared by every page that has a
+             "Deleted records" button. Nothing is hard deleted, so the admin can
+             always open the archived rows with the reason and the permission. -->
+        <script src="/js/Scripts/DeletedRecords.js?v=1akHxmZj03DXsePXXPOWP1bboCbSoWJcNXvyb60suws"></script>
+
+    <!-- ================== END core-js ================== -->
+    
+    <script>
+
+        $(document).ready(function() {
+            // ---- Desktop topbar: always keep the header fixed at the top ----
+            // The theme stores an 'app-header-fixed' cookie from the old Theme
+            // Panel toggle; if it was ever switched off, the header stops being
+            // fixed and scrolls/sticks with the page content. Re-apply the class
+            // on desktop and clear the stale cookie so it can't recur.
+            try { document.cookie = 'app-header-fixed=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'; } catch (e) { }
+            var $appEl = $('#app'), $hdr = $('#header');
+            if ($appEl.length && $hdr.length && window.innerWidth >= 768 && !$appEl.hasClass('app-header-fixed')) {
+                $appEl.addClass('app-header-fixed');
+            }
+
+            const $input = $('#menuSearchInput');
+        const $dropdown = $('#searchDropdown');
+        let debounceTimeout = null;
+
+        $input.on('keyup', function() {
+            clearTimeout(debounceTimeout);
+            const keyword = $.trim($input.val());
+            if (keyword.length < 2) {
+                $dropdown.hide().empty();
+                return;
+            }
+            debounceTimeout = setTimeout(() => {
+                $.getJSON(`/Menu/SearchSubMenu?keyword=${encodeURIComponent(keyword)}`)
+                    .done(function(data) {
+                        if (!$.isArray(data) || data.length === 0) {
+                            $dropdown.hide().empty();
+                            return;
+                        }
+                        let html = '';
+                        let lastMainMenu = '';
+                        $.each(data, function(index, item) {
+                            if (item.mainMenu !== lastMainMenu) {
+                                html += `<div style="font-weight:bold; background:#f8f9fa; padding:4px 8px;">${item.mainMenu}</div>`;
+                                lastMainMenu = item.mainMenu;
+                            }
+                            html += `<div style="padding-left:20px; padding:2px 8px; display:flex; align-items:center;">
+                                <a href="/${item.controller}/${item.action}" style="text-decoration:none; margin-right:8px;">${item.subMenu}</a>
+                                <button class="star-btn" data-controller="${item.controller}" data-action="${item.action}" title="Add to Favorites" style="background:none;border:none;cursor:pointer;font-size:18px;">&#9733;</button>
+                            </div>`;
+                        });
+                        $dropdown.html(html).show();
+
+                        $dropdown.find('.star-btn').off('click').on('click', function(e) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            const controller = $(this).data('controller');
+                            const action = $(this).data('action');
+                            $.ajax({
+                                url: '/Menu/AddFavorite',
+                                method: 'POST',
+                                contentType: 'application/json',
+                                data: JSON.stringify({ controller, action }),
+                                success: function(response) {
+                                    // Optional: show notification
+                                }
+                            });
+                        });
+                    })
+                    .fail(function() {
+                        $dropdown.hide().empty();
+                    });
+            }, 250);
+        });
+
+                $('#favoritesBtn').on('click', function() {
+            const $favDropdown = $('#favoritesDropdown');
+
+            if ($favDropdown.is(':visible')) {
+                $favDropdown.hide();
+                return;
+            }
+
+            $.getJSON('/Menu/GetFavorites')
+            .done(function(data) {
+                if (!$.isArray(data) || data.length === 0) {
+                    $favDropdown.html('<div class="dropdown-item">No favorites found</div>').show();
+                    return;
+                }
+
+                let html = '';
+                $.each(data, function(index, item) {
+                    html += `<a class="dropdown-item" href="/${item.controller}/${item.action}">
+                                ${item.subMenu}
+                            </a>`;
+                });
+
+                $favDropdown.html(html).show();
+            })
+            .fail(function() {
+                $favDropdown.html('<div class="dropdown-item text-danger">Failed to load favorites</div>').show();
+            });
+        });
+
+        // Optional: Hide dropdown when clicking outside
+        $(document).on('click', function(e) {
+            if (!$(e.target).closest('#favoritesBtn, #favoritesDropdown').length) {
+                $('#favoritesDropdown').hide();
+            }
+        });
+                
+        // window.addEventListener("load", function () {
+        //     document.getElementById("pagePreloader").style.display = "none";
+        // });
+
+            
+    
+        });
+    </script>
+
+    <!-- Session Idle Timeout: Auto-logout after 3 minutes of inactivity -->
+    <script>
+        (function () {
+            var IDLE_TIMEOUT = 1 * 60 * 1000; // 3 minutes in milliseconds
+            var timer = null;
+            var warningTimer = null;
+
+            function resetTimer() {
+                clearTimeout(timer);
+                clearTimeout(warningTimer);
+
+                // Show warning at 2.5 minutes (5 seconds before logout)
+                warningTimer = setTimeout(function () {
+                    if (typeof swal !== 'undefined') {
+                        swal({
+                            title: 'Session Expiring!',
+                            text: 'Your session will expire in 5 seconds due to inactivity.',
+                            type: 'warning',
+                            timer: 5000,
+                            showConfirmButton: false
+                        });
+                    }
+                }, IDLE_TIMEOUT - 5000);
+
+                // Logout at 3 minutes
+                timer = setTimeout(function () {
+                    window.location.href = '/Identity/Account/Login';
+                }, IDLE_TIMEOUT);
+            }
+
+            // Reset timer on user activity
+            ['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart', 'click'].forEach(function (evt) {
+                document.addEventListener(evt, resetTimer, { passive: true });
+            });
+
+            // Start timer on page load
+            resetTimer();
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+@model CertificateIssueFormViewModel
+@using ERPSolutions.Services
+@{
+    ViewBag.Title = Model.Title;
+    bool isTc = Model.Type == CertificateRenderer.TransferCertificate;
+    string today = DateTime.Today.ToString("yyyy-MM-dd");
+    bool isAdmin = User.IsInRole("Admin") || User.IsInRole("Super Admin") || User.IsInRole("SuperAdmin");
+}
+
+<div class="container-fluid p-4 bg-light">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h3 class="fw-bold text-primary mb-1"><i class="fa fa-file-text-o me-2"></i>@Model.Title</h3>
+            <div class="text-muted">The student details are taken from the admission record and saved with the certificate.</div>
+        </div>
+        <div class="d-flex gap-2">
+            @if (isAdmin)
+            {
+                <a href="/Certificates/Design?type=@Model.Type" class="btn btn-outline-primary">
+                    <i class="fa fa-paint-brush"></i> Edit Design
+                </a>
+            }
+            <a href="@(isTc ? "/Certificates/TransferCertificates" : "/Certificates/CharacterCertificates")" class="btn btn-outline-secondary">
+                <i class="fa fa-arrow-left"></i> Back to Register
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header text-white fw-bold" style="background:#20252a;">
+                    <i class="fa fa-user"></i> Student Details
+                </div>
+                <div class="card-body">
+                    <div class="d-flex gap-3 align-items-center mb-3">
+                        @if (!string.IsNullOrWhiteSpace(Model.Student.PhotoPath))
+                        {
+                            <img src="@Model.Student.PhotoPath" alt="Student photo" style="width:72px;height:86px;object-fit:cover;border:1px solid #dee2e6;border-radius:6px;" />
+                        }
+                        else
+                        {
+                            <span class="d-inline-flex align-items-center justify-content-center" style="width:72px;height:86px;border:1px solid #dee2e6;border-radius:6px;background:#f1f3f5;font-size:24px;font-weight:700;color:#495057;">@Model.Student.Initials</span>
+                        }
+                        <div>
+                            <div class="fw-bold fs-6">@Model.Student.StudentName</div>
+                            <div class="text-muted">@Model.Student.AdmissionNumber</div>
+                            <div class="text-muted">@Model.Student.ClassSection</div>
+                        </div>
+                    </div>
+                    <dl class="row mb-0 small">
+                        <dt class="col-5 text-muted">Session</dt><dd class="col-7">@Model.Student.SessionName</dd>
+                        <dt class="col-5 text-muted">Date of Birth</dt><dd class="col-7">@CertificateRenderer.FormatDate(Model.Student.DOB)</dd>
+                        <dt class="col-5 text-muted">Father's Name</dt><dd class="col-7">@Model.Student.FatherName</dd>
+                        <dt class="col-5 text-muted">Mother's Name</dt><dd class="col-7">@Model.Student.MotherName</dd>
+                        <dt class="col-5 text-muted">Category</dt><dd class="col-7">@Model.Student.Category</dd>
+                        <dt class="col-5 text-muted">Religion</dt><dd class="col-7">@Model.Student.Religion</dd>
+                        <dt class="col-5 text-muted">Address</dt><dd class="col-7">@Model.Student.Address</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header text-white fw-bold" style="background:#20252a;">
+                    <i class="fa fa-pen"></i> Certificate Details
+                </div>
+                <div class="card-body">
+                    <form method="post" action="/Certificates/SaveCertificate" autocomplete="off">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="Type" value="@Model.Type" />
+                        <input type="hidden" name="AdmissionId" value="@Model.Student.AdmissionID" />
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Certificate No.</label>
+                                <input type="text" name="CertificateNo" class="form-control" placeholder="Auto-generate if blank" />
+                                <div class="form-text">Leave blank to use the next school number.</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Issue Date <span class="text-danger">*</span></label>
+                                <input type="date" name="IssueDate" class="form-control" value="@today" required />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Date of Application</label>
+                                <input type="date" name="DateOfApplication" class="form-control" value="@today" />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Date of Leaving</label>
+                                <input type="date" name="LeavingDate" class="form-control" value="@today" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Last Class Studied <span class="text-danger">*</span></label>
+                                <input type="text" name="LastClassStudied" class="form-control" value="@Model.Student.ClassName" required />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Nationality</label>
+                                <input type="text" name="Nationality" class="form-control" value="Indian" />
+                            </div>
+
+                            @if (isTc)
+                            {
+                                <div class="col-md-4">
+                                    <label class="form-label">Promoted To Class</label>
+                                    <input type="text" name="PromotedToClass" class="form-control" placeholder="e.g. Class XI" />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Whether Failed</label>
+                                    <select name="Failed" class="form-select">
+                                        <option value="No" selected>No</option>
+                                        <option value="Yes">Yes</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Reason for Leaving <span class="text-danger">*</span></label>
+                                    <input type="text" name="ReasonForLeaving" class="form-control" placeholder="e.g. Parent's request / relocation" required />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Subjects Studied</label>
+                                    <input type="text" name="SubjectsStudied" class="form-control" placeholder="e.g. English, Hindi, Mathematics, Science" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Games Played</label>
+                                    <input type="text" name="GamesPlayed" class="form-control" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">NCC / Scout</label>
+                                    <input type="text" name="NccScout" class="form-control" />
+                                </div>
+                            }
+
+                            <div class="col-md-4">
+                                <label class="form-label">Conduct <span class="text-danger">*</span></label>
+                                <select name="Conduct" class="form-select" required>
+                                    <option value="Good" selected>Good</option>
+                                    <option value="Very Good">Very Good</option>
+                                    <option value="Excellent">Excellent</option>
+                                    <option value="Satisfactory">Satisfactory</option>
+                                </select>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label">Remarks</label>
+                                <input type="text" name="Remarks" class="form-control" placeholder="Optional remarks printed on the certificate" />
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="DuesCleared" value="true" id="chkDues" checked />
+                                    <label class="form-check-label" for="chkDues">All school dues have been cleared</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info py-2 mt-4 mb-3">
+                            <i class="fa fa-info-circle"></i>
+                            The certificate number, student details and design are stored. A lost certificate can be reprinted from the register without re-entering anything.
+                        </div>
+
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fa fa-print"></i> Issue &amp; Print Certificate
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

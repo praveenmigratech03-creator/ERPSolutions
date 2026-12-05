@@ -1,0 +1,487 @@
+﻿@using System.Data
+@{
+    ViewBag.Title = "Role Permission master";
+}
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE">
+        <strong>Error!</strong>
+        <span id="error">@TempData["Errormsg"]</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong>
+        <span id="success">@TempData["Successmsg"]</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- =====================================================================
+     ROLE WISE MENU PERMISSION
+     Select the role, then the menus on the same row. The sub-menus of the
+     selected menus appear below, so the page stays short.
+     ===================================================================== -->
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Role Wise Menu Permission</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+    <div class="widget-body panel-body">
+        <form asp-controller="SetUp" asp-action="RolePermissionMaster" method="post" id="rolePermissionForm">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label" for="ddlRoleID">Role</label><span style="color:red">*</span>
+                    <select id="ddlRoleID" name="roleId" class="form-select">
+                        <option value="">-- Select Role --</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="ddlRoleMenus">Menu</label>
+                    <select id="ddlRoleMenus" class="form-select menu-select"></select>
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-primary w-100" type="submit">
+                        <i class="fa fa-save"></i> Save Role Permissions
+                    </button>
+                </div>
+            </div>
+
+            <p class="text-muted mt-3 mb-2">
+                Pick a menu above — its sub-menus appear below. Ticks are kept while you
+                switch between menus, and the menu list shows how many are selected.
+            </p>
+            <div id="rolePermissionTree"></div>
+            <input type="hidden" name="permissionIds" id="hdnRolePermissions" />
+        </form>
+    </div>
+</div>
+
+<!-- =====================================================================
+     USER WISE MENU PERMISSION (individual override)
+     When rows exist for a user they replace the role permissions for that
+     account only.
+     ===================================================================== -->
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">User Wise Menu Permission (Individual Override)</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+    <div class="widget-body panel-body">
+        <form asp-controller="SetUp" asp-action="SaveUserPermissionMaster" method="post" id="userPermissionForm">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label" for="ddlUserID">User</label><span style="color:red">*</span>
+                    <select id="ddlUserID" name="userId" class="form-select">
+                        <option value="">-- Select User --</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="ddlUserMenus">Menu</label>
+                    <select id="ddlUserMenus" class="form-select menu-select"></select>
+                </div>
+                <div class="col-md-5 d-flex">
+                    <button class="btn btn-primary me-2" type="submit">
+                        <i class="fa fa-save"></i> Save User Permissions
+                    </button>
+                    <button class="btn btn-warning" type="submit" id="btnClearUser" title="Remove the override so the user inherits the role permissions again">
+                        <i class="fa fa-undo"></i> Clear (Inherit Role)
+                    </button>
+                </div>
+            </div>
+
+            <div id="userPermissionHint" class="alert alert-info py-2 mt-3 mb-0" style="display:none;"></div>
+            <div id="userPermissionTree" class="mt-2"></div>
+            <input type="hidden" name="permissionIds" id="hdnUserPermissions" />
+        </form>
+    </div>
+</div>
+
+<!-- Current assignments -->
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Role Wise Permissions</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+    <div class="panel-body">
+        <div class="table-responsive">
+            <table class="table table-hover" id="UserRolePermissionDetails">
+                <thead>
+                    <tr>
+                        <th>Role</th>
+                        <th>Permissions</th>
+                    </tr>
+                </thead>
+                <tbody id="tbRoleData"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">User Specific Permissions (Override)</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+    <div class="panel-body">
+        <div class="table-responsive">
+            <table class="table table-hover" id="UserPermissionDetails">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Permissions</th>
+                    </tr>
+                </thead>
+                <tbody id="tbUserData"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<link href="~/plugins/select2/dist/css/select2.min.css" rel="stylesheet" />
+<script src="~/plugins/select2/dist/js/select2.min.js"></script>
+<script>
+    var menuTree = [];
+    var roleChecked = {};
+    var userChecked = {};
+    var clearUserFlag = false;
+
+    function pick(obj, a, b) {
+        // Tolerate both camelCase (System.Text.Json) and PascalCase payloads.
+        return obj[a] !== undefined ? obj[a] : obj[b];
+    }
+
+    function toArray(data) {
+        if (typeof data === 'string') {
+            try { data = JSON.parse(data); } catch (e) { return []; }
+        }
+        return Array.isArray(data) ? data : [];
+    }
+
+    function mainOf(m) { return pick(m, 'mainMenu', 'MainMenu'); }
+    function permOf(m) { return parseInt(pick(m, 'permissionId', 'PermissionId'), 10) || 0; }
+    function subOf(m) { return pick(m, 'subMenu', 'SubMenu'); }
+
+    function menuNames() {
+        var names = [];
+        menuTree.forEach(function (m) {
+            var n = mainOf(m);
+            if (names.indexOf(n) === -1) names.push(n);
+        });
+        return names;
+    }
+
+    function buildMenuSelect(selector) {
+        var html = '<option></option>';
+        menuNames().forEach(function (n) { html += '<option value="' + n + '">' + n + '</option>'; });
+        $(selector).html(html);
+        if ($.fn.select2) {
+            $(selector).select2({
+                placeholder: 'Select menu',
+                width: '100%',
+                allowClear: true
+            });
+        }
+    }
+
+    // Append the number of ticked sub-menus to each menu option so the
+    // dropdown itself shows where permissions already exist.
+    function refreshMenuCounts(panel) {
+        var $sel = $(panel === 'role' ? '#ddlRoleMenus' : '#ddlUserMenus');
+        var map = checkedMap(panel);
+        menuNames().forEach(function (n) {
+            var count = menuTree.filter(function (m) {
+                return mainOf(m) === n && map[permOf(m)];
+            }).length;
+            $sel.find('option').filter(function () { return this.value === n; })
+                .text(count > 0 ? n + ' (' + count + ')' : n);
+        });
+        $sel.trigger('change.select2');
+    }
+
+    function checkedMap(panel) { return panel === 'role' ? roleChecked : userChecked; }
+
+    // Mains that already have at least one granted sub-menu.
+    function grantedMenus(panel) {
+        var map = checkedMap(panel), mains = [];
+        menuTree.forEach(function (m) {
+            if (map[permOf(m)] && mains.indexOf(mainOf(m)) === -1) mains.push(mainOf(m));
+        });
+        return mains;
+    }
+
+    function syncMain(containerId) {
+        $('#' + containerId + ' .main-check').each(function () {
+            var group = $(this).data('group');
+            var total = $('#' + containerId + ' .sub-check[data-group="' + group + '"]').length;
+            var checked = $('#' + containerId + ' .sub-check[data-group="' + group + '"]:checked').length;
+            $(this).prop('checked', total > 0 && total === checked);
+        });
+    }
+
+    // Render the sub-menus of the ONE menu picked in the given panel. The
+    // sub-menu items wrap several per row so the page stays short.
+    function renderPanel(panel) {
+        var containerId = panel + 'PermissionTree';
+        var selectId = panel === 'role' ? '#ddlRoleMenus' : '#ddlUserMenus';
+        var map = checkedMap(panel);
+        var main = $(selectId).val();
+
+        if (!main) {
+            $('#' + containerId).html('<div class="text-muted">Pick a menu above to show its sub-menus.</div>');
+            return;
+        }
+
+        var items = menuTree.filter(function (m) { return mainOf(m) === main; });
+        var group = panel + '_g';
+
+        var html = '<div class="border rounded p-2">';
+        html += '<div class="form-check mb-2">';
+        html += '<input class="form-check-input main-check" type="checkbox" data-panel="' + panel + '" data-group="' + group + '" id="' + group + '_main">';
+        html += '<label class="form-check-label fw-bold" for="' + group + '_main">' + main + '</label>';
+        html += '</div>';
+        html += '<div class="row g-1">';
+
+        items.forEach(function (m, j) {
+            var pid = permOf(m);
+            var id = group + '_p' + j;
+            var disabled = pid > 0 ? '' : 'disabled';
+            var checked = map[pid] ? 'checked' : '';
+
+            html += '<div class="col-6 col-md-4 col-xl-3">';
+            html += '<div class="form-check mb-0">';
+            html += '<input class="form-check-input sub-check" type="checkbox" data-panel="' + panel + '" data-group="' + group + '" value="' + pid + '" id="' + id + '" ' + checked + ' ' + disabled + '>';
+            html += '<label class="form-check-label" for="' + id + '">' + subOf(m) + '</label>';
+            html += '</div></div>';
+        });
+
+        html += '</div></div>';
+
+        $('#' + containerId).html(html);
+        syncMain(containerId);
+    }
+
+    // Only page level menu permissions are saved (permission id 0 is ignored),
+    // and ticks made on other menus are kept in the checked map.
+    function collectIds(panel) {
+        var map = checkedMap(panel);
+        var valid = {};
+        menuTree.forEach(function (m) { valid[permOf(m)] = true; });
+
+        var ids = [];
+        Object.keys(map).forEach(function (k) {
+            var id = parseInt(k, 10);
+            if (id > 0 && valid[id]) ids.push(id);
+        });
+        return ids.join(',');
+    }
+
+    $(document).ready(function () {
+        // Selecting a main menu tick / un-tick all of its sub-menus.
+        $(document).on('change', '.main-check', function () {
+            var container = $(this).closest('[id$="PermissionTree"]').attr('id');
+            var group = $(this).data('group');
+            var on = $(this).is(':checked');
+            var map = checkedMap($(this).data('panel'));
+
+            $('#' + container + ' .sub-check[data-group="' + group + '"]').each(function () {
+                $(this).prop('checked', on);
+                var pid = parseInt($(this).val(), 10);
+                if (pid > 0) {
+                    if (on) map[pid] = true; else delete map[pid];
+                }
+            });
+            refreshMenuCounts($(this).data('panel'));
+        });
+
+        $(document).on('change', '.sub-check', function () {
+            var container = $(this).closest('[id$="PermissionTree"]').attr('id');
+            var map = checkedMap($(this).data('panel'));
+            var pid = parseInt($(this).val(), 10);
+            if (pid > 0) {
+                if ($(this).is(':checked')) map[pid] = true; else delete map[pid];
+            }
+            syncMain(container);
+            refreshMenuCounts($(this).data('panel'));
+        });
+
+        $('#ddlRoleMenus').on('change', function () {
+            renderPanel('role');
+            refreshMenuCounts('role');
+        });
+
+        $('#ddlUserMenus').on('change', function () {
+            renderPanel('user');
+            refreshMenuCounts('user');
+        });
+
+        // Roles
+        $.ajax({
+            type: 'GET',
+            url: '/SetUp/AllRoleList',
+            success: function (data) {
+                var list = toArray(data);
+                var s = '<option value="">-- Select Role --</option>';
+                for (var i = 0; i < list.length; i++) {
+                    var id = pick(list[i], 'roleID', 'RoleID');
+                    var name = pick(list[i], 'roleName', 'RoleName');
+                    s += '<option value="' + id + '">' + name + '</option>';
+                }
+                $('#ddlRoleID').html(s);
+            }
+        });
+
+        // Users
+        $.ajax({
+            type: 'GET',
+            url: '/SetUp/AllLoginUsers',
+            success: function (data) {
+                var list = toArray(data);
+                var s = '<option value="">-- Select User --</option>';
+                for (var i = 0; i < list.length; i++) {
+                    var id = pick(list[i], 'userID', 'UserID');
+                    var name = pick(list[i], 'userName', 'UserName');
+                    var email = pick(list[i], 'email', 'Email');
+                    var label = (name && name.trim() !== '') ? name + ' (' + email + ')' : email;
+                    s += '<option value="' + id + '">' + label + '</option>';
+                }
+                $('#ddlUserID').html(s);
+            }
+        });
+
+        $.ajax({
+            type: 'GET',
+            url: '/SetUp/GetMenuPermissionTree',
+            success: function (data) {
+                menuTree = toArray(data);
+                buildMenuSelect('#ddlRoleMenus');
+                buildMenuSelect('#ddlUserMenus');
+                renderPanel('role');
+                renderPanel('user');
+            }
+        });
+
+        $('#ddlRoleID').change(function () {
+            var roleId = $(this).val();
+            roleChecked = {};
+            $('#ddlRoleMenus').val(null).trigger('change.select2');
+            $('#rolePermissionTree').html('');
+
+            if (!roleId) { renderPanel('role'); refreshMenuCounts('role'); return; }
+
+            $.ajax({
+                type: 'GET',
+                url: '/SetUp/GetRolePermission',
+                data: { roleId: roleId },
+                success: function (data) {
+                    toArray(data).forEach(function (id) { roleChecked[parseInt(id, 10)] = true; });
+                    var granted = grantedMenus('role');
+                    $('#ddlRoleMenus').val(granted.length ? granted[0] : null).trigger('change.select2');
+                    renderPanel('role');
+                    refreshMenuCounts('role');
+                }
+            });
+        });
+
+        $('#ddlUserID').change(function () {
+            var userId = $(this).val();
+            userChecked = {};
+            $('#ddlUserMenus').val(null).trigger('change.select2');
+            $('#userPermissionTree').html('');
+            $('#userPermissionHint').hide();
+
+            if (!userId) { renderPanel('user'); refreshMenuCounts('user'); return; }
+
+            $.ajax({
+                type: 'GET',
+                url: '/SetUp/GetUserPermission',
+                data: { userId: userId },
+                success: function (data) {
+                    var ids = toArray(data);
+                    ids.forEach(function (id) { userChecked[parseInt(id, 10)] = true; });
+                    var granted = grantedMenus('user');
+                    $('#ddlUserMenus').val(granted.length ? granted[0] : null).trigger('change.select2');
+                    renderPanel('user');
+                    refreshMenuCounts('user');
+
+                    if (ids.length === 0) {
+                        $('#userPermissionHint')
+                            .text('This user has no individual permission yet and currently inherits the permissions of the selected role(s). Select menus and tick sub-menus to create an override for this user only.')
+                            .show();
+                    }
+                }
+            });
+        });
+
+        $('#rolePermissionForm').on('submit', function () {
+            if (!$('#ddlRoleID').val()) {
+                alert('Please select a role.');
+                return false;
+            }
+            $('#hdnRolePermissions').val(collectIds('role'));
+        });
+
+        $('#btnClearUser').on('click', function (e) {
+            clearUserFlag = confirm('Remove all individual permissions for this user? They will inherit the role permissions again.');
+            if (!clearUserFlag) {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        $('#userPermissionForm').on('submit', function () {
+            if (!$('#ddlUserID').val()) {
+                alert('Please select a user.');
+                return false;
+            }
+            $('#hdnUserPermissions').val(clearUserFlag ? '' : collectIds('user'));
+            clearUserFlag = false;
+        });
+
+        // Existing assignments
+        $.ajax({
+            type: 'GET',
+            url: '/SetUp/loadRolePermissionMaster',
+            success: function (data) {
+                var list = toArray(data);
+                var tr = '';
+                for (var i = 0; i < list.length; i++) {
+                    var role = pick(list[i], 'RoleName', 'roleName') || '';
+                    var perms = pick(list[i], 'PermissionName', 'permissionName') || '';
+                    tr += '<tr><td>' + role + '</td><td>' + perms + '</td></tr>';
+                }
+                $('#tbRoleData').html(tr);
+            }
+        });
+
+        $.ajax({
+            type: 'GET',
+            url: '/SetUp/loadUserPermissionMaster',
+            success: function (data) {
+                var list = toArray(data);
+                var tr = '';
+                for (var i = 0; i < list.length; i++) {
+                    var user = pick(list[i], 'UserName', 'userName') || '';
+                    var email = pick(list[i], 'Email', 'email') || '';
+                    var perms = pick(list[i], 'PermissionName', 'permissionName') || '';
+                    tr += '<tr><td>' + user + '</td><td>' + email + '</td><td>' + perms + '</td></tr>';
+                }
+                $('#tbUserData').html(tr);
+            }
+        });
+
+        setTimeout(function () { $('.TEXTMESAGE').fadeOut('fast'); }, 3000);
+    });
+</script>

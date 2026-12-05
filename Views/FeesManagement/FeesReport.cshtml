@@ -1,0 +1,831 @@
+@{
+    ViewBag.Title = "Fees Report";
+}
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title"><i class="fa fa-chart-bar"></i> Fees Report</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+
+    <div class="widget-body panel-body">
+
+        <!-- ================= REPORT TYPE TABS ================= -->
+        <div class="report-type-tabs mb-3">
+            <button type="button" class="btn-report-tab active" id="tabClassSection" onclick="switchReportTab('classSection')">
+                <i class="fa fa-layer-group"></i> Class / Section Wise
+            </button>
+            <button type="button" class="btn-report-tab" id="tabStudentWise" onclick="switchReportTab('studentWise')">
+                <i class="fa fa-user"></i> Student Wise
+            </button>
+        </div>
+
+        <!-- ================= FILTER CARD ================= -->
+        <div class="card section-card" data-section="filters">
+            <div class="card-body">
+
+                <!-- Export icons -->
+                <div class="d-flex justify-content-end gap-2 mb-3">
+                    <button type="button" class="btn btn-icon-outline" id="btnPrintFees" title="Print">
+                        <i class="fa fa-print"></i>
+                    </button>
+                    <button type="button" class="btn btn-icon-outline" id="btnExcelFees" title="Export Excel">
+                        <i class="fa fa-file-excel"></i>
+                    </button>
+                    <button type="button" class="btn btn-icon-outline" id="btnPdfFees" title="Export PDF">
+                        <i class="fa fa-file-pdf"></i>
+                    </button>
+                </div>
+
+                <!-- ============ PERIOD FILTER ============ -->
+                <div class="row mb-3">
+                    <div class="col-sm-12">
+                        <label class="form-label fw-bold">Period</label>
+                        <div class="period-pill-group" id="periodPillGroup">
+                            <button type="button" class="period-pill" data-period="today">Today</button>
+                            <button type="button" class="period-pill" data-period="monthly">Monthly</button>
+                            <button type="button" class="period-pill" data-period="quarterly">Quarterly</button>
+                            <button type="button" class="period-pill" data-period="halfyearly">Half Yearly</button>
+                            <button type="button" class="period-pill active" data-period="yearly">Yearly</button>
+                            <button type="button" class="period-pill" data-period="custom">Custom Range</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom date range -->
+                <div class="row mb-3 d-none" id="customDateRow">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="startDate">From Date</label>
+                        <input type="text" id="startDate" name="startDate" class="form-control datepicker-field" placeholder="dd/mm/yyyy" />
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="endDate">To Date</label>
+                        <input type="text" id="endDate" name="endDate" class="form-control datepicker-field" placeholder="dd/mm/yyyy" />
+                    </div>
+                </div>
+
+                <!-- Quarter selector -->
+                <div class="row mb-3 d-none" id="quarterRow">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="ddlQuarter">Select Quarter</label>
+                        <select id="ddlQuarter" class="form-select">
+                            <option value="Q1">Q1 (Apr - Jun)</option>
+                            <option value="Q2">Q2 (Jul - Sep)</option>
+                            <option value="Q3">Q3 (Oct - Dec)</option>
+                            <option value="Q4">Q4 (Jan - Mar)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Half-yearly selector -->
+                <div class="row mb-3 d-none" id="halfYearRow">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="ddlHalfYear">Select Half</label>
+                        <select id="ddlHalfYear" class="form-select">
+                            <option value="H1">1st Half (Apr - Sep)</option>
+                            <option value="H2">2nd Half (Oct - Mar)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Month selector -->
+                <div class="row mb-3 d-none" id="monthRow">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="ddlMonth">Select Month</label>
+                        <select id="ddlMonth" class="form-select">
+                            <option value="1">April</option>
+                            <option value="2">May</option>
+                            <option value="3">June</option>
+                            <option value="4">July</option>
+                            <option value="5">August</option>
+                            <option value="6">September</option>
+                            <option value="7">October</option>
+                            <option value="8">November</option>
+                            <option value="9">December</option>
+                            <option value="10">January</option>
+                            <option value="11">February</option>
+                            <option value="12">March</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- ============ MAIN FILTERS ============ -->
+                <div class="row">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="ddlSession">Session</label>
+                        <select id="ddlSession" class="form-select">
+                            <option value="">Please Select Session</option>
+                            @if (ViewBag.SessionList != null)
+                            {
+                                foreach (var s in ViewBag.SessionList)
+                                {
+                                    if (s.SessionID == ViewBag.CurrentSessionId)
+                                    {
+                                        <option value="@s.SessionID" selected>@s.SessionName</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@s.SessionID">@s.SessionName</option>
+                                    }
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-sm-3 form-group report-field-classSection">
+                        <label class="form-label" for="ddlClass">Class</label>
+                        <select id="ddlClass" class="form-select">
+                            <option value="">All Classes</option>
+                        </select>
+                    </div>
+
+                    <div class="col-sm-3 form-group report-field-classSection">
+                        <label class="form-label" for="ddlSection">Section</label>
+                        <select id="ddlSection" class="form-select">
+                            <option value="">All Sections</option>
+                        </select>
+                    </div>
+
+                    <div class="col-sm-3 form-group report-field-studentWise d-none">
+                        <label class="form-label" for="txtStudentSearch">Student Name / Admission No</label>
+                        <input type="text" id="txtStudentSearch" class="form-control" placeholder="Search student..." />
+                    </div>
+                </div>
+                <br />
+                <div class="row">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="ddlFeeType">Fee Type</label>
+                        <select id="ddlFeeType" class="form-select">
+                            <option value="-1">All Fee Types</option>
+                        </select>
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="ddlStatus">Status</label>
+                        <select id="ddlStatus" class="form-select">
+                            <option value="-1">All Status</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Partial">Partial</option>
+                            <option value="Pending">Pending</option>
+                        </select>
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="ddlStudentStatus">Student Status</label>
+                        <select id="ddlStudentStatus" class="form-select">
+                            <option value="1" selected>Active Students</option>
+                            <option value="0">Inactive Students</option>
+                            <option value="-1">All Students</option>
+                        </select>
+                    </div>
+                </div>
+
+                <br />
+                <div class="row">
+                    <div class="col-sm-12 text-center">
+                        <button type="button" class="btn btn-primary" id="btnShowReport">
+                            <i class="fa fa-filter"></i> Show Report
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" id="btnResetReport">
+                            <i class="fa fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <br />
+
+        <!-- ================= SUMMARY CARDS ================= -->
+        <div class="row" id="feesSummaryRow" style="display:none;">
+            <div class="col-sm-3">
+                <div class="summary-mini-card summary-total">
+                    <div class="summary-icon"><i class="fa fa-rupee-sign"></i></div>
+                    <div>
+                        <div class="summary-label">Total Amount</div>
+                        <div class="summary-value" id="sumTotal">₹0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="summary-mini-card summary-paid">
+                    <div class="summary-icon"><i class="fa fa-check-circle"></i></div>
+                    <div>
+                        <div class="summary-label">Paid</div>
+                        <div class="summary-value" id="sumPaid">₹0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="summary-mini-card summary-partial">
+                    <div class="summary-icon"><i class="fa fa-adjust"></i></div>
+                    <div>
+                        <div class="summary-label">Partial</div>
+                        <div class="summary-value" id="sumPartial">₹0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="summary-mini-card summary-pending">
+                    <div class="summary-icon"><i class="fa fa-clock"></i></div>
+                    <div>
+                        <div class="summary-label">Pending</div>
+                        <div class="summary-value" id="sumPending">₹0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br />
+
+        <!-- ================= GRAPHICAL VIEW ================= -->
+        <div class="card section-card" data-section="charts" id="feesChartsCard">
+            <h5 class="card-header"><span class="section-icon"><i class="fa fa-chart-pie"></i></span>Graphical View</h5>
+            <div class="card-body">
+                <div id="chartsEmptyState" class="chart-empty">
+                    <i class="fa fa-chart-line fa-2x d-block mb-2"></i>
+                    <span id="chartsEmptyText">Run a report to see charts.</span>
+                </div>
+                <div class="row g-3 d-none" id="feesChartsRow">
+                    <div class="col-xl-4 col-md-6 col-sm-12">
+                        <div class="chart-card-box">
+                            <h6 class="chart-box-title"><i class="fa fa-chart-pie me-1"></i>Payment Status Breakdown</h6>
+                            <div class="chart-box"><canvas id="chartStatusDoughnut"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="col-xl-4 col-md-6 col-sm-12">
+                        <div class="chart-card-box">
+                            <h6 class="chart-box-title"><i class="fa fa-layer-group me-1"></i>Class-wise Paid vs Balance</h6>
+                            <div class="chart-box"><canvas id="chartClassBar"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="col-xl-4 col-md-6 col-sm-12">
+                        <div class="chart-card-box">
+                            <h6 class="chart-box-title"><i class="fa fa-tags me-1"></i>Fee Type-wise Paid vs Balance</h6>
+                            <div class="chart-box"><canvas id="chartFeeTypeBar"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br />
+
+        <!-- ================= RESULTS GRID ================= -->
+        <div class="card section-card" data-section="results" id="printableReportArea">
+            <h5 class="card-header"><span class="section-icon"><i class="fa fa-table"></i></span>Report Results</h5>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered align-middle" id="FeesReportTable">
+                        <thead>
+                            <tr id="FeesReportHeader">
+                                <th>Adm. No</th>
+                                <th>Student Name</th>
+                                <th>Class</th>
+                                <th>Section</th>
+                                <th>Fee Type</th>
+                                <th>Total (₹)</th>
+                                <th>Paid (₹)</th>
+                                <th>Balance (₹)</th>
+                                <th>Status</th>
+                                <th>Discount (₹)</th>
+                                <th>Discount Authorized By</th>
+                            </tr>
+                        </thead>
+                        <tbody id="FeesReportBody">
+                            <tr>
+                                <td colspan="11" class="text-center text-muted py-4" id="reportPlaceholder">
+                                    Click <strong>"Show Report"</strong> to load data.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<link href="~/plugins/bootstrap-datepicker/dist/css/bootstrap-datepicker.css" rel="stylesheet" />
+<script src="~/plugins/bootstrap-datepicker/dist/js/bootstrap-datepicker.js"></script>
+<link href="~/plugins/select2/dist/css/select2.min.css" rel="stylesheet" />
+<script src="~/plugins/select2/dist/js/select2.min.js"></script>
+<script src="~/lib/chart.js/dist/chart.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="~/js/Scripts/Common.js"></script>
+
+<style>
+    :root {
+        --clr-student: #2563EB;
+        --clr-student-bg: #EFF4FF;
+        --clr-fees: #16A34A;
+        --clr-fees-bg: #EFFAF2;
+        --clr-navy: #1E3A5F;
+        --clr-warning: #D97706;
+        --clr-warning-bg: #FFF7E8;
+        --clr-danger: #DC2626;
+        --clr-danger-bg: #FEF2F2;
+    }
+
+    .widget-body.panel-body { background: #EEF3F8; padding: 18px; border-radius: 10px; }
+
+    .section-card {
+        border: none; border-left: 5px solid #cbd5e1;
+        border-radius: 8px; box-shadow: 0 2px 8px rgba(30,58,95,0.08); overflow: hidden;
+    }
+    .section-card[data-section="filters"] { border-left-color: var(--clr-student); }
+    .section-card[data-section="results"] { border-left-color: var(--clr-fees); }
+
+    .section-card .card-header {
+        display: flex; align-items: center; font-weight: 600;
+        border-bottom: none; color: #fff; background: var(--clr-fees) !important;
+    }
+    .section-icon {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 30px; height: 30px; border-radius: 50%; margin-right: 10px;
+        background: rgba(255,255,255,0.25) !important; color: #fff; font-size: 13px; flex: 0 0 auto;
+    }
+
+    .report-type-tabs { display: flex; gap: 10px; }
+    .btn-report-tab {
+        border: 2px solid var(--clr-student); background: #fff; color: var(--clr-student);
+        font-weight: 600; padding: 10px 22px; border-radius: 8px; transition: all .2s ease;
+    }
+    .btn-report-tab i { margin-right: 6px; }
+    .btn-report-tab:hover { background: var(--clr-student-bg); }
+    .btn-report-tab.active { background: var(--clr-student); color: #fff; }
+
+    .period-pill-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .period-pill {
+        border: 1px solid #CBD5E1; background: #fff; color: #475569;
+        font-size: 13px; font-weight: 500; padding: 7px 16px; border-radius: 20px; transition: all .2s ease;
+    }
+    .period-pill:hover { border-color: var(--clr-fees); color: var(--clr-fees); }
+    .period-pill.active { background: var(--clr-fees); border-color: var(--clr-fees); color: #fff; }
+
+    .btn-icon-outline {
+        border: 1px solid #CBD5E1; background: #fff; color: var(--clr-navy);
+        width: 38px; height: 38px; border-radius: 8px;
+        display: inline-flex; align-items: center; justify-content: center; transition: all .2s ease;
+    }
+    .btn-icon-outline:hover { background: var(--clr-navy); color: #fff; border-color: var(--clr-navy); }
+
+    .summary-mini-card {
+        display: flex; align-items: center; gap: 14px; background: #fff;
+        border-radius: 10px; padding: 16px 18px;
+        box-shadow: 0 2px 8px rgba(30,58,95,0.08); border-left: 4px solid #cbd5e1; height: 100%;
+    }
+    .summary-mini-card .summary-icon {
+        width: 42px; height: 42px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center; font-size: 18px; flex: 0 0 auto;
+    }
+    .summary-total { border-left-color: var(--clr-navy); }
+    .summary-total .summary-icon { background: #EEF3F8; color: var(--clr-navy); }
+    .summary-paid { border-left-color: var(--clr-fees); }
+    .summary-paid .summary-icon { background: var(--clr-fees-bg); color: var(--clr-fees); }
+    .summary-partial { border-left-color: var(--clr-warning); }
+    .summary-partial .summary-icon { background: var(--clr-warning-bg); color: var(--clr-warning); }
+    .summary-pending { border-left-color: var(--clr-danger); }
+    .summary-pending .summary-icon { background: var(--clr-danger-bg); color: var(--clr-danger); }
+
+    .summary-label { font-size: 12px; color: #64748B; font-weight: 500; }
+    .summary-value { font-size: 20px; font-weight: 700; color: #1E293B; }
+
+    #btnShowReport { background-color: var(--clr-fees); border-color: var(--clr-fees); }
+    #btnShowReport:hover { background-color: #128238; border-color: #128238; }
+
+    /* ---- Graphical view ---- */
+    .section-card[data-section="charts"] { border-left-color: var(--clr-student); }
+    .section-card[data-section="charts"] .card-header { background: var(--clr-student) !important; }
+    .chart-card-box {
+        background: #fff; border: 1px solid #E2E8F0; border-radius: 10px;
+        padding: 14px; height: 100%; box-shadow: 0 2px 8px rgba(30,58,95,0.06);
+    }
+    .chart-box-title { font-size: 13px; font-weight: 600; color: #1E293B; margin: 0 0 10px 0; }
+    .chart-box { position: relative; height: 280px; }
+    .chart-empty { padding: 46px 20px; text-align: center; color: #94A3B8; }
+    .chart-empty i { opacity: 0.6; }
+
+    .badge-status-paid { background: #16A34A; color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .badge-status-partial { background: #D97706; color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .badge-status-pending { background: #DC2626; color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+
+    @@media print {
+        body * { visibility: hidden; }
+        #printableReportArea, #printableReportArea * { visibility: visible; }
+        #printableReportArea { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 0; }
+        #printableReportArea .card-header, #printableReportArea .section-icon {
+            -webkit-print-color-adjust: exact; print-color-adjust: exact;
+        }
+    }
+</style>
+
+<script>
+    $(function () {
+        $(".datepicker-field").datepicker({ format: 'dd/mm/yyyy', todayHighlight: true, autoclose: true });
+
+        // Session follows the topbar selection (cookie), not the server default
+        var cookieSessionId = getCookie('SelectedSessionId');
+        if (cookieSessionId && $('#ddlSession option[value="' + cookieSessionId + '"]').length) {
+            $('#ddlSession').val(cookieSessionId);
+        }
+
+        // Load Fee Type dropdown from DB
+        loadFeeTypesForReport();
+
+        // Load classes
+        loadReportClasses();
+
+        // Auto-load report on page load (uses topbar session)
+        loadFeesReport();
+    });
+
+    // ============ LOAD FEE TYPES FROM DB ============
+    function loadFeeTypesForReport() {
+        $.ajax({
+            type: 'GET',
+            url: '/FeesManagement/GetFeeTypeListForReport',
+            dataType: 'json',
+            success: function (res) {
+                if (res.success && res.data) {
+                    var s = '<option value="-1">All Fee Types</option>';
+                    $.each(res.data, function (i, item) {
+                        s += '<option value="' + item.name + '">' + item.name + '</option>';
+                    });
+                    $('#ddlFeeType').html(s);
+                }
+            }
+        });
+    }
+
+    // ============ LOAD CLASSES ============
+    function loadReportClasses() {
+        $.ajax({
+            type: 'GET',
+            url: '/CommonBinder/loadSchoolWiseClassData',
+            dataType: 'json',
+            success: function (data) {
+                var parsed = typeof data === 'string' ? JSON.parse(data) : data;
+                var s = '<option value="">All Classes</option>';
+                for (var i = 0; i < parsed.length; i++) {
+                    s += '<option value="' + parsed[i].classId + '">' + parsed[i].ClassName + '</option>';
+                }
+                $('#ddlClass').html(s);
+            }
+        });
+    }
+
+    // ============ LOAD SECTIONS ============
+    // loadClassWiseSection returns DataTable serialized via JsonConvert.SerializeObject
+    // which uses PascalCase: { "SectionID": 1, "SectionName": "A" }
+    // ClassSectionName may be comma-separated "A,B" — split into individual sections.
+    function loadReportSections() {
+        var classId = $('#ddlClass').val();
+        var sessionId = $('#ddlSession').val() || 0;
+        if (!classId) {
+            $('#ddlSection').html('<option value="">All Sections</option>');
+            return;
+        }
+        $.ajax({
+            type: 'GET',
+            url: '/CommonBinder/loadClassWiseSection',
+            data: { classId: classId, sessionID: sessionId },
+            dataType: 'json',
+            success: function (data) {
+                var parsed = typeof data === 'string' ? JSON.parse(data) : data;
+                var s = '<option value="">All Sections</option>';
+                if (parsed && parsed.length) {
+                    for (var i = 0; i < parsed.length; i++) {
+                        // Controller returns PascalCase: SectionID, SectionName
+                        var sectionName = parsed[i].SectionName || parsed[i].sectionName || '';
+                        var sectionId = parsed[i].SectionID || parsed[i].sectionId || '';
+                        // ClassSectionName may be comma-separated "A,B,C" — split them
+                        if (sectionName && sectionName.indexOf(',') > -1) {
+                            var parts = sectionName.split(',');
+                            for (var j = 0; j < parts.length; j++) {
+                                var name = parts[j].trim();
+                                if (name) {
+                                    s += '<option value="' + name + '">' + name + '</option>';
+                                }
+                            }
+                        } else if (sectionName) {
+                            s += '<option value="' + sectionId + '">' + sectionName + '</option>';
+                        }
+                    }
+                }
+                $('#ddlSection').html(s);
+            }
+        });
+    }
+
+    // ============ REPORT TYPE TAB SWITCH ============
+    function switchReportTab(tab) {
+        if (tab === 'classSection') {
+            $('#tabClassSection').addClass('active');
+            $('#tabStudentWise').removeClass('active');
+            $('.report-field-classSection').removeClass('d-none');
+            $('.report-field-studentWise').addClass('d-none');
+        } else {
+            $('#tabStudentWise').addClass('active');
+            $('#tabClassSection').removeClass('active');
+            $('.report-field-studentWise').removeClass('d-none');
+            $('.report-field-classSection').addClass('d-none');
+        }
+    }
+
+    // ============ PERIOD PILL SWITCH ============
+    $('.period-pill').click(function () {
+        $('.period-pill').removeClass('active');
+        $(this).addClass('active');
+        var period = $(this).data('period');
+        $('#customDateRow, #quarterRow, #halfYearRow, #monthRow').addClass('d-none');
+        if (period === 'custom') $('#customDateRow').removeClass('d-none');
+        else if (period === 'quarterly') $('#quarterRow').removeClass('d-none');
+        else if (period === 'halfyearly') $('#halfYearRow').removeClass('d-none');
+        else if (period === 'monthly') $('#monthRow').removeClass('d-none');
+    });
+
+    // ============ SESSION/CLASS/SECTION CHANGE HANDLERS ============
+    $('#ddlSession').on('change', function () {
+        loadReportClasses();
+        $('#ddlSection').html('<option value="">All Sections</option>');
+    });
+
+    $('#ddlClass').on('change', function () {
+        loadReportSections();
+    });
+
+    // ============ LOAD FEES REPORT (MAIN AJAX) ============
+    function loadFeesReport() {
+        var activePeriod = $('.period-pill.active').data('period');
+        var reportType = $('#tabClassSection').hasClass('active') ? 'classSection' : 'studentWise';
+
+        var params = {
+            sessionId: $('#ddlSession').val(),
+            classId: $('#ddlClass').val(),
+            sectionId: $('#ddlSection').val(),
+            feeType: $('#ddlFeeType').val(),
+            status: $('#ddlStatus').val(),
+            studentStatus: $('#ddlStudentStatus').val(),
+            period: activePeriod,
+            reportType: reportType,
+            studentSearch: $('#txtStudentSearch').val(),
+            quarter: $('#ddlQuarter').val(),
+            halfYear: $('#ddlHalfYear').val(),
+            month: $('#ddlMonth').val(),
+            startDate: $('#startDate').val(),
+            endDate: $('#endDate').val()
+        };
+
+        // Remove empty/null/undefined params but keep -1 (means "all")
+        Object.keys(params).forEach(function (k) {
+            if (params[k] === '' || params[k] === null || params[k] === undefined) delete params[k];
+        });
+
+        $('#FeesReportBody').html('<tr><td colspan="11" class="text-center py-4"><i class="fa fa-spinner fa-spin"></i> Loading report data...</td></tr>');
+        $('#feesSummaryRow').hide();
+
+        $.ajax({
+            type: 'GET',
+            url: '/FeesManagement/GetFeesReportData',
+            data: params,
+            dataType: 'json',
+            success: function (res) {
+                if (res.success && res.data && res.data.rows && res.data.rows.length > 0) {
+                    renderReport(res.data.rows, res.data.summary);
+                } else if (res.success && res.data && res.data.rows && res.data.rows.length === 0) {
+                    $('#FeesReportBody').html('<tr><td colspan="11" class="text-center text-muted py-4"><i class="fa fa-inbox"></i> No records found for selected filters.</td></tr>');
+                    $('#feesSummaryRow').hide();
+                    showChartsEmpty('No records found for the selected filters.');
+                } else {
+                    $('#FeesReportBody').html('<tr><td colspan="11" class="text-center text-danger py-4"><i class="fa fa-exclamation-triangle"></i> ' + (res.message || 'Error loading report') + '</td></tr>');
+                    $('#feesSummaryRow').hide();
+                    showChartsEmpty('Unable to load charts.');
+                }
+            },
+            error: function (e) {
+                console.error('[FeesReport] AJAX Error:', e.status, e.statusText);
+                $('#FeesReportBody').html('<tr><td colspan="11" class="text-center text-danger py-4"><i class="fa fa-exclamation-triangle"></i> Failed to load report. Please try again.</td></tr>');
+                $('#feesSummaryRow').hide();
+            }
+        });
+    }
+
+    // ============ RENDER REPORT TABLE + SUMMARY ============
+    function renderReport(rows, summary) {
+        var html = '';
+        $.each(rows, function (i, r) {
+            var statusClass = 'badge-status-' + (r.status || 'pending').toLowerCase();
+            html += '<tr>';
+            html += '<td>' + (r.admissionNo || '') + '</td>';
+            html += '<td>' + (r.studentName || '') + '</td>';
+            html += '<td>' + (r.className || '') + '</td>';
+            html += '<td>' + (r.sectionName || '') + '</td>';
+            html += '<td>' + (r.feeType || '') + '</td>';
+            html += '<td class="text-end fw-bold">₹' + Number(r.total || 0).toLocaleString('en-IN') + '</td>';
+            html += '<td class="text-end" style="color:#16A34A;font-weight:600;">₹' + Number(r.paid || 0).toLocaleString('en-IN') + '</td>';
+            html += '<td class="text-end" style="color:' + ((r.balance || 0) > 0 ? '#DC2626' : '#16A34A') + ';font-weight:600;">₹' + Number(r.balance || 0).toLocaleString('en-IN') + '</td>';
+            html += '<td><span class="' + statusClass + '">' + (r.status || '') + '</span></td>';
+            html += '<td class="text-end" style="color:#B45309;font-weight:600;">' + ((r.discount || 0) > 0 ? '₹' + Number(r.discount).toLocaleString('en-IN') : '') + '</td>';
+            html += '<td>' + (r.discountAuthorizedBy || '') + '</td>';
+            html += '</tr>';
+        });
+        $('#FeesReportBody').html(html);
+
+        // Summary
+        if (summary) {
+            $('#feesSummaryRow').show();
+            $('#sumTotal').text('₹' + Number(summary.total || 0).toLocaleString('en-IN'));
+            $('#sumPaid').text('₹' + Number(summary.paid || 0).toLocaleString('en-IN'));
+            $('#sumPartial').text('₹' + Number(summary.partial || 0).toLocaleString('en-IN'));
+            $('#sumPending').text('₹' + Number(summary.pending || 0).toLocaleString('en-IN'));
+        }
+
+        updateCharts(rows, summary);
+    }
+
+    // ============ GRAPHICAL VIEW (follows ALL report filters) ============
+    // Charts are built from the SAME filtered rows the table shows, so every
+    // filter (period / session / class / section / fee type / status / student
+    // status / report tab) is automatically reflected in the graphs.
+    var chartStatus = null, chartClass = null, chartFeeType = null;
+
+    function destroyCharts() {
+        try { chartStatus && chartStatus.destroy(); } catch (e) { }
+        try { chartClass && chartClass.destroy(); } catch (e) { }
+        try { chartFeeType && chartFeeType.destroy(); } catch (e) { }
+        chartStatus = chartClass = chartFeeType = null;
+    }
+
+    function showChartsEmpty(msg) {
+        $('#chartsEmptyText').text(msg || 'Run a report to see charts.');
+        $('#chartsEmptyState').show();
+        $('#feesChartsRow').addClass('d-none');
+        destroyCharts();
+    }
+
+    function updateCharts(rows, summary) {
+        destroyCharts();
+
+        var labels = [], paid = [], balance = [];
+        var feeLabels = [], feePaid = [], feeBalance = [];
+
+        // ---- group rows by class ----
+        var byClass = {}, byFeeType = {};
+        $.each(rows, function (i, r) {
+            var cKey = r.className || 'Unknown';
+            var fKey = r.feeType || 'Unknown';
+            byClass[cKey] = byClass[cKey] || { paid: 0, balance: 0, total: 0 };
+            byFeeType[fKey] = byFeeType[fKey] || { paid: 0, balance: 0, total: 0 };
+            byClass[cKey].paid += Number(r.paid || 0);
+            byClass[cKey].balance += Number(r.balance || 0);
+            byClass[cKey].total += Number(r.total || 0);
+            byFeeType[fKey].paid += Number(r.paid || 0);
+            byFeeType[fKey].balance += Number(r.balance || 0);
+            byFeeType[fKey].total += Number(r.total || 0);
+        });
+
+        Object.keys(byClass).sort(function (a, b) { return byClass[b].total - byClass[a].total; })
+            .forEach(function (k) { labels.push(k); paid.push(byClass[k].paid); balance.push(byClass[k].balance); });
+        Object.keys(byFeeType).sort(function (a, b) { return byFeeType[b].total - byFeeType[a].total; })
+            .forEach(function (k) { feeLabels.push(k); feePaid.push(byFeeType[k].paid); feeBalance.push(byFeeType[k].balance); });
+
+        // ---- status breakdown: use server summary, fall back to row sums ----
+        var statusData;
+        if (summary) {
+            statusData = [Number(summary.paid || 0), Number(summary.partial || 0), Number(summary.pending || 0)];
+        } else {
+            var sp = 0, sb = 0;
+            $.each(rows, function (i, r) { sp += Number(r.paid || 0); sb += Number(r.balance || 0); });
+            statusData = [sp, 0, sb];
+        }
+
+        var statusHasData = statusData.some(function (v) { return v > 0; });
+        if (!statusHasData && labels.length === 0 && feeLabels.length === 0) {
+            showChartsEmpty('No amounts to chart for the selected filters.');
+            return;
+        }
+
+        $('#chartsEmptyState').hide();
+        $('#feesChartsRow').removeClass('d-none');
+
+        // ---- 1) Status doughnut ----
+        chartStatus = new Chart(document.getElementById('chartStatusDoughnut'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Paid', 'Partial', 'Pending'],
+                datasets: [{
+                    data: statusData,
+                    backgroundColor: ['#16A34A', '#D97706', '#DC2626'],
+                    borderWidth: 2, borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false, cutout: '55%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+                    tooltip: { callbacks: { label: function (c) { return c.label + ': ₹' + Number(c.parsed || 0).toLocaleString('en-IN'); } } }
+                }
+            }
+        });
+
+        // ---- 2) Class-wise bar ----
+        chartClass = new Chart(document.getElementById('chartClassBar'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    { label: 'Paid', data: paid, backgroundColor: '#16A34A', borderRadius: 4, maxBarThickness: 34 },
+                    { label: 'Balance', data: balance, backgroundColor: '#DC2626', borderRadius: 4, maxBarThickness: 34 }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+                    tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ₹' + Number(c.parsed.y || 0).toLocaleString('en-IN'); } } }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { font: { size: 10 }, maxRotation: 45 } },
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,.06)' }, ticks: { font: { size: 10 }, callback: function (v) { return v >= 1000 ? (v / 1000) + 'K' : v; } } }
+                }
+            }
+        });
+
+        // ---- 3) Fee Type-wise bar ----
+        chartFeeType = new Chart(document.getElementById('chartFeeTypeBar'), {
+            type: 'bar',
+            data: {
+                labels: feeLabels,
+                datasets: [
+                    { label: 'Paid', data: feePaid, backgroundColor: '#16A34A', borderRadius: 4, maxBarThickness: 34 },
+                    { label: 'Balance', data: feeBalance, backgroundColor: '#DC2626', borderRadius: 4, maxBarThickness: 34 }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+                    tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ₹' + Number(c.parsed.y || 0).toLocaleString('en-IN'); } } }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { font: { size: 10 }, maxRotation: 45 } },
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,.06)' }, ticks: { font: { size: 10 }, callback: function (v) { return v >= 1000 ? (v / 1000) + 'K' : v; } } }
+                }
+            }
+        });
+    }
+
+    // ============ SHOW REPORT BUTTON ============
+    $('#btnShowReport').click(function () {
+        loadFeesReport();
+    });
+
+    // ============ RESET ============
+    $('#btnResetReport').click(function () {
+        // Reset session to the topbar selection
+        var cookieSessionId = getCookie('SelectedSessionId');
+        if (cookieSessionId && $('#ddlSession option[value="' + cookieSessionId + '"]').length) {
+            $('#ddlSession').val(cookieSessionId);
+        } else {
+            $('#ddlSession').val($('#ddlSession option:first').val());
+        }
+        $('#ddlClass').val('').trigger('change');
+        $('#ddlSection').html('<option value="">All Sections</option>');
+        $('#ddlFeeType').val('-1');
+        $('#ddlStatus').val('-1');
+        $('#ddlStudentStatus').val('1');
+        $('#txtStudentSearch').val('');
+        $('#startDate, #endDate').val('');
+        // Default period = Yearly
+        $('.period-pill').removeClass('active');
+        $('.period-pill[data-period="yearly"]').addClass('active');
+        $('#customDateRow, #quarterRow, #halfYearRow, #monthRow').addClass('d-none');
+        $('#feesSummaryRow').hide();
+        showChartsEmpty('Run a report to see charts.');
+        $('#FeesReportBody').html('<tr><td colspan="11" class="text-center text-muted py-4">Click <strong>"Show Report"</strong> to load data.</td></tr>');
+    });
+
+    // ============ EXPORT BUTTONS ============
+    $('#btnPrintFees').click(function () { window.print(); });
+
+    $('#btnExcelFees').click(function () {
+        if (typeof downloadTableAsExcel === 'function') {
+            downloadTableAsExcel('FeesReportTable', 'FeesReport.xlsx');
+        } else {
+            swal('Info', 'Excel export library not loaded.', 'info');
+        }
+    });
+
+    $('#btnPdfFees').click(function () {
+        if (typeof downloadTableAsPDF === 'function') {
+            downloadTableAsPDF('FeesReportTable', 'FeesReport.pdf');
+        } else {
+            swal('Info', 'PDF export library not loaded.', 'info');
+        }
+    });
+</script>

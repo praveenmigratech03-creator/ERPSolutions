@@ -1,0 +1,546 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model ERPSolutions.Models.ConcessionPolicyFilter
+@{
+    ViewData["Title"] = "Concession Policy";
+}
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE">
+        <strong>Error!</strong> @TempData["Errormsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong> @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+    <strong id="ptag"> </strong>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+@{
+    await Html.RenderPartialAsync("_ReportsLayout");
+}
+<style>
+    .select2-container {
+        z-index: 9999 !important;
+    }
+
+    .select2-container--open {
+        z-index: 9999 !important;
+    }
+</style>
+
+<div class="container-fluid p-4 bg-light" id="ConcessionPolicyListSection">
+
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold text-primary">Concession Policy</h3>
+    <button id="btnAddFeeStructure" class="btn btn-primary">
+        ➕ Create Concession Policy
+    </button>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Filter</div>
+    <div class="card-body">
+        <form method="post" class="row g-3">
+
+
+            <div class="col-md-3">
+                <label class="form-label">Session</label>
+                    <select asp-for="SessionId"  asp-items="@(new SelectList(Model.Sessions, "SessionID", "SessionName"))" class="form-select">
+                    <option value="">All</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">School</label>
+                <select asp-for="SchoolId" asp-items="@(new SelectList(Model.Schools, "SchoolId", "SchoolName"))" class="form-select">
+                    <option value="">All</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Policy Type</label>
+                <select asp-for="PolicyTypeid" asp-items="@(new SelectList(Model.PolicyTypes, "PolicyTypeId", "PolicyTypeName"))" class="form-select">
+                    <option value="">All</option>
+                </select>
+                
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Search</label>
+                <input asp-for="SearchText" class="form-control" placeholder="Policy Name / School / Type" />
+            </div>
+
+            <div class="col-12 text-end">
+                    <button type="button" class="btn btn-primary" id="btnFilter">Filter</button>
+                <button type="button" id="btnClear" class="btn btn-secondary">Clear</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<div class="card">
+    <div class="card-header bg-secondary text-white">Policy List</div>
+    <div class="card-body p-0">
+        <table class="table table-bordered mb-0 text-center">
+            <thead class="table-light">
+                <tr>
+                    <th>Action</th>
+                    <th>Session</th>
+                    <th>School</th>
+                    <th>Policy Type</th>
+                    <th>Policy Name</th>
+                    <th>From</th>
+                    <th>To</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.PolicyList.Any())
+                {
+                    foreach (var p in Model.PolicyList)
+                    {
+                        <tr>
+                            <td>
+                                    <i class="fa fa-pencil" onclick="EditPolicyList(@p.ConcessionPolicyId)" aria-hidden="true" title="Share Reports" style="cursor: pointer;text-indent: 1em; "></i>
+                                    <i class="fa fa-trash" onclick="DeletePolicyList(@p.ConcessionPolicyId)" aria-hidden="true" title="Delete Data" style="cursor: pointer;"></i>
+
+                                </td>
+                            <td>@p.SessionName</td>
+                            <td>@p.SchoolName</td>
+                            <td>@p.PolicyType</td>
+                            <td class="text-start ps-3">@p.PolicyName</td>
+                            <td>@p.FromDate</td>
+                            <td>@p.ToDate</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-muted">No policies found.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
+<div class="container-fluid p-4 bg-light d-none" id="ConcessionPolicyCreationSection">
+
+    <br />
+    <div class="col-md-2">
+
+        <button id="btnBackToList" class="btn btn-secondary mb-3">
+            ⬅ Back
+        </button>
+    </div>
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+        <strong id="ptag"> </strong>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+  
+
+    <div class="card shadow-sm">
+     
+
+        <div class="panel-heading">
+            <h4 class="panel-title"> Concession Policy Setup</h4>
+           
+        </div>
+
+        <div class="card-body">
+
+            <div class="panel panel-inverse mb-4">
+                <div class="panel-heading">
+                    <h4 class="panel-title">   Policy Header</h4>
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+                    </div>
+                </div>
+                <br />
+
+                    <form asp-controller="FeesManagement" asp-action="SaveConcessionPolicy" method="post" id="frmConcessionPolicy">
+                        @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="ConcessionPolicyId" />
+                <div class="row g-3">
+
+                    <!-- Academic Session -->
+                    <div class="col-md-3">
+                        <label class="form-label">
+                            Academic Session <span class="text-danger">*</span>
+                        </label>
+                            <select asp-for="SessionId" id="CSessionId" asp-items="@(new SelectList(Model.Sessions, "SessionID", "SessionName"))" class="form-select">
+                            <option value="">Session</option>
+                        </select>
+                            <span asp-validation-for="SessionId" id="valAcademicSessionId" class="text-danger"></span>
+                    </div>
+
+                    <!-- School -->
+                    <div class="col-md-3">
+                        <label class="form-label">
+                            School <span class="text-danger">*</span>
+                        </label>
+                            <select asp-for="SchoolId" id="CSchoolId" asp-items="@(new SelectList(Model.Schools, "SchoolId", "SchoolName"))" class="form-select">
+                                <option value="">School</option>
+                        </select>
+                            <span asp-validation-for="SchoolId" id="valSchoolId" class="text-danger"></span>
+                    </div>
+
+                    <!-- Policy Type -->
+                    <div class="col-md-3">
+                        <label class="form-label">
+                            Policy Type <span class="text-danger">*</span>
+                        </label>
+                            <select asp-for="PolicyTypeid" id="CPolicyTypeid" asp-items="@(new SelectList(Model.PolicyTypes, "PolicyTypeId", "PolicyTypeName"))" class="form-select">
+                                <option value="">Policy Type</option>
+                        </select>
+                            <span asp-validation-for="PolicyTypeid" id="valPolicyTypeid" class="text-danger"></span>
+                    </div>
+
+                    <!-- Policy Name -->
+                    <div class="col-md-3">
+                        <label class="form-label">
+                            Policy Name <span class="text-danger">*</span>
+                        </label>
+                        <input type="text"
+                               class="form-control"
+                               asp-for="PolicyName"
+                               placeholder="Enter Policy Name" />
+                            <span asp-validation-for="PolicyName" id="valPolicyName" class="text-danger"></span>
+                    </div>
+
+                    <!-- From Date -->
+                    <div class="col-md-3">
+                       
+                            From Date <span class="text-danger">*</span>
+                            <label class="form-label" for="Fdate">From Date <i class="icon-append fa fa-calendar"></i></label>
+                      @* 
+                            <input autocomplete="off" asp-for="@Model.FromDate" id="Fdate" class="form-control"
+                                   placeholder="Enter From Date" data-parsley-required="true"  /> *@
+                            <input asp-for="@Model.FromDate" id="Fdate"
+                                   type="text"
+                                   class="form-control datepicker"
+                                   placeholder="DD/MM/YYYY"
+                                   value="@(Model.FromDate?.ToString("dd/mm/yyyy"))" />
+
+
+                            <span asp-validation-for="FromDate" id="valFromDate" class="text-danger"></span>
+                        </div>
+
+                    <!-- To Date -->
+                    <div class="col-md-3">
+                            To Date <span class="text-danger">*</span>
+                            <label class="form-label" for="Tdate">To Date <i class="icon-append fa fa-calendar"></i></label>
+
+                            <input asp-for="@Model.ToDate" id="Tdate"
+                                   type="text"
+                                   class="form-control datepicker"
+                                   placeholder="DD/MM/YYYY"
+                                   value="@(Model.ToDate?.ToString("dd/mm/yyyy"))" />
+
+                            <span asp-validation-for="ToDate" id="valToDate" class="text-danger"></span>
+                    </div>
+
+                </div>
+
+                    <div class="panel panel-inverse mt-4">
+                        <div class="panel-heading bg-primary text-white">
+                            <h4 class="panel-title">Policy – Fee Head</h4>
+                        </div>
+
+                        <div class="panel-body">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr id="feeHeadHeader">
+        <!-- Dynamic header -->
+                                </tr>
+                                </thead>
+                                <tbody id="feeHeadBody">
+                                    <!-- AJAX DATA -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+
+                <!-- Buttons -->
+                <div class="mt-4">
+                        <button type="submit" class="btn btn-primary" name="FormCommand"
+                                value="Save" id="ConbtnSave">
+                        Save
+                    </button>
+                   @*  <button type="button" id="btnBackToList" class="btn btn-secondary px-4 ms-2">
+                        Back
+                    </button> *@
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+<script src="~/js/Scripts/FeesManagement.js"></script>
+
+
+
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/js/Scripts/SetUp.js"></script>
+<script src="~/js/Scripts/Common.js"></script>
+<script src="~/js/Scripts/Enquiry.js"></script>
+
+
+
+
+<link href="~/plugins/bootstrap-datepicker/dist/css/bootstrap-datepicker.css" rel="stylesheet" />
+<script src="~/plugins/bootstrap-datepicker/dist/js/bootstrap-datepicker.js"></script>
+
+
+<link href="~/lib/lightbox2/dist/css/lightbox.css" rel="stylesheet" />
+<script src="~/lib/isotope-layout/dist/isotope.pkgd.min.js"></script>
+<script src="~/lib/lightbox2/dist/js/lightbox.min.js"></script>
+<script src="~/js/demo/gallery.demo.js"></script>
+
+<script src="~/lib/sweetalert/dist/sweetalert.min.js"></script>
+<script src="~/plugins/sweetalert/dist/sweetalert.min.js"></script>
+
+<script src="~/plugins/parsleyjs/dist/parsley.min.js"></script>
+
+@section Scripts {
+    <script>
+        document.getElementById('btnClear').addEventListener('click', function () {
+            document.querySelectorAll('form select, form input[type="text"]').forEach(function (el) {
+                el.value = '';
+            });
+        });
+          
+       
+                      $(document).ready(function () {
+                 $('#Fdate, #Tdate').datepicker({
+            format: 'dd/mm/yyyy',
+            autoclose: true,
+             todayHighlight: true
+        });
+
+            let fromDate = '@Model.FromDate?.ToString("dd/MM/yyyy")';
+        let toDate = '@Model.ToDate?.ToString("dd/MM/yyyy")';
+
+        if (fromDate) $('#Fdate').datepicker('update', fromDate);
+        if (toDate) $('#Tdate').datepicker('update', toDate);
+         
+          
+        });
+
+
+             $('#btnAddFeeStructure').on('click', function () {
+           
+            $('#ConcessionPolicyListSection').hide();
+            $('#ConcessionPolicyCreationSection').removeClass('d-none').show();
+             $("input[type='text']").val("");
+            $("select").prop("selectedIndex", 0);
+             $('#ConbtnSave').text("Save");
+
+        });
+
+        $('#btnBackToList').on('click', function () {
+            $('#ConcessionPolicyCreationSection').hide();
+            $('#ConcessionPolicyListSection').show();
+        });
+                   
+
+        $(document).ready(function () {
+
+                $('#frmConcessionPolicy').on('submit', function (e) {
+
+            let isValid = true;
+
+
+            $('.text-danger').text('');
+            $('#showp').hide();
+
+            let sessionId = $('#CSessionId').val();
+            let schoolId = $('#CSchoolId').val();
+            let policyTypeId = $('#CPolicyTypeid').val();
+            let policyName = $('#PolicyName').val().trim();
+            let fromDate = $('#Fdate').val();
+            let toDate = $('#Tdate').val();
+
+            if (sessionId === '') {
+                $('#valAcademicSessionId').text('Please select academic session');
+                isValid = false;
+            }
+
+            if (schoolId === '') {
+                $('#valSchoolId').text('Please select school');
+                isValid = false;
+            }
+
+            if (policyTypeId === '') {
+                $('#valPolicyTypeid').text('Please select policy type');
+                isValid = false;
+            }
+
+            if (policyName === '') {
+                $('#valPolicyName').text('Please enter policy name');
+                isValid = false;
+            }
+
+            if (fromDate === '') {
+                $('#valFromDate').text('Please select from date');
+                isValid = false;
+            }
+
+            if (toDate === '') {
+                $('#valToDate').text('Please select to date');
+                isValid = false;
+            }
+
+            if (fromDate && toDate) {
+                let f = fromDate.split('/').reverse().join('-');
+                let t = toDate.split('/').reverse().join('-');
+
+                if (new Date(f) > new Date(t)) {
+                    $('#showp').show();
+                    $('#ptag').text('From Date cannot be greater than To Date.');
+                    isValid = false;
+                }
+            }
+
+                 let isChecked = $('#feeHeadBody input[type="checkbox"]:checked').length > 0;
+
+            if (!isChecked) {
+                     $('#showp').show();
+                    $('#ptag').text('Please select at least one fee head');
+                 isValid = false;
+            } 
+            if (!isValid) {
+                e.preventDefault();
+                return false;
+            }
+
+            return true;
+        })
+
+        });
+           $(document).ready(function () {
+
+                    $(document).on('change', '#CPolicyTypeid', function () {
+             $('#feeHeadHeader').html('');
+                $('#feeHeadBody').html('');
+            var policyTypeId = $(this).val();
+            var policyId = $('#ConcessionPolicyId').val();
+            var schoolId = $('#CSchoolId').val();
+            let sessionId = $('#CSessionId').val();
+
+
+              if (sessionId === '') {
+                $('#valAcademicSessionId').text('Please select academic session');
+                isValid = false;
+            }
+
+            if (schoolId === '') {
+                $('#valSchoolId').text('Please select school');
+                isValid = false;
+            }
+            if (policyTypeId === '' || schoolId === '') {
+                $('#feeHeadHeader').html('');
+                $('#feeHeadBody').html('');
+                return;
+            }
+              
+          
+            $.ajax({
+                url: '/FeesManagement/GetFeeHeadsByPolicyType',
+                type: 'GET',
+                data: {
+                    policyTypeId: policyId,
+                    schoolId: schoolId
+                },
+                success: function (data) {
+                     let headerHtml="";
+                     headerHtml = `
+                        <th style="width:5%">
+                            <input type="checkbox" id="chkAllFeeHead" />
+                        </th>
+                        <th>Fee Head</th>
+                    `;
+
+                    let bodyHtml = '';
+
+
+                    if (policyTypeId == 1) {
+                        headerHtml += `
+                            <th>Ist %</th>
+                            <th>IInd %</th>
+                            <th>Max</th>`;
+                    }
+                    else if (policyTypeId == 2) {
+                        headerHtml += `
+                            <th>%</th>
+                            <th>Max</th>`;
+                    }
+                    else if (policyTypeId == 3) {
+                        headerHtml += `
+                            <th>From %</th>
+                            <th>To %</th>
+                            <th>Max</th>`;
+                    }
+
+                    $('#feeHeadHeader').html(headerHtml);
+
+                           $.each(data, function(i, row) {
+
+
+            let checked = row.isSelect ? 'checked' : '';
+            bodyHtml += `
+                <tr>
+                    <td>
+                   
+                        <input type="checkbox" name="FeeHeadList[${i}].IsSelect" value="true" ${checked} />
+                        <input type="hidden" name="FeeHeadList[${i}].FeeHeadId" value="${row.feeHeadID}" />
+                    </td>
+                    <td>${row.feeHead}</td>
+            `;
+
+            if (policyTypeId == 1) {
+                bodyHtml += `
+                    <td><input type="text" name="FeeHeadList[${i}].FromPercent" class="form-control" value="${row.fromPercent || ''}" /></td>
+                    <td><input type="text" name="FeeHeadList[${i}].ToPercent" class="form-control" value="${row.toPercent || ''}" /></td>
+                    <td><input type="text" name="FeeHeadList[${i}].MaxUpToAmount" class="form-control" value="${row.maxUpToAmount || ''}" /></td>
+                `;
+            } else if (policyTypeId == 2) {
+                bodyHtml += `
+                    <td><input type="text" name="FeeHeadList[${i}].FromPercent" class="form-control" value="${row.fromPercent || ''}" /></td>
+                    <td><input type="text" name="FeeHeadList[${i}].MaxUpToAmount" class="form-control" value="${row.maxUpToAmount || ''}" /></td>
+                `;
+            } else if (policyTypeId == 3) {
+                bodyHtml += `
+                    <td><input type="text" name="FeeHeadList[${i}].FromPercent" class="form-control" value="${row.fromPercent || ''}" /></td>
+                    <td><input type="text" name="FeeHeadList[${i}].ToPercent" class="form-control" value="${row.toPercent || ''}" /></td>
+                    <td><input type="text" name="FeeHeadList[${i}].MaxUpToAmount" class="form-control" value="${row.maxUpToAmount || ''}" /></td>
+                `;
+            }
+
+            bodyHtml += `</tr>`;
+        });
+
+
+                    $('#feeHeadBody').html(bodyHtml);
+                }
+            });
+        });
+
+        });
+
+
+    </script>
+}

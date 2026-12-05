@@ -1,0 +1,32 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Redirecting…</title>
+</head>
+<body onload="document.forms['payuForm'].submit()">
+
+    <h3>Please wait… redirecting to PayU</h3>
+
+    <form id="payuForm" name="payuForm" method="post" action="@ViewBag.action">
+
+        <input type="hidden" name="key" value="@ViewBag.key" />
+        <input type="hidden" name="txnid" value="@ViewBag.txnid" />
+        <input type="hidden" name="amount" value="@ViewBag.amount" />
+        <input type="hidden" name="productinfo" value="@ViewBag.productinfo" />
+        <input type="hidden" name="firstname" value="@ViewBag.firstname" />
+        <input type="hidden" name="email" value="@ViewBag.email" />
+        <input type="hidden" name="phone" value="@ViewBag.phone" />
+
+        <input type="hidden" name="surl" value="https://localhost:44387/OnlinePayment/PayUSuccess" />
+        <input type="hidden" name="furl" value="https://localhost:44387/OnlinePayment/PayUFailure" />
+
+        <input type="hidden" name="hash" value="@ViewBag.hash" />
+
+    </form>
+</body>
+</html>

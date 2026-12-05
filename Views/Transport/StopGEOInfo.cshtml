@@ -1,0 +1,98 @@
+﻿@using System.Data
+@model ERPSolutions.Models.TransportStop;
+@{
+    ViewBag.Title = "Transport Stop";
+}
+
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong>
+        Something Went Wrong please try again.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+}
+@if (TempData["Successmsg"] != null)        
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong>
+        @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+    <strong id="ptag"> </strong>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Transport Stop</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+    <div class="widget-body  panel-body">
+        <form asp-controller="Transport" asp-action="StopGEOInfo" method="post">            
+            <div class="card">
+                <h5 class="card-header">Transport Stop Details</h5>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <input type="hidden" asp-for="@Model.StopId" id="StopId" />
+                            <label class="form-label" for="StopName">Stop Name</label>
+                            <input asp-for="@Model.StopName" id="StopName" class="form-control" placeholder="Enter Stop Name" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <label class="form-label" for="GOBAddress">Enter Stop Address</label>
+                            <input asp-for="@Model.GOBAddress" id="GOBAddress" class="form-control" placeholder="Enter Stop Address" />
+                        </div>                        
+                    </div>
+                </div>
+            </div>
+            <br />
+            <footer>
+                <div class="row">
+
+                    <div class="col-sm-12">
+                        <center>
+
+                            <button class="btn btn-primary" id="btnSave" type="submit" value="Update" name="FormCommand">
+                                <i class="fa fa-save"></i>
+                                Update
+                            </button>
+                            <button class="btn btn-default float-right" type="reset" value="reset">
+                                Clear
+                            </button>
+                        </center>
+                    </div>
+
+
+                </div>
+            </footer>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script src="~/js/Scripts/Transport.js"></script>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+<script>
+    $(document).ready(function() {
+        Pace.stop();
+        $(function() {
+            setTimeout(function() {
+                $('.TEXTMESAGE').fadeOut('fast');
+            }, 5000); // <-- time in milliseconds
+
+        });
+    })
+
+</script>

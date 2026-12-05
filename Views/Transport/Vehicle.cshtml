@@ -1,0 +1,354 @@
+﻿@using System.Data
+@model ERPSolutions.Models.Vehicle;
+@{
+    ViewBag.Title = "Vehicle Master";
+}
+
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE">
+        <strong>Error!</strong> Something Went Wrong please try again.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong> @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+    <strong id="ptag"> </strong>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Vehicle & Drivers  Master</h4>
+    </div>
+    <div class="widget-body panel-body">
+        <form asp-controller="Transport" asp-action="Vehicle" method="post" enctype="multipart/form-data" id="VehicleForm" novalidate>
+
+            <input type="hidden" asp-for="@Model.VehicleId" id="VehicleId" value="-1" />
+            <input type="hidden" id="VehiclePhotoPath" name="VehiclePhotoPath" />
+            <input type="hidden" id="DriverAadharPath" name="DriverAadharPath" />
+            <input type="hidden" id="HelperAadharPath" name="HelperAadharPath" />
+
+            <div class="card">
+                <h5 class="card-header">Vehicle Details</h5>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label">Vehicle No</label>
+                            <input asp-for="@Model.VehicleNo" id="VehicleNo" class="form-control" placeholder="e.g. MH-12-AB-1234" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Bus Name</label>
+                            <input asp-for="@Model.BusName" id="BusName" class="form-control" placeholder="e.g. School Bus A" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Vehicle Model</label>
+                            <input asp-for="@Model.VehicleModel" id="VehicleModel" class="form-control" placeholder="e.g. Tata Starbus" />
+                        </div>
+                    </div>
+                    <br />
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label">Year Model</label>
+                            <input asp-for="@Model.YearModel" id="YearModel" class="form-control" placeholder="e.g. 2022" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Registration No.</label>
+                            <input asp-for="@Model.RegistrationNo" id="RegistrationNo" class="form-control" placeholder="e.g. MH12AB1234" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Seating Capacity</label>
+                            <input asp-for="@Model.SeatingCapacity" id="SeatingCapacity" class="form-control" type="number" required />
+                        </div>
+                    </div>
+                    <br />
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label">Vehicle Type</label>
+                            <select asp-for="@Model.VehicleType" id="VehicleType" class="form-select" required>
+                                <option value="">--select Vehicle Type--</option>
+                                <option value="Bus">Bus</option>
+                                <option value="Van">Van</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Vehicle Photo</label>
+                            <input type="file" asp-for="@Model.VehiclePhotoFile" id="VehiclePhotoFile" class="form-control" accept=".png,.jpg,.jpeg,.pdf" />
+                            <a href="#" id="VehiclePhotoLink" target="_blank" style="display:none;">View current photo</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <br />
+
+            <div class="card">
+                <h5 class="card-header">Driver Details</h5>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label">Driver Name</label>
+                            <input asp-for="@Model.DriverName" id="DriverName" class="form-control" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Driver Licence</label>
+                            <input asp-for="@Model.DriverLicence" id="DriverLicence" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Driver Contact</label>
+                            <input asp-for="@Model.DriverContact" id="DriverContact" class="form-control" required />
+                        </div>
+                    </div>
+                    <br />
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label">Driver Aadhar Card</label>
+                            <input type="file" asp-for="@Model.DriverAadharFile" id="DriverAadharFile" class="form-control" accept=".png,.jpg,.jpeg,.pdf" />
+                            <a href="#" id="DriverAadharLink" target="_blank" style="display:none;">View current file</a>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Driver Licence Document (PNG / JPG / PDF)</label>
+                            <input type="file" asp-for="@Model.DriverLicenceFile" id="DriverLicenceFile" class="form-control" accept=".png,.jpg,.jpeg,.pdf" />
+                            <input type="hidden" id="DriverLicencePath" name="DriverLicenceDocPath" />
+                            <a href="#" id="DriverLicenceLink" target="_blank" style="display:none;">View current file</a>
+                            <small class="text-muted">Required for a proper record. If missing or improper, the vehicle is saved as a draft.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <br />
+
+            <div class="card">
+                <h5 class="card-header">Helper Details</h5>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label">Helper Name</label>
+                            <input asp-for="@Model.HelperName" id="HelperName" class="form-control" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Helper Contact</label>
+                            <input asp-for="@Model.HelperContact" id="HelperContact" class="form-control" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Helper Aadhar Card</label>
+                            <input type="file" asp-for="@Model.HelperAadharFile" id="HelperAadharFile" class="form-control" accept=".png,.jpg,.jpeg,.pdf" />
+                            <a href="#" id="HelperAadharLink" target="_blank" style="display:none;">View current file</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <br />
+
+            <div class="card">
+                <h5 class="card-header">Documents</h5>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label">Pollution Certificate</label>
+                            <input type="file" asp-for="@Model.PollutionCertificateFile" id="PollutionCertificateFile" class="form-control" accept=".png,.jpg,.jpeg,.pdf" />
+                            <input type="hidden" id="PollutionDocumentId" name="PollutionDocumentId" value="0" />
+                            <input type="hidden" id="PollutionCertificatePath" name="PollutionCertificatePath" value="" />
+                            <a href="#" id="PollutionCertificateLink" target="_blank" style="display:none;">View current file</a>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Expiry Date</label>
+                            <input asp-for="@Model.PollutionExpiryDate" id="PollutionExpiryDate" class="form-control" type="date" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Fitness Certificate</label>
+                            <input type="file" asp-for="@Model.FitnessCertificateFile" id="FitnessCertificateFile" class="form-control" accept=".png,.jpg,.jpeg,.pdf" />
+                            <input type="hidden" id="FitnessDocumentId" name="FitnessDocumentId" value="0" />
+                            <input type="hidden" id="FitnessCertificatePath" name="FitnessCertificatePath" value="" />
+                            <a href="#" id="FitnessCertificateLink" target="_blank" style="display:none;">View current file</a>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Expiry Date</label>
+                            <input asp-for="@Model.FitnessExpiryDate" id="FitnessExpiryDate" class="form-control" type="date" />
+                        </div>
+                    </div>
+                    <br />
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label">Insurance Certificate</label>
+                            <input type="file" asp-for="@Model.InsuranceCertificateFile" id="InsuranceCertificateFile" class="form-control" accept=".png,.jpg,.jpeg,.pdf" />
+                            <input type="hidden" id="InsuranceDocumentId" name="InsuranceDocumentId" value="0" />
+                            <input type="hidden" id="InsuranceCertificatePath" name="InsuranceCertificatePath" value="" />
+                            <a href="#" id="InsuranceCertificateLink" target="_blank" style="display:none;">View current file</a>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Expiry Date</label>
+                            <input asp-for="@Model.InsuranceExpiryDate" id="InsuranceExpiryDate" class="form-control" type="date" />
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+            <br />
+
+            <footer>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <center>
+                            <button class="btn btn-primary" id="btnSave" type="submit" value="Save" name="FormCommand">
+                                <i class="fa fa-save"></i> Save
+                            </button>
+                            <button class="btn btn-default float-right" type="button" onclick="ResetVehicleForm()">
+                                Clear
+                            </button>
+                        </center>
+                    </div>
+                </div>
+            </footer>
+        </form>
+    </div>
+</div>
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Vehicle & Drivers Details</h4>
+    </div>
+    <div class="panel-body">
+        <div class="alert alert-warning alert-dismissible fade show" id="vehicleExpirySummary" style="display:none;">
+            <i class="fa fa-exclamation-triangle me-1"></i>
+            <span id="vehicleExpirySummaryText"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div class="alert alert-danger alert-dismissible fade show" id="vehicleLoadError" style="display:none;">
+            <strong>Error!</strong> Unable to load vehicles from the database. Please try again.
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <br />
+        <div class="table-responsive">
+            <table class="table table-hover" id="VehicleDetails">
+                <thead>
+                    <tr>
+                        <th>Action</th>
+                        <th>Vehicle No</th>
+                        <th>Bus Name</th>
+                        <th>Vehicle Model</th>
+                        <th>Year</th>
+                        <th>Registration No</th>
+                        <th>Seats</th>
+                        <th>Type</th>
+                        <th>Driver Name</th>
+                        <th>Driver Contact</th>
+                        <th>Helper Name</th>
+                        <th>Helper Contact</th>
+                        <th>Documents</th>
+                    </tr>
+                </thead>
+                <tbody id="tbData"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Vehicle Documents Modal -->
+<div class="modal fade" id="vehicleDocumentsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="vehicleDocumentsModalTitle">Vehicle Documents</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="docErrorAlert" style="display:none;">
+                    <strong id="docErrorText"></strong>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                <form id="vehicleDocumentForm" enctype="multipart/form-data">
+                    <input type="hidden" id="docVehicleDocumentId" name="VehicleDocumentId" value="0" />
+                    <input type="hidden" id="docVehicleId" name="VehicleId" value="-1" />
+                    <input type="hidden" id="docFilePath" name="FilePath" value="" />
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label">Document Type</label>
+                            <select id="docDocumentType" name="DocumentType" class="form-select">
+                                <option value="">-- select type --</option>
+                                <option value="Pollution Certificate">Pollution Certificate</option>
+                                <option value="Fitness Certificate">Fitness Certificate</option>
+                                <option value="Insurance Certificate">Insurance Certificate</option>
+
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Document Name</label>
+                            <input id="docDocumentName" name="DocumentName" class="form-control" placeholder="e.g. Pollution Cert 2026" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">File (PNG, JPG, JPEG, PDF - max 3 MB)</label>
+                            <input type="file" id="docFile" name="File" class="form-control" accept=".png,.jpg,.jpeg,.pdf" />
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-md-4">
+                            <label class="form-label">Issue Date</label>
+                            <input type="date" id="docIssueDate" name="IssueDate" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Expiry Date</label>
+                            <input type="date" id="docExpiryDate" name="ExpiryDate" class="form-control" />
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="button" class="btn btn-primary me-2" onclick="SaveVehicleDocument()"><i class="fa fa-save"></i> Save Document</button>
+                            <button type="button" class="btn btn-default" onclick="ResetVehicleDocumentForm()">Clear</button>
+                        </div>
+                    </div>
+                </form>
+                <hr />
+                <div class="table-responsive">
+                    <table class="table table-hover" id="VehicleDocumentsTable">
+                        <thead>
+                            <tr>
+                                <th>Action</th>
+                                <th>Type</th>
+                                <th>Name</th>
+                                <th>Issue Date</th>
+                                <th>Expiry Date</th>
+                                <th>Status</th>
+                                <th>File</th>
+                            </tr>
+                        </thead>
+                        <tbody id="docTbData">
+                            <tr style="text-align:center;"><td colspan="7"><i class="fa fa-spinner fa-spin"></i> Loading documents...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--
+    IMPORTANT: jQuery must load BEFORE Transport.js.
+    Transport.js calls $(document).on(...) and $(function(){...}) at the
+    top level, so if jQuery isn't defined yet, the whole file throws and
+    none of its bindings (including the 3MB file-size validation) run.
+-->
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/sweetalert/dist/sweetalert.min.js"></script>
+<script src="~/js/Scripts/Transport.js" asp-append-version="true"></script>
+
+<script>
+    $(document).ready(function () {
+        Pace.stop();
+        ListVehicleData();
+        setTimeout(function () { $('.TEXTMESAGE').fadeOut('fast'); }, 5000);
+    });
+
+    function ResetVehicleForm() {
+        $('#VehicleId').val(-1);
+        $('form')[0].reset();
+        $('#VehiclePhotoPath, #DriverAadharPath, #DriverLicencePath, #HelperAadharPath, #PollutionCertificatePath, #FitnessCertificatePath, #InsuranceCertificatePath').val('');
+        $('#VehiclePhotoLink, #DriverAadharLink, #DriverLicenceLink, #HelperAadharLink, #PollutionCertificateLink, #FitnessCertificateLink, #InsuranceCertificateLink').hide();
+        $('#PollutionDocumentId, #FitnessDocumentId, #InsuranceDocumentId').val(0);
+        $('#btnSave').text('Save');
+    }
+</script>

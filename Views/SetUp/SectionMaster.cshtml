@@ -1,0 +1,133 @@
+﻿@using System.Data
+@model ERPSolutions.Models.SectionName
+
+@{
+    ViewBag.Title = "Section master";
+}
+@if (TempData["Errormsg"] != null)
+{
+     <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE">
+        <strong>Error!</strong>
+     @TempData["Errormsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong>
+      @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+  <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+         <strong id="ptag"> </strong>   
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Section Master</h4>
+         <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+
+    </div>
+    <div class="widget-body  panel-body">
+    <form asp-controller="SetUp" asp-action="SectionMaster" method="post">
+
+        <div class="row">
+             <h6 style="color:red">Please enter all mandatory fields</h6>
+            <div class="col col-6">
+                 <input asp-for="@Model.sectionIds" id="SectionId" type="hidden"  value="0"/>
+                <label class="form-label" for="Section">Section</label><span style="color:red">*</span>
+                <input asp-for="@Model.Section" id="Section" class="form-control" placeholder="Enter Section"/>
+              <span asp-validation-for="@Model.Section" class="text-danger"></span>
+            </div>
+            <div class="col col-6">
+                <label class="form-label" for="SectionOrderNo">Section Order No</label><span style="color:red">*</span>
+                    <input asp-for="@Model.SectionOrderNo" id="SectionOrderNo" class="form-control" placeholder="Enter Section Order No."/>
+                     <span asp-validation-for="@Model.SectionOrderNo" class="text-danger"></span>
+            </div>
+        </div>
+        <br />
+            <footer>
+                <div class="row">
+        
+                    
+                     <div class="col-sm-12">
+                         <center>             
+                             <button class="btn btn-primary" id="btnSave" type="submit" value="Save" name="FormCommand">
+                            <i class="fa fa-save"></i>
+                            Save
+                            </button>
+                           <button class="btn btn-default float-right" type="reset" value="reset">
+                                    Clear
+                                </button>
+                        </center>
+
+                    </div>
+         
+                </div>
+           </footer>
+
+    </form>
+</div>
+
+</div>
+
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">School Details</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-default" data-toggle="panel-expand"><i class="fa fa-expand"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload"><i class="fa fa-redo"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+
+
+
+    </div>
+    <div class="panel-body">
+      
+        <div class="table-responsive">
+            <table class="table table-hover" id=schoolDetails>
+                <thead>
+                    <tr>
+                        <th>Action</th>
+                        <th>Section Name</th>
+                        <th>Order No</th>
+                        
+                    </tr>
+                </thead>
+                <tbody id="tbData"></tbody>
+            </table>
+        </div>
+     </div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/js/Scripts/SetUp.js"></script>
+<link href="~/plugins/bootstrap-datepicker/dist/css/bootstrap-datepicker.css" rel="stylesheet" />
+<script src="~/plugins/bootstrap-datepicker/dist/js/bootstrap-datepicker.js"></script>
+
+<script src="~/plugins/parsleyjs/dist/parsley.min.js"></script>
+<script>
+    $(document).ready(function() {
+         Pace.stop();
+        loadsectioData();
+        LoadCountry();
+         $(function() {
+            setTimeout(function() {
+                $('.TEXTMESAGE').fadeOut('fast');
+            }, 2000); // <-- time in milliseconds
+
+        });
+    })
+    //$('#schoolDetails').DataTable({
+    //    "searching": true
+    //});
+</script>

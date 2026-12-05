@@ -1,0 +1,327 @@
+﻿@using System.Data
+@model ERPSolutions.Models.SchoolUser
+@{
+    ViewBag.Title = "SchoolUser master";
+}
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE">
+        <strong>Error!</strong>
+        @TempData["Errormsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong>
+        @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+<div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+    <strong id="ptag"> </strong>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">School User Master</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+    <div class="widget-body  panel-body">
+        <form asp-controller="SetUp" asp-action="SchoolUser" method="post">
+
+            <div class="row">
+                <h6 style="color:red">Please enter all mandatory fields</h6>
+                <div class="col col-6">
+                    <input asp-for="@Model.userID" id="userID" type="hidden" value="0" />
+                    <label class="form-label" for="FirstName">First Name</label><span style="color:red">*</span>
+                    <input asp-for="@Model.FirstName" id="FirstName" class="form-control" placeholder="Enter First Name" />
+                    <span asp-validation-for="@Model.FirstName" class="text-danger"></span>
+                </div>
+                <div class="col col-6">
+                    <label class="form-label" for="LastName"> Last Name</label><span style="color:red">*</span>
+                    <input asp-for="@Model.LastName" id="LastName" class="form-control" placeholder="Enter Last Name" />
+                    <span asp-validation-for="@Model.LastName" class="text-danger"></span>
+
+                </div>
+            </div>
+            <br/>
+            <div class="row">
+                <div class="col col-6">
+                    <label asp-for="@Model.Gender" class="form-label">Gender</label> <span class="text-danger">*</span>
+                    <select asp-for="@Model.Gender" id="Gender" class="form-control">
+                            <option value="">--select--</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+
+                 <span asp-validation-for="@Model.Gender" class="text-danger"></span>
+                </div>
+                <div class="col col-6">
+                    <label asp-for="@Model.jobTitle" for="email" class="form-label"></label> <span class="text-danger">*</span>
+                    <input asp-for="@Model.jobTitle" id="jobTitle" class="form-control" placeholder="e.g developer" />
+                    <span asp-validation-for="@Model.jobTitle" class="text-danger"></span>
+                </div>
+            </div>
+            <br />
+            <div class="row">
+                <div class="col col-6">
+                    <label asp-for="@Model.Email" for="email" class="form-label"></label> <span class="text-danger">*</span>
+                    <input asp-for="@Model.Email" id="email" class="form-control" placeholder="e.g username@address.com" />
+                    <span asp-validation-for="@Model.Email" class="text-danger"></span>
+                </div>
+                <div class="col col-6">
+                    <div class="col col-6">
+                        <label asp-for="@Model.ContactNumber" class="form-label">Contact Number</label> <span class="text-danger">*</span>
+                        <input asp-for="@Model.ContactNumber" id="contactNumber" class="form-control" placeholder="e.g. 9876543210" maxlength="10" />
+                        <span asp-validation-for="@Model.ContactNumber" class="text-danger"></span>
+                    </div>
+
+                </div>
+            </div>
+            <br />
+
+            <div class="row">
+                <div class="col col-6">
+                    <label asp-for="@Model.Password" class="form-label"></label> <span class="text-danger">*</span>
+                    <input asp-for="@Model.Password" class="form-control" />
+                    <span asp-validation-for="@Model.Password" class="text-danger"></span>
+                </div>
+                <div class="col col-6">
+                    <label asp-for="@Model.ConfirmPassword" class="form-label"></label> <span class="text-danger">*</span>
+                    <input asp-for="@Model.ConfirmPassword" class="form-control" />
+                    <span asp-validation-for="@Model.ConfirmPassword" class="text-danger"></span>
+
+                </div>
+            </div>
+            <br />
+            <footer>
+                <div class="row">
+
+
+                    <div class="col-sm-12">
+                        <center>
+                            <button class="btn btn-primary" id="btnSave" type="submit" value="Save" name="FormCommand">
+                                <i class="fa fa-save"></i>
+                                Save
+                            </button>
+                            <button class="btn btn-default float-right" type="reset" value="reset">
+                                Clear
+                            </button>
+                        </center>
+                    </div>
+
+
+                </div>
+            </footer>
+
+        </form>
+    </div>
+</div>
+
+
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">School Users Details</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-default" data-toggle="panel-expand"><i class="fa fa-expand"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload"><i class="fa fa-redo"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+
+
+
+    </div>
+    <div class="panel-body">
+        <div class="table-responsive">
+            <table class="table table-hover" id=schoolUser>
+                <thead>
+                    <tr>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Email</th>
+                        <th>Contact</th>
+                        <th>Gender</th>
+                        <th>Job Title</th>
+                        @if (ViewBag.CanChangeEmail == true)
+                        {
+                            <th>Action</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody id="tbData"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/js/Scripts/SetUp.js"></script>
+
+<script src="~/plugins/parsleyjs/dist/parsley.min.js"></script>
+
+@if (ViewBag.CanChangeEmail == true)
+{
+    <div class="modal fade" id="changeSchoolUserEmailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fa fa-envelope me-2"></i>Change Registered Email</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="ChangeSchoolUserEmailId" />
+                    <p class="text-muted mb-2">
+                        The account keeps its password and roles. The user will sign in with the new email id from now on.
+                    </p>
+                    <div class="mb-2">
+                        <strong>Current email:</strong> <span id="ChangeSchoolUserEmailCurrent">-</span>
+                    </div>
+                    <label class="form-label" for="ChangeSchoolUserEmailNew">New email id <span class="text-danger">*</span></label>
+                    <input type="email" class="form-control" id="ChangeSchoolUserEmailNew" placeholder="name@example.com" maxlength="256" autocomplete="off" />
+                    <div class="text-danger small mt-2" id="ChangeSchoolUserEmailError" style="display:none;"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="btnSaveSchoolUserEmail">Save Email</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deleteSchoolUserModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title"><i class="fa fa-user-slash me-2"></i>Delete User</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="DeleteSchoolUserId" />
+                    <p class="mb-2">
+                        Delete <strong id="DeleteSchoolUserName">this user</strong>?
+                    </p>
+                    <div class="alert alert-warning mb-0">
+                        The account can no longer sign in and will disappear from this list.
+                        Its history, fee records and activity log are kept.
+                    </div>
+                    <div class="text-danger small mt-2" id="DeleteSchoolUserError" style="display:none;"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" id="btnDeleteSchoolUser"><i class="fa fa-trash"></i> Delete User</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<script>
+      window.canChangeSchoolUserEmail = @(ViewBag.CanChangeEmail == true ? "true" : "false");
+
+      $(document).on('click', '.change-school-user-email', function () {
+          var userId = $(this).attr('data-userid') || '';
+          var email = $(this).attr('data-email') || '';
+          if (!userId) { return; }
+          $('#ChangeSchoolUserEmailId').val(userId);
+          $('#ChangeSchoolUserEmailCurrent').text(email);
+          $('#ChangeSchoolUserEmailNew').val('');
+          $('#ChangeSchoolUserEmailError').hide().text('');
+          bootstrap.Modal.getOrCreateInstance(document.getElementById('changeSchoolUserEmailModal')).show();
+      });
+
+      $('#btnSaveSchoolUserEmail').on('click', function () {
+          var userId = $('#ChangeSchoolUserEmailId').val();
+          var newEmail = ($('#ChangeSchoolUserEmailNew').val() || '').trim();
+          if (!newEmail) {
+              $('#ChangeSchoolUserEmailError').text('Please enter the new email id.').show();
+              return;
+          }
+
+          var $btn = $(this).prop('disabled', true);
+          $.ajax({
+              url: '/SetUp/ChangeUserEmail',
+              type: 'POST',
+              data: { userId: userId, newEmail: newEmail },
+              dataType: 'json',
+              success: function (res) {
+                  $btn.prop('disabled', false);
+                  if (res && res.success) {
+                      bootstrap.Modal.getOrCreateInstance(document.getElementById('changeSchoolUserEmailModal')).hide();
+                      $('#showp').show();
+                      $('#ptag').text(res.message || 'Email updated successfully.');
+                      setTimeout(function () { $('#showp').hide(); }, 2500);
+                      loadSchoolUserData();
+                  } else {
+                      $('#ChangeSchoolUserEmailError').text((res && res.message) || 'Unable to change the email id.').show();
+                  }
+              },
+              error: function () {
+                  $btn.prop('disabled', false);
+                  $('#ChangeSchoolUserEmailError').text('Unable to change the email id. Please try again.').show();
+              }
+          });
+      });
+
+      $(document).on('click', '.delete-school-user', function () {
+          var userId = $(this).attr('data-userid') || '';
+          var name = $(this).attr('data-name') || 'this user';
+          var email = $(this).attr('data-email') || '';
+          if (!userId) { return; }
+          $('#DeleteSchoolUserId').val(userId);
+          $('#DeleteSchoolUserName').text(name + (email ? ' (' + email + ')' : ''));
+          $('#DeleteSchoolUserError').hide().text('');
+          bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteSchoolUserModal')).show();
+      });
+
+      $('#btnDeleteSchoolUser').on('click', function () {
+          var userId = $('#DeleteSchoolUserId').val();
+          if (!userId) { return; }
+
+          var $btn = $(this).prop('disabled', true);
+          $.ajax({
+              url: '/SetUp/DeleteUser',
+              type: 'POST',
+              data: { userId: userId },
+              dataType: 'json',
+              success: function (res) {
+                  $btn.prop('disabled', false);
+                  if (res && res.success) {
+                      bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteSchoolUserModal')).hide();
+                      $('#showp').show();
+                      $('#ptag').text(res.message || 'User deleted successfully.');
+                      setTimeout(function () { $('#showp').hide(); }, 2500);
+                      loadSchoolUserData();
+                  } else {
+                      $('#DeleteSchoolUserError').text((res && res.message) || 'Unable to delete the user.').show();
+                  }
+              },
+              error: function () {
+                  $btn.prop('disabled', false);
+                  $('#DeleteSchoolUserError').text('Unable to delete the user. Please try again.').show();
+              }
+          });
+      });
+
+      $(document).ready(function() {
+         Pace.stop();
+        loadSchoolUserData();
+         $(function() {
+            setTimeout(function() {
+                $('.TEXTMESAGE').fadeOut('fast');
+            }, 2000); // <-- time in milliseconds
+
+        });
+    })
+    //$('#schoolDetails').DataTable({
+    //    "searching": true
+    //});
+</script>

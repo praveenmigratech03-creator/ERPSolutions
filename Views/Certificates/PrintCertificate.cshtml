@@ -1,0 +1,275 @@
+@model CertificatePrintViewModel
+@using ERPSolutions.Services
+@{
+    Layout = null;
+    var template = Model.Template;
+    var school = Model.School;
+    var issue = Model.Issue;
+    var student = Model.Student ?? new CertificateStudent();
+    string primary = string.IsNullOrWhiteSpace(template.PrimaryColor) ? "#0d3b66" : template.PrimaryColor;
+    string accent = string.IsNullOrWhiteSpace(template.AccentColor) ? "#c8a24a" : template.AccentColor;
+    string textColor = string.IsNullOrWhiteSpace(template.TextColor) ? "#1f2937" : template.TextColor;
+    string font = string.IsNullOrWhiteSpace(template.FontFamily) ? "Arial" : template.FontFamily;
+    int fontSize = template.FontSize > 0 ? template.FontSize : 13;
+    string schoolName = CertificateRenderer.SchoolName(template, school);
+    string schoolAddress = CertificateRenderer.SchoolAddress(template, school);
+    string affiliation = CertificateRenderer.AffiliationNo(template, school);
+    bool isTc = issue.DocumentType == CertificateRenderer.TransferCertificate;
+    string signatureLabel = string.IsNullOrWhiteSpace(template.SignatureLabel) ? "Principal" : template.SignatureLabel;
+    string logo = !string.IsNullOrWhiteSpace(template.LogoPath) ? template.LogoPath : school.LogoPath;
+
+    string paper = (template.PaperSize ?? "").Trim().ToUpperInvariant();
+    string pageSize = paper == "A5" ? "A5" : paper == "LETTER" ? "Letter" : "A4";
+    bool landscape = string.Equals((template.Orientation ?? "").Trim(), "Landscape", StringComparison.OrdinalIgnoreCase);
+    string pageWidth, pageHeight, innerMinHeight;
+    if (pageSize == "A5")
+    {
+        pageWidth = landscape ? "210mm" : "148mm";
+        pageHeight = landscape ? "148mm" : "210mm";
+        innerMinHeight = landscape ? "124mm" : "186mm";
+    }
+    else if (pageSize == "Letter")
+    {
+        pageWidth = landscape ? "279mm" : "216mm";
+        pageHeight = landscape ? "216mm" : "279mm";
+        innerMinHeight = landscape ? "192mm" : "255mm";
+    }
+    else
+    {
+        pageWidth = landscape ? "297mm" : "210mm";
+        pageHeight = landscape ? "210mm" : "297mm";
+        innerMinHeight = landscape ? "186mm" : "273mm";
+    }
+    string pageCssSize = pageSize + " " + (landscape ? "landscape" : "portrait");
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@template.Title - @student.StudentName</title>
+    <style>
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; background: #e9edf2; color: @textColor; }
+        body { font-family: '@font', Arial, sans-serif; }
+        .print-actions {
+            position: fixed; top: 14px; right: 18px; z-index: 20; display: flex; gap: 8px;
+        }
+        .print-actions button, .print-actions a {
+            border: 0; border-radius: 6px; padding: 10px 16px; font-size: 14px; text-decoration: none;
+            cursor: pointer; background: #0d6efd; color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.18);
+        }
+        .print-actions a { background: #6c757d; }
+        .preview-banner {
+            position: fixed; top: 14px; left: 18px; z-index: 20; background: #fff3cd; border: 1px solid #ffecb5;
+            color: #664d03; padding: 9px 14px; border-radius: 6px; font-size: 13px;
+        }
+        .cert-page {
+            width: @pageWidth; min-height: @pageHeight; margin: 24px auto; padding: 12mm;
+            background: #fff; position: relative; box-shadow: 0 8px 28px rgba(0,0,0,.16);
+        }
+        .cert-border {
+            border: 2px solid @primary; padding: 10mm; min-height: @innerMinHeight; position: relative; z-index: 1;
+            border-radius: 2px;
+        }
+        .cert-border:before {
+            content: ""; position: absolute; inset: 3mm; border: 1px solid @accent; pointer-events: none;
+        }
+        .header { display: flex; align-items: center; justify-content: center; gap: 6mm; text-align: center; padding-bottom: 4mm; border-bottom: 2px solid @accent; position: relative; }
+        .header-logo { width: 25mm; height: 25mm; object-fit: contain; flex: 0 0 auto; }
+        .header-text { flex: 1; }
+        .school-name { color: @primary; font-size: 21pt; font-weight: 700; line-height: 1.15; letter-spacing: .3px; }
+        .school-address { font-size: 9.5pt; margin-top: 1.5mm; line-height: 1.45; }
+        .school-meta { font-size: 9pt; margin-top: 1mm; color: #4b5563; }
+        .title { text-align: center; color: @primary; font-size: 17pt; font-weight: 700; letter-spacing: 1px; margin-top: 7mm; text-transform: uppercase; }
+        .subtitle { text-align: center; font-size: 10pt; color: #4b5563; margin-top: 1.5mm; }
+        .meta-row { display: flex; justify-content: space-between; gap: 10mm; font-size: 9.5pt; margin-top: 5mm; }
+        .meta-row strong { color: @primary; }
+        .particulars { width: 100%; border-collapse: collapse; margin-top: 4mm; font-size: 9.5pt; }
+        .particulars td { border: 1px solid #6b7280; padding: 2.2mm 2.5mm; vertical-align: top; }
+        .particulars td.label { background: #f3f4f6; color: #374151; font-weight: 600; width: 16%; }
+        .particulars td.value { width: 34%; }
+        .body { margin-top: 7mm; font-size: @(fontSize)pt; line-height: 1.95; text-align: justify; min-height: 52mm; }
+        .body br { line-height: 1.95; }
+        .footer { margin-top: 10mm; display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; }
+        .footer-note { max-width: 112mm; font-size: 8.5pt; line-height: 1.5; color: #4b5563; }
+        .signature { text-align: center; min-width: 48mm; }
+        .signature img { max-height: 18mm; max-width: 45mm; object-fit: contain; display: block; margin: 0 auto 1mm; }
+        .signature-line { border-top: 1px solid #374151; padding-top: 1.5mm; font-size: 10pt; font-weight: 700; color: @primary; }
+        .watermark {
+            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+            transform: rotate(-35deg); font-size: 60pt; font-weight: 800; letter-spacing: 4px;
+            color: @primary; opacity: .055; pointer-events: none; text-transform: uppercase; z-index: 0;
+            white-space: nowrap;
+        }
+        @@page { size: @pageCssSize; margin: 0; }
+        @@media print {
+            html, body { background: #fff; }
+            .print-actions, .preview-banner { display: none !important; }
+            .cert-page { margin: 0; box-shadow: none; width: @pageWidth; min-height: @pageHeight; }
+        }
+    </style>
+</head>
+<body>
+    @if (Model.IsPreview)
+    {
+        <div class="preview-banner"><strong>Design preview</strong> — sample data, not an issued certificate.</div>
+    }
+    <div class="print-actions">
+        <button type="button" onclick="window.print()">Print / Save as PDF</button>
+        <a href="javascript:window.close()">Close</a>
+    </div>
+
+    <div class="cert-page">
+        @if (template.ShowWatermark && !string.IsNullOrWhiteSpace(template.WatermarkText))
+        {
+            <div class="watermark">@template.WatermarkText</div>
+        }
+        <div class="cert-border">
+            <div class="header">
+                @if (template.ShowLogo && !string.IsNullOrWhiteSpace(logo))
+                {
+                    <img class="header-logo" src="@logo" alt="School logo" />
+                }
+                <div class="header-text">
+                    <div class="school-name">@schoolName</div>
+                    @if (!string.IsNullOrWhiteSpace(schoolAddress))
+                    {
+                        <div class="school-address">@schoolAddress</div>
+                    }
+                    <div class="school-meta">
+                        @if (!string.IsNullOrWhiteSpace(affiliation))
+                        {
+                            <span>Affiliated to CBSE &nbsp;|&nbsp; Affiliation No. @affiliation</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(school.ContactNo))
+                        {
+                            <span> &nbsp;|&nbsp; Ph: @school.ContactNo</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(school.Email))
+                        {
+                            <span> &nbsp;|&nbsp; @school.Email</span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="title">@CertificateRenderer.RenderInline(template.Title, student, issue, template, school)</div>
+            @if (!string.IsNullOrWhiteSpace(template.SubTitle))
+            {
+                <div class="subtitle">@CertificateRenderer.RenderInline(template.SubTitle, student, issue, template, school)</div>
+            }
+            @if (!string.IsNullOrWhiteSpace(template.HeaderText))
+            {
+                <div class="subtitle">@CertificateRenderer.RenderInline(template.HeaderText, student, issue, template, school)</div>
+            }
+
+            <div class="meta-row">
+                <div><strong>Certificate No.:</strong> @issue.CertificateNo</div>
+                <div><strong>Date:</strong> @CertificateRenderer.FormatDate(issue.IssueDate)</div>
+            </div>
+
+            <table class="particulars">
+                <tr>
+                    <td class="label">Admission No.</td>
+                    <td class="value">@issue.AdmissionNumber</td>
+                    <td class="label">Date of Birth</td>
+                    <td class="value">@CertificateRenderer.FormatDate(student.DOB)</td>
+                </tr>
+                <tr>
+                    <td class="label">Student's Name</td>
+                    <td class="value" colspan="3">@student.StudentName</td>
+                </tr>
+                <tr>
+                    <td class="label">Father's Name</td>
+                    <td class="value">@student.FatherName</td>
+                    <td class="label">Mother's Name</td>
+                    <td class="value">@student.MotherName</td>
+                </tr>
+                <tr>
+                    <td class="label">Nationality</td>
+                    <td class="value">@issue.Nationality</td>
+                    <td class="label">Category / Religion</td>
+                    <td class="value">@student.Category @(!string.IsNullOrWhiteSpace(student.Religion) ? "/ " + student.Religion : "")</td>
+                </tr>
+                <tr>
+                    <td class="label">Date of Birth (in words)</td>
+                    <td class="value" colspan="3">@CertificateRenderer.DateInWords(student.DOB)</td>
+                </tr>
+                <tr>
+                    <td class="label">Date of Admission</td>
+                    <td class="value">@CertificateRenderer.FormatDate(student.AdmissionDate)</td>
+                    <td class="label">Class Last Studied</td>
+                    <td class="value">@issue.LastClassStudied</td>
+                </tr>
+                <tr>
+                    <td class="label">Date of Leaving</td>
+                    <td class="value">@CertificateRenderer.FormatDate(issue.LeavingDate)</td>
+                    <td class="label">Session</td>
+                    <td class="value">@student.SessionName</td>
+                </tr>
+                <tr>
+                    <td class="label">Conduct</td>
+                    <td class="value">@issue.Conduct</td>
+                    <td class="label">Dues Cleared</td>
+                    <td class="value">@(issue.DuesCleared ? "Yes" : "No")</td>
+                </tr>
+                @if (isTc)
+                {
+                    <tr>
+                        <td class="label">Promoted To</td>
+                        <td class="value">@issue.PromotedToClass</td>
+                        <td class="label">Whether Failed</td>
+                        <td class="value">@issue.Failed</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Subjects Studied</td>
+                        <td class="value" colspan="3">@issue.SubjectsStudied</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Games / NCC</td>
+                        <td class="value" colspan="3">
+                            @issue.GamesPlayed
+                            @if (!string.IsNullOrWhiteSpace(issue.NccScout))
+                            {
+                                <span> &nbsp;|&nbsp; NCC/Scout: @issue.NccScout</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </table>
+
+            <div class="body">
+                @Html.Raw(CertificateRenderer.RenderText(template.BodyText, student, issue, template, school))
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(issue.Remarks))
+            {
+                <div style="margin-top:4mm;font-size:9.5pt;"><strong>Remarks:</strong> @issue.Remarks</div>
+            }
+
+            <div class="footer">
+                <div class="footer-note">
+                    @if (!string.IsNullOrWhiteSpace(template.FooterText))
+                    {
+                        @CertificateRenderer.RenderInline(template.FooterText, student, issue, template, school)
+                    }
+                    <div style="margin-top:2mm;">Date of issue: @CertificateRenderer.FormatDate(issue.IssueDate)</div>
+                </div>
+                <div class="signature">
+                    @if (template.ShowSignature && !string.IsNullOrWhiteSpace(template.SignaturePath))
+                    {
+                        <img src="@template.SignaturePath" alt="Signature" />
+                    }
+                    else
+                    {
+                        <div style="height:14mm;"></div>
+                    }
+                    <div class="signature-line">@signatureLabel</div>
+                    <div style="font-size:8.5pt;color:#4b5563;">@schoolName</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

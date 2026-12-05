@@ -1,0 +1,200 @@
+@{
+    ViewData["Title"] = "Inactive Student Approvals";
+}
+
+<style>
+    .ia-card { border: none; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); overflow: hidden; }
+    .ia-header { background: linear-gradient(135deg, #b45309, #7c2d12); color: #fff; padding: 16px 24px; }
+    .ia-header h4 { margin: 0; font-weight: 700; font-size: 1.05rem; }
+    .ia-header small { opacity: 0.8; font-size: 0.78rem; }
+    .ia-header .btn-students { background-color: #fff; color: #8d421e; border: 1px solid #8d421e; }
+    .ia-header .btn-students:hover { background-color: #8d421e; color: #fff; }
+    .action-badge { color: #000000 !important; font-size: 0.75rem; }
+    .action-badge:hover { color: #7c2d12; }
+    
+    .ia-body { padding: 20px; }
+    .ia-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    .ia-table th { background: #f8f9fc; color: #4a5568; font-weight: 600; padding: 10px 12px; border-bottom: 2px solid #e8ecf0; text-align: left; white-space: nowrap; }
+    .ia-table td { padding: 10px 12px; border-bottom: 1px solid #f1f3f5; color: #2d3436; vertical-align: top; }
+    .ia-table tr:hover td { background: #f8f9fc; }
+    .ip-cell { font-family: 'Consolas', monospace; font-size: 0.75rem; color: #6c5ce7; white-space: nowrap; }
+    .role-chip { display: inline-block; padding: 2px 9px; border-radius: 12px; background: #eceff3; color: #475569; font-size: 0.7rem; font-weight: 600; }
+    .reason-cell { max-width: 260px; }
+</style>
+
+<div class="ia-card">
+    <div class="ia-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h4><i class="fas fa-user-slash me-2"></i>Inactive Student Approvals</h4>
+            <small>Confirm student deactivations requested by a user from another role</small>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="/StudentManagement/StudentDetail" class="btn btn-students"><i class="fas fa-arrow-left me-1"></i>Students</a>
+            <button type="button" class="btn btn-outline-light btn-sm" id="btnRefreshApprovals"><i class="fas fa-sync-alt me-1"></i>Refresh</button>
+        </div>
+    </div>
+    <div class="ia-body">
+        <div class="alert alert-info py-2">
+            <i class="fas fa-info-circle me-1"></i>
+            A deactivation request can only be confirmed by a user whose role is different from the requester's role.
+            Until it is confirmed the student stays <strong>Active</strong>.
+        </div>
+        <div class="mb-2 text-muted small" id="approvalSummary" style="color: #000000 !important;"></div>
+        <div style="overflow-x:auto;">
+            <table class="ia-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Student</th>
+                        <th>Admission No</th>
+                        <th>Class / Section</th>
+                        <th>Reason</th>
+                        <th>Authority</th>
+                        <th>Requested By</th>
+                        <th>Requested On</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="iaBody">
+                    <tr><td colspan="9" class="text-center py-4 text-muted">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Review modal -->
+<div class="modal fade" id="reviewInactiveModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="reviewInactiveTitle">Confirm Deactivation</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="ReviewRequestId" />
+                <input type="hidden" id="ReviewApprove" />
+                <p class="mb-3" id="reviewInactiveMessage"></p>
+                <label class="form-label" for="ReviewRemarks">Remarks (optional)</label>
+                <textarea id="ReviewRemarks" class="form-control" rows="3" maxlength="500"
+                          placeholder="Add a note for the activity log"></textarea>
+                <div class="text-danger small mt-2 d-none" id="reviewInactiveError"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="btnConfirmReview">Submit</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var iaRole = '';
+
+    function iaEscape(value) {
+        return $('<div>').text(value == null ? '' : value).html();
+    }
+
+    function loadApprovals() {
+        $('#iaBody').html('<tr><td colspan="9" class="text-center py-4 text-muted">Loading...</td></tr>');
+        $.ajax({
+            url: '/ActivityLog/GetPendingInactiveRequests',
+            type: 'GET',
+            dataType: 'json',
+            success: function (res) {
+                if (!res || !res.success) {
+                    $('#iaBody').html('<tr><td colspan="9" class="text-center py-4 text-danger">' +
+                        iaEscape((res && res.message) || 'Unable to load requests.') + '</td></tr>');
+                    return;
+                }
+
+                iaRole = res.currentRole || '';
+                var data = res.data || [];
+                $('#approvalSummary').text(data.length + ' pending request(s). Signed in as ' + iaRole + '.');
+
+                if (!data.length) {
+                    $('#iaBody').html('<tr><td colspan="9" class="text-center py-4 text-muted">No pending deactivation requests.</td></tr>');
+                    return;
+                }
+
+                var html = '';
+                data.forEach(function (r, idx) {
+                    var cls = (r.ClassName || '') + (r.SectionName ? ' / ' + r.SectionName : '');
+                    var authority = (r.AuthorityName || '') + (r.AuthorityDesignation ? ' (' + r.AuthorityDesignation + ')' : '');
+                    var sameRole = (r.RequestedRole || '') === iaRole;
+
+                    html += '<tr>' +
+                        '<td>' + (idx + 1) + '</td>' +
+                        '<td><strong>' + iaEscape(r.StudentName || '-') + '</strong></td>' +
+                        '<td>' + iaEscape(r.AdmissionNumber || '-') + '</td>' +
+                        '<td>' + iaEscape(cls) + '</td>' +
+                        '<td class="reason-cell">' + iaEscape(r.Reason || '') + '</td>' +
+                        '<td>' + iaEscape(authority) + '</td>' +
+                        '<td>' + iaEscape(r.RequestedBy || '') + '<br/><span class="role-chip">' + iaEscape(r.RequestedRole || '') + '</span></td>' +
+                        '<td>' + iaEscape(r.RequestedDate || '') + '<br/><span class="ip-cell">' + iaEscape(r.RequestedIP || '') + '</span></td>' +
+                        '<td >' + (sameRole
+                            ? '<span class="action-badge text-muted small">Needs a different role</span>'
+                            : '<button type="button" class="btn btn-success btn-sm me-1" onclick="openReview(' + r.Id + ', true)"><i class="fas fa-check"></i> Confirm</button>' +
+                              '<button type="button" class="btn btn-outline-danger btn-sm" onclick="openReview(' + r.Id + ', false)"><i class="fas fa-times"></i> Reject</button>') +
+                        '</td>' +
+                        '</tr>';
+                });
+                $('#iaBody').html(html);
+            },
+            error: function () {
+                $('#iaBody').html('<tr><td colspan="9" class="text-center py-4 text-danger">Failed to load requests.</td></tr>');
+            }
+        });
+    }
+
+    function openReview(requestId, approve) {
+        $('#ReviewRequestId').val(requestId);
+        $('#ReviewApprove').val(approve ? 'true' : 'false');
+        $('#ReviewRemarks').val('');
+        $('#reviewInactiveError').addClass('d-none').text('');
+        $('#reviewInactiveTitle').text(approve ? 'Confirm Student Deactivation' : 'Reject Deactivation Request');
+        $('#reviewInactiveMessage').text(approve
+            ? 'Confirming will mark this student as Inactive immediately.'
+            : 'Rejecting will keep the student Active.');
+        var el = document.getElementById('reviewInactiveModal');
+        if (el && window.bootstrap) bootstrap.Modal.getOrCreateInstance(el).show();
+    }
+
+    $(document).on('click', '#btnConfirmReview', function () {
+        var $btn = $(this);
+        $btn.prop('disabled', true);
+        $.ajax({
+            url: '/ActivityLog/ReviewInactiveRequest',
+            type: 'POST',
+            data: {
+                requestId: $('#ReviewRequestId').val(),
+                approve: $('#ReviewApprove').val(),
+                remarks: $('#ReviewRemarks').val() || ''
+            },
+            success: function (res) {
+                $btn.prop('disabled', false);
+                if (res && res.success) {
+                    var el = document.getElementById('reviewInactiveModal');
+                    if (el && window.bootstrap) bootstrap.Modal.getOrCreateInstance(el).hide();
+                    if (typeof swal === 'function') {
+                        swal({ title: 'Done', text: res.message, icon: 'success' });
+                    } else {
+                        alert(res.message);
+                    }
+                    loadApprovals();
+                } else {
+                    $('#reviewInactiveError').removeClass('d-none').text((res && res.message) || 'Something went wrong.');
+                }
+            },
+            error: function () {
+                $btn.prop('disabled', false);
+                $('#reviewInactiveError').removeClass('d-none').text('Something went wrong. Please try again.');
+            }
+        });
+    });
+
+    $(document).ready(function () {
+        loadApprovals();
+        $('#btnRefreshApprovals').on('click', loadApprovals);
+    });
+</script>

@@ -1,0 +1,96 @@
+﻿@using System.Data
+@model ERPSolutions.Models.LocationVM;
+@{
+    ViewBag.Title = "Country Master";
+}
+
+
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong>
+        Something Went Wrong please try again.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong>
+        @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+
+<div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+    <strong id="ptag"> </strong>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Country Master</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+    <div class="widget-body  panel-body">
+            <div class="row">
+               
+                <div class="col col-12">
+                <select id="ddlCountry">
+                    <option value="">Select Country</option>
+                    @foreach (var c in Model.CountryList)
+                    {
+                        <option value="@c.Text">@c.Text</option>
+                    }
+                </select>
+
+                </div>
+            </div>
+     
+            <br />
+            <footer>
+                <div class="row">
+
+
+                    <div class="col-sm-12">
+                        <center>
+                        <button id="btnSync">Sync All States & Cities</button>
+                        </center>
+                    </div>
+
+
+                </div>
+            </footer>
+
+
+    </div>
+
+</div>
+
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+=
+
+<script>
+    $('#btnSync').click(function () {
+        var country = $('#ddlCountry').val();
+        if (!country) {
+            alert('Select country');
+            return;
+        }
+
+        $.ajax({
+            url: '/Common/SyncCountry',
+            type: 'POST',
+            data: { country: country },
+            success: function (res) {
+                alert(res.message);
+            }
+        });
+    });
+
+</script>

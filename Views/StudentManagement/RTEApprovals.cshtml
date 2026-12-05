@@ -1,0 +1,277 @@
+@{
+    ViewBag.Title = "RTE Approvals";
+}
+
+<div class="container-fluid p-4 bg-light">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h3 class="fw-bold text-primary mb-0">RTE Admission Approvals</h3>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-dark" data-deleted-records="Admission">
+                <i class="fa fa-trash-alt"></i> Deleted Records
+            </button>
+            <button type="button" class="btn btn-outline-secondary" onclick="loadRteApprovals()">
+                <i class="fa fa-sync"></i> Refresh
+            </button>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header text-white fw-bold" style="background: #20252a;">
+            RTE Admissions
+        </div>
+        <div class="card-body">
+
+            <div class="alert alert-info py-2 mb-3" role="alert">
+                <i class="fa fa-info-circle"></i>
+                When <strong>RTE Student</strong> is selected in the admission form, the admission is saved normally but the
+                RTE benefit stays <strong>Pending</strong> until an Admin, SuperAdmin or Principal approves it.
+                No admission is blocked or deleted while it waits.
+            </div>
+
+            @if (ViewBag.CanApprove != true)
+            {
+                <div class="alert alert-warning py-2 mb-3" role="alert">
+                    <i class="fa fa-lock"></i>
+                    You can see the RTE admission queue, but only an Admin, SuperAdmin or Principal can approve it.
+                </div>
+            }
+
+            <!-- Filter row -->
+            <div class="row g-3 align-items-end mb-3">
+                <div class="col-md-3">
+                    <label class="form-label" for="ddlRteStatus">Status</label>
+                    <select id="ddlRteStatus" class="form-select" onchange="loadRteApprovals()">
+                        <option value="Pending" selected>Pending Approval</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Rejected">Rejected</option>
+                        <option value="">All RTE Students</option>
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label" for="txtRteSearch">Search</label>
+                    <input type="text" id="txtRteSearch" class="form-control"
+                           placeholder="Search by name or admission number..."
+                           onkeydown="if (event.key === 'Enter') { loadRteApprovals(); }" />
+                </div>
+                <div class="col-md-4">
+                    <button type="button" class="btn btn-primary w-100" onclick="loadRteApprovals()">
+                        <i class="fa fa-search"></i> Search
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-muted mb-2"><span id="lblRteCount"></span></div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle" id="tblRteApprovals">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Admission No.</th>
+                            <th class="text-start ps-3">Student</th>
+                            <th>Class</th>
+                            <th>Section</th>
+                            <th>Session</th>
+                            <th>RTE Based On</th>
+                            <th>Certificate No.</th>
+                            <th>Status</th>
+                            <th>Declared</th>
+                            <th>Approved / Rejected By</th>
+                            <th style="width:170px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbRteApprovalsBody">
+                        <tr>
+                            <td colspan="11" class="text-center text-muted">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@* Approval / rejection dialog: the authority records remarks in the log. *@
+<div class="modal fade" id="RteReviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="RteReviewTitle">Approve RTE Admission</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="RteAdmissionID" value="" />
+                <input type="hidden" id="RteApprove" value="true" />
+                <div class="mb-2"><strong>Admission No:</strong> <span id="RteAdmissionNo">-</span></div>
+                <div class="mb-2"><strong>Student:</strong> <span id="RteStudentName">-</span></div>
+                <div class="mb-2"><strong>Class:</strong> <span id="RteClassName">-</span></div>
+                <div class="mb-3"><strong>RTE Based On:</strong> <span id="RteBase">-</span></div>
+
+                <label class="form-label" for="RteRemarks" id="RteRemarksLabel">Remarks (optional)</label>
+                <textarea id="RteRemarks" class="form-control" rows="3" maxlength="500"
+                          placeholder="Add a note for the approval log"></textarea>
+                <div id="RteReviewError" class="text-danger mt-2" style="display:none;"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" id="RteReviewSubmit">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/Scripts/Common.js" asp-append-version="true"></script>
+    <script src="~/lib/sweetalert/dist/sweetalert.min.js"></script>
+    <script src="~/js/Scripts/DeletedRecords.js" asp-append-version="true"></script>
+    <script>
+        var canApprove = @(ViewBag.CanApprove == true ? "true" : "false");
+
+        function esc(v) {
+            return $('<div/>').text(v === null || v === undefined ? '' : v).html();
+        }
+
+        function statusBadge(status) {
+            var s = (status || 'Pending');
+            var cls = s === 'Approved' ? 'bg-success' : (s === 'Rejected' ? 'bg-danger' : 'bg-warning text-dark');
+            return '<span class="badge ' + cls + '">' + esc(s) + '</span>';
+        }
+
+        function loadRteApprovals() {
+            var status = $('#ddlRteStatus').val() || '';
+            var search = $('#txtRteSearch').val() || '';
+
+            $('#tbRteApprovalsBody').html('<tr><td colspan="11" class="text-center text-muted">Loading...</td></tr>');
+            $('#lblRteCount').text('');
+
+            $.ajax({
+                url: '/StudentManagement/GetRteApprovalList',
+                type: 'GET',
+                data: { status: status, search: search },
+                dataType: 'json',
+                success: function (res) {
+                    if (!res || !res.success) {
+                        $('#tbRteApprovalsBody').html('<tr><td colspan="11" class="text-center text-danger">' +
+                            esc((res && res.message) || 'Unable to load RTE admissions.') + '</td></tr>');
+                        return;
+                    }
+
+                    var rows = res.data || [];
+                    $('#lblRteCount').text(rows.length + ' record(s)');
+
+                    if (!rows.length) {
+                        $('#tbRteApprovalsBody').html('<tr><td colspan="11" class="text-center text-muted">No RTE admissions found for this filter.</td></tr>');
+                        return;
+                    }
+
+                    var html = '';
+                    for (var i = 0; i < rows.length; i++) {
+                        var r = rows[i];
+                        var decided = r.ApprovedBy
+                            ? esc(r.ApprovedBy) + '<br/><small class="text-muted">' + esc(r.ApprovedOn) + '</small>'
+                            : '<span class="text-muted">-</span>';
+
+                        var action = '';
+                        if (canApprove && (r.ApprovalStatus === 'Pending' || !r.ApprovalStatus)) {
+                            action =
+                                '<button type="button" class="btn btn-sm btn-success me-1" title="Approve RTE" onclick="openRteReview(' +
+                                    r.AdmissionID + ', true, \'' + esc(r.AdmissionNumber).replace(/'/g, "\\'") + '\', \'' +
+                                    esc(r.StudentName).replace(/'/g, "\\'") + '\', \'' + esc(r.ClassName).replace(/'/g, "\\'") + '\', \'' +
+                                    esc(r.RTEBase).replace(/'/g, "\\'") + '\')"><i class="fa fa-check"></i> Approve</button>' +
+                                '<button type="button" class="btn btn-sm btn-outline-danger" title="Reject RTE" onclick="openRteReview(' +
+                                    r.AdmissionID + ', false, \'' + esc(r.AdmissionNumber).replace(/'/g, "\\'") + '\', \'' +
+                                    esc(r.StudentName).replace(/'/g, "\\'") + '\', \'' + esc(r.ClassName).replace(/'/g, "\\'") + '\', \'' +
+                                    esc(r.RTEBase).replace(/'/g, "\\'") + '\')"><i class="fa fa-times"></i></button>';
+                        } else {
+                            action = '<span class="text-muted">' + (canApprove ? 'Reviewed' : 'View only') + '</span>';
+                        }
+
+                        html += '<tr>' +
+                            '<td>' + esc(r.AdmissionNumber) + '</td>' +
+                            '<td class="text-start ps-3">' + esc(r.StudentName) + '</td>' +
+                            '<td>' + esc(r.ClassName) + '</td>' +
+                            '<td>' + esc(r.SectionName) + '</td>' +
+                            '<td>' + esc(r.SessionName) + '</td>' +
+                            '<td>' + esc(r.RTEBase) + '</td>' +
+                            '<td>' + esc(r.CertificateNo) + '</td>' +
+                            '<td>' + statusBadge(r.ApprovalStatus) + '</td>' +
+                            '<td>' + esc(r.DeclaredBy) + '<br/><small class="text-muted">' + esc(r.DeclaredOn) + '</small></td>' +
+                            '<td>' + decided + '</td>' +
+                            '<td>' + action + '</td>' +
+                            '</tr>';
+                    }
+                    $('#tbRteApprovalsBody').html(html);
+                },
+                error: function () {
+                    $('#tbRteApprovalsBody').html('<tr><td colspan="11" class="text-center text-danger">Unable to load RTE admissions.</td></tr>');
+                }
+            });
+        }
+
+        function openRteReview(admissionId, approve, admissionNo, studentName, className, rteBase) {
+            $('#RteAdmissionID').val(admissionId);
+            $('#RteApprove').val(approve ? 'true' : 'false');
+            $('#RteAdmissionNo').text(admissionNo || '-');
+            $('#RteStudentName').text(studentName || '-');
+            $('#RteClassName').text(className || '-');
+            $('#RteBase').text(rteBase || '-');
+            $('#RteRemarks').val('');
+            $('#RteReviewError').hide();
+
+            $('#RteReviewTitle').text(approve ? 'Approve RTE Admission' : 'Reject RTE Admission');
+            $('#RteRemarksLabel').text(approve ? 'Remarks (optional)' : 'Reason for rejection (required)');
+            $('#RteReviewSubmit')
+                .removeClass('btn-success btn-danger')
+                .addClass(approve ? 'btn-success' : 'btn-danger')
+                .text(approve ? 'Approve' : 'Reject');
+
+            var modal = document.getElementById('RteReviewModal');
+            if (window.bootstrap && bootstrap.Modal) {
+                new bootstrap.Modal(modal).show();
+            } else {
+                $('#RteReviewModal').modal('show');
+            }
+        }
+
+        $('#RteReviewSubmit').on('click', function () {
+            var admissionId = parseInt($('#RteAdmissionID').val() || '0', 10);
+            var approve = $('#RteApprove').val() === 'true';
+            var remarks = ($('#RteRemarks').val() || '').trim();
+
+            if (!admissionId) return;
+            if (!approve && remarks.length < 5) {
+                $('#RteReviewError').text('Please give a reason for rejecting the RTE benefit.').show();
+                return;
+            }
+
+            var $btn = $(this).prop('disabled', true);
+            $.ajax({
+                url: '/StudentManagement/ReviewRteApproval',
+                type: 'POST',
+                data: { admissionId: admissionId, approve: approve, remarks: remarks },
+                dataType: 'json',
+                success: function (res) {
+                    $btn.prop('disabled', false);
+                    if (res && res.success) {
+                        $('#RteReviewModal').modal('hide');
+                        swal('Success', res.message, 'success');
+                        loadRteApprovals();
+                    } else {
+                        $('#RteReviewError').text((res && res.message) || 'Unable to save the decision.').show();
+                    }
+                },
+                error: function (xhr) {
+                    $btn.prop('disabled', false);
+                    var msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Unable to save the decision.';
+                    $('#RteReviewError').text(msg).show();
+                }
+            });
+        });
+
+        $(function () {
+            loadRteApprovals();
+        });
+    </script>
+}

@@ -1,0 +1,473 @@
+﻿@using System.Data
+@model ERPSolutions.Models.RegistrationFormDownload
+@{
+    ViewBag.Title = "Reistration Reciept";
+}
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Reistration Form</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+
+    <div class="widget-body  panel-body" id="pdfDownlod">
+        <div class="row">
+        <div class="col-sm-3"><img src="@ViewBag.RegistrationFormDownload.SchoolLogo" class="dynamicImg" height="125" width="125"/></div>
+            <div class="col-sm-9">
+                <h2>@ViewBag.RegistrationFormDownload.SchoolName</h2>
+                <h5>@ViewBag.RegistrationFormDownload.SchoolAddress1,@ViewBag.RegistrationFormDownload.SchoolAddress2,</h5>
+                <h5>@ViewBag.RegistrationFormDownload.scity,@ViewBag.RegistrationFormDownload.sstate,@ViewBag.RegistrationFormDownload.scountry</h5>
+                <h5>@ViewBag.RegistrationFormDownload.ContactNo,@ViewBag.RegistrationFormDownload.Email</h5>
+
+            </div>
+        </div>
+        <br />
+        <div class="card">
+            <h5 class="card-header">Student Detail</h5>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="Fname">First Name : </label>
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="Mname">Middle Name : </label>
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="Lname">Last Name : </label>
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="SDOB">DOB : </label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="Gender">Gender : </label>
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="SMNo">Contact No (For Communication) : </label>
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="SEmail">EmailID : </label>
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="SReligion">Religion : </label>
+                    </div>
+
+
+                </div>
+                <div class="row">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="Saadhar">Aadhar Number : </label>
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="SPan">Pan Number : </label>
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="SCategory">Category : </label>
+                    </div>
+
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="SubCategory">Sub Category : </label>
+                    </div>
+
+                </div>
+            </div>
+            <br />
+
+
+        </div>
+
+        <br />
+
+       <div class="card">
+                    <h5 class="card-header">Admitted In</h5>
+                    <div class="card-body">
+                        <div class="row">
+
+                           @*  <div class="col-sm-4 form-group">
+                                <label class="form-label">Admission Date :  </label>
+                            </div> *@
+                            <div class="col-sm-4 form-group">
+                                <label class="form-label">Session : </label>
+                            </div>
+                    <div class="col-sm-4 form-group">
+                        <label class="form-label">Class : </label>
+                    </div>
+                    <div class="col-sm-4 form-group">
+                        <label class="form-label">Stream : </label>
+                    </div>
+                </div>
+                        <div class="row">
+                       
+                              <div class="col-sm-4 form-group">
+                                <label class="form-label">Admission Category : </label>
+                            </div>
+                           
+                    <div class="col-sm-4">
+                        <label class="form-label">Transport Required </label><br />
+                        <input class="form-check-input" type="radio" name="Transport" id="TransportYes" value="true">
+                        <label asp-for="@Model.ATransportFacility" class="form-check-label" for="TransportYes">Yes</label>&nbsp;&nbsp;
+
+                        <input class="form-check-input" type="radio" name="Transport" id="TransportNo" value="false">
+                        <label asp-for="@Model.ATransportFacility" class="form-check-label" for="TransportNo">No</label>
+                    </div>
+                        </div>
+                 <div class="row">
+                    <div class="col-sm-12 form-group">
+                        <label class="form-label" for="RTEStudentYes">RTE STUDENT</label><br />
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="RTEStudent" id="RTEStudentYes" value="1">
+                            <label class="form-check-label" for="RTEStudentYes">Yes</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="RTEStudent" id="RTEStudentNo" value="0">
+                            <label class="form-check-label" for="RTEStudentNo">No</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="row" id="ShowRTEDetails">
+                    <div class="col-sm-6 form-group">
+                        <label class="form-label" for="RTEBaseOn">RTE Student Base ON (BPL/CAST/NO)</label>
+                    </div>
+                    <div class="col-sm-6 form-group">
+                        <label class="form-label" for="RCertificate">Certificate No(BPL/CAST)</label>
+                    </div>
+                </div>
+                    </div>
+                </div>
+        <br />
+
+
+        <div class="card">
+            <h5 class="card-header">Father's Detail</h5>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="FTitle">Title : </label>
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="Fathername">Name : </label>
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="fQualification">Qualification : </label>
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="fOccupation">Occupation : </label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="F_ContactNo">Contact No : </label>
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="F_Email">Email-ID : </label>
+                    </div>
+                    <div class="col-sm-6"></div>
+                </div>
+
+            </div>
+        </div>
+        <br />
+        <div class="card">
+            <h5 class="card-header">Mother's Detail</h5>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="MTitle">Title : </label>
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="MotherName">Name : </label>
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="mQualification">Qualification : </label>
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="mOccupation">Occupation : </label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="M_ContactNo">Contact No : </label>
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="M_Email">Email-ID : </label>
+                    </div>
+                    <div class="col-sm-6"></div>
+                </div>
+            </div>
+        </div>
+        <br />
+        <div class="card">
+            <h5 class="card-header">Guardian's Detail</h5>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="GTitle">Title : </label>
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="GName">Name : </label>
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="GQualification">Qualification : </label>
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="GOccupation">Occupation : </label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="GMNo">Contact No : </label>
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="GEmail">EmailID : </label>
+                    </div>
+                    <div class="col-sm-6"></div>
+                </div>
+            </div>
+
+
+        </div>
+        <br />
+
+
+        <div class="card">
+            <h5 class="card-header">Address</h5>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-6">
+                         <div class="card">
+                             <h5 class="card-header">Permanent Address</h5>
+                            <div class="card-body">
+                                 <label class="form-label" for="PAddress"> Address  : </label><br />
+                                 <label class="form-label" for="ddlCountry">Country  : </label><br />
+                                  <label class="form-label" for="ddlState">State  : </label><br />
+                                  <label class="form-label" for="ddlCity">City  : </label> <br />
+                                <label class="form-label" for="PPost">Post : </label><br />
+                                <label class="form-label" for="PThana">Thana : </label><br />
+                                <label class="form-label" for="PTahsil">Tahsil : </label><br />
+                                <label class="form-label" for="PPinCode">PinCode : </label><br />
+                            </div>
+                          </div>
+
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="card">
+                            <h5 class="card-header">Corresponding Address</h5>
+                            <div class="card-body">
+                                <label class="form-label" for="CAddress"> Address : </label><br />
+                                <label class="form-label" for="ddlCountry">Country : </label><br />
+                                <label class="form-label" for="ddlState">State : </label><br />
+                                <label class="form-label" for="ddlCity">City : </label> <br />
+                                <label class="form-label" for="CPost">Post : </label><br />
+                                <label class="form-label" for="CThana">Thana : </label><br />
+                                <label class="form-label" for="CTahsil">Tahsil : </label><br />
+                                <label class="form-label" for="CPinCode">PinCode : </label><br />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        
+            </div>
+        </div>
+        <br />
+
+       @*  <div class="card">
+            <h5 class="card-header">Bank Detail</h5>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-4 form-group">
+                        <label class="form-label" for="ACNumber">Bank A/C Number : </label>
+                    </div>
+
+                    <div class="col-sm-4 form-group">
+                        <label class="form-label" for="ACName">Bank A/C Name : </label>
+                    </div>
+
+                    <div class="col-sm-4 form-group">
+                        <label class="form-label" for="IFSCode">IFSC Code : </label>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+        <br /> *@
+
+        <div class="card">
+            <h5 class="card-header">Last School Detail</h5>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="LSchoolName">School Name : </label>
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="LAddress">Address : </label>
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="Lclass">Class : </label>
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="LYear">Year : </label>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="MMarks">Max Marks : </label>
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="PMarks">Pass Marks : </label>
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="Percentage">Percentage : </label>
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="Board">Board : </label>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <br />
+        <div class="card">
+            <h5 class="card-header">Sibling Detail</h5>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-4 form-group">
+                        <label class="form-label" for="SName">Name : </label>
+                    </div>
+
+
+                    <div class="col-sm-4 form-group">
+                        <label class="form-label" for="Sclass">Class : </label>
+                    </div>
+                    <div class="col-sm-4 form-group">
+                        <label class="form-label" for="SRelation">Relation : </label>
+                    </div>
+  
+                </div>
+            </div>
+        </div>
+        <br />
+   @*     <div class="card">
+            <h5 class="card-header">RTE Student</h5>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-12 form-group">
+                        <label class="form-label" for="RTEStudentYes">RTE STUDENT</label><br />
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="RTEStudent" id="RTEStudentYes" value="1">
+                            <label class="form-check-label" for="RTEStudentYes">Yes</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="RTEStudent" id="RTEStudentNo" value="0">
+                            <label class="form-check-label" for="RTEStudentNo">No</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="row" id="ShowRTEDetails">
+                    <div class="col-sm-6 form-group">
+                        <label class="form-label" for="RTEBaseOn">RTE Student Base ON (BPL/CAST/NO)</label>
+                    </div>
+                    <div class="col-sm-6 form-group">
+                        <label class="form-label" for="RCertificate">Certificate No(BPL/CAST)</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br />*@
+
+
+
+    </div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/js/Scripts/FileSaver.js"></script>
+<script src="~/js/Scripts/jquery.wordexport.js"></script>
+
+
+
+<script src="~/plugins/parsleyjs/dist/parsley.min.js"></script>
+<link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.common.min.css" />
+<link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.rtl.min.css" />
+<link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.silver.min.css" />
+<link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.mobile.all.min.css" />
+
+<script src="https://kendo.cdn.telerik.com/2022.1.301/js/jquery.min.js"></script>
+<script src="https://kendo.cdn.telerik.com/2022.1.301/js/kendo.all.min.js"></script>
+@*<link rel="stylesheet" href="~/plugins/GeneratePDF/CSS/kendo.common.min.css" />
+<link rel="stylesheet" href="~/plugins/GeneratePDF/CSS/kendo.rtl.min.css" />
+<link rel="stylesheet" href="~/plugins/GeneratePDF/CSS/kendo.silver.min.css" />
+<link rel="stylesheet" href="~/plugins/GeneratePDF/CSS/kendo.mobile.all.min.css" />
+
+<script src="~/plugins/GeneratePDF/JS/jquery.min.js"></script>
+<script src="~/plugins/GeneratePDF/JS/kendo.all.min.js"></script>*@
+
+@*<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.0/FileSaver.min.js"></script>*@
+
+<script>
+    $(document).ready(function () {
+        var Report = "@ViewBag.Message";
+        if (Report == "Download Registration Form") {
+            downloadPdf();
+              setTimeout(function () {
+               window.close();
+            }, 1000); 
+        }
+        else {
+            exportHTML();
+        }
+    })
+    function downloadPdf() {
+        kendo.drawing.drawDOM("#pdfDownlod", {
+            paperSize: "A4",
+            margin: { left: "0cm", top: "0cm", right: "0cm", bottom: "0cm" }
+        }).then(function (group) {
+            kendo.drawing.pdf.saveAs(group, "Student Registration Form.pdf");
+        });
+         var images = [];
+            $(".dynamicImg").each(function () {
+                if (images.indexOf($(this).attr('src')) < 0) {
+                    images.push($(this).attr('src'))
+                }
+            })
+            if (images != "") {
+                RemoveImages(images);
+
+            }
+    }
+    function exportHTML() {
+        $("#pdfDownlod").wordExport();
+    }
+    function RemoveImages(images) {
+    $.ajax({
+        type: "GET",
+        url: "/Enquiry/RemoveImages",
+        data: { Img: images.join("~") },
+        contentType: "application/json",
+        datatype: "json",
+        success: function (responseFromServer) {
+            console.log(responseFromServer)
+        }
+    });
+}
+</script>
+

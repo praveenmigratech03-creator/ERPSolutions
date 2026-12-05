@@ -1,0 +1,503 @@
+﻿@model ERPSolutions.Models.StudentGatePass;
+@{
+    ViewBag.Title = "Gate Pass Master";
+}
+
+
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        @TempData["Errormsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong>
+        @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+
+<div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+    <strong id="ptag"> </strong>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+
+
+<div class="widget-body  panel-body">
+    <div class="row">
+        <div class="col-sm-6">
+        </div>
+        <div class="col-sm-6">
+            <div style="float:right;">
+                <button class="btn btn-primary" id="btnGatePass" onclick="ShowGatePassDetails()">➕ Issue Gate
+                    Pass</button>
+                <button type="button" class="btn btn-success" id="ExcelStuGatePass">Export List</button>
+                <button class="btn btn-info text-white" id="filterData">
+                    <i class="fa fa-filter"></i> Filter
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<br />
+
+<div id="gatepass" style="display:none;">
+    <div class="panel panel-inverse">
+        <div class="panel-heading">
+            <h4 class="panel-title">Student Gate Pass</h4>
+
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-default" data-toggle="panel-expand">
+                    <i class="fa fa-expand"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload">
+                    <i class="fa fa-redo"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse">
+                    <i class="fa fa-minus"></i>
+                </a>
+            </div>
+        </div>
+
+        <form asp-controller="StudentManagement" asp-action="GatePassSubmission" method="post">
+            <input type="hidden" asp-for="@Model.GatePassId" />
+            <input type="hidden" id="preselectedStudents" value='@Html.Raw(Json.Serialize(Model.BulkStudents))' />
+
+            <div class="panel-body">
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <label class="form-label">Issue Mode</label><br />
+                        <input type="radio" asp-for="IssueMode" value="Single" id="singleStudent" />
+                        <label for="singleStudent">Single Student</label>
+                        &nbsp;&nbsp;
+                        <input type="radio" asp-for="IssueMode" value="Bulk" id="bulkStudent" />
+                        <label for="singleStudent">Bulk Student</label>
+                        <span asp-validation-for="IssueMode" class="text-danger"></span>
+                    </div>
+                </div>
+                <br />
+                <div class="row">
+                    <div class="col-md-6" id="divSingleStudent">
+                        <label class="form-label">Single Student</label>
+                        <input type="text" asp-for="StudentName" id="studentSearch" class="form-control"
+                            placeholder="Enter Admission No or Student Name" />
+                        <input type="hidden" asp-for="SearchStudentName" id="SearchStudentName" />
+                        <input type="hidden" asp-for="SearchAdmissionNumber" id="SearchAdmissionNumber" />
+                        <input type="hidden" asp-for="SearchStudentClassId" id="SearchStudentClassId" />
+                    </div>
+                    <div class="col-md-6" id="divBulkStudent" style="display:none;">
+                        <label class="form-label">Bulk Student</label>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <select asp-for="ClassId" asp-items="@Model.ClassName" class="form-control">
+                                    <option value="">Select Class</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <select asp-for="SectionId" asp-items="@Model.SectionName" class="form-control">
+                                    <option value="">Select Section</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="table-responsive mt-3" id="divStudentTable" style="display:none;">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            <input type="checkbox" id="chkAll" />
+                                        </th>
+                                        <th>Adm</th>
+                                        <th>Name</th>
+                                        <th>Class</th>
+                                        <th>Section</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tblStudentsBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+                <br />
+                <div class="row">
+                    <div class="col col-4">
+                        <label class="form-label" for="Reason">Reason</label>
+                        <textarea asp-for="Reason" class="form-control" rows="1" cols="5"></textarea>
+                        <span asp-validation-for="Reason" class="text-danger"></span>
+                    </div>
+                    <div class="col col-4">
+                        <label class="form-label" for="OutTime">Out Time</label>
+                        <input asp-for="OutTime" type="time" id="outtime" class="form-control" />
+                        <span asp-validation-for="OutTime" class="text-danger"></span>
+                    </div>
+                    <div class="col col-4">
+                        <label class="form-label" for="IssuedBy">Issued By</label>
+                        <input type="text" asp-for="IssuedBy" id="issuedbySearch" class="form-control" />
+                        <span asp-validation-for="IssuedBy" class="text-danger"></span>
+                        <input type="hidden" asp-for="SearchEmpName" id="SearchEmpName" />
+                        <input type="hidden" asp-for="SearchEmpNo" id="SearchEmpNo" />
+                    </div>
+                </div>
+                <br />
+                <div class="row">
+                    <div class="col-md-6" id="divWhoCame">
+                        <label class="form-label">Who Came</label><br />
+                        <input type="radio" asp-for="WhoCame" value="Father" /> Father
+                        <input type="radio" asp-for="WhoCame" value="Mother" /> Mother
+                        <input type="radio" asp-for="WhoCame" value="Guardian" /> Guardian
+                        <input type="radio" asp-for="WhoCame" value="Other" /> Other
+
+                        <div class="row" id="divOther" style="display:none;">
+                            <div class="col-md-3">
+                                <input asp-for="OtherName" class="form-control" placeholder="Other Name" />
+                            </div>
+                            <div class="col-md-3">
+                                <input asp-for="OtherMobileNo" class="form-control" placeholder="Mobile No" />
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="col-md-6" id="divWhoCameBulk" style="display:none;">
+                        <label class="form-label">Who Came</label><br />
+                        <input asp-for="WhoCameForBulk" class="form-control" placeholder="" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Send SMS To</label><br />
+
+                        <input type="checkbox" asp-for="SendSmsFather" id="smsFather" />
+                        <label for="smsFather">Father</label>
+                        &nbsp;&nbsp;
+
+                        <input type="checkbox" asp-for="SendSmsMother" id="smsMother" />
+                        <label for="smsMother">Mother</label>
+                    </div>
+                </div>
+            </div>
+            <br />
+            <footer id="setupfooter">
+                <div class="row">
+                    <div class="col-sm-12 text-center">
+                        <button class="btn btn-primary" id="btnSave" type="submit" value="Save" name="FormCommand">
+                            <i class="fa fa-save"></i> Save
+                        </button>
+                        <button class="btn btn-default" type="reset" value="reset">Clear</button>
+                    </div>
+                </div>
+            </footer>
+        </form>
+    </div>
+</div>
+
+<div id="studentgateapassgrid" class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Gate Pass Details</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-default" data-toggle="panel-expand">
+                <i class="fa fa-expand"></i>
+            </a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload">
+                <i class="fa fa-redo"></i>
+            </a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse">
+                <i class="fa fa-minus"></i>
+            </a>
+        </div>
+    </div>
+    <div class="panel-body">
+
+        <br />
+        <div class="table-responsive">
+            <table class="table table-hover" id="GatePassDetails">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Class</th>
+                        <th>WhoCame</th>
+                        <th>Date</th>
+                        <th>Action</th>
+
+                    </tr>
+                </thead>
+                <tbody id="gatePassGridBody">
+
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css" />
+<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+
+    $(document).ready(function () {
+
+        Pace.stop();
+
+
+        setTimeout(function () {
+            $('.TEXTMESAGE').fadeOut('fast');
+        }, 5000);
+
+        loadGatePassData();
+        $("input[name='IssueMode']").change(function () {
+            toggleIssueMode($(this).val());
+        });
+
+        $("input[name='WhoCame']").change(function () {
+            $("#divOther").toggle($(this).val() === "Other");
+        });
+
+        $("#chkAll").click(function () {
+            $("input[name$='.IsSelected']").prop("checked", this.checked);
+        });
+    });
+
+    function toggleIssueMode(mode) {
+        if (mode === "Bulk") {
+            $("#divBulkStudent").show();
+            $("#divSingleStudent").hide();
+            $("#divWhoCame").hide();
+            $("#divWhoCameBulk").show();
+            $("#smsMother").prop("checked", false);
+            $("#smsFather").prop("checked", false);
+            $("#outtime").val('');
+            $("#issuedbySearch").val('');
+            $("#Reason").val('');
+            $("#OtherName").val('');
+            $("#OtherMobileNo").val();
+        } else {
+            $("#divSingleStudent").show();
+            $("#divBulkStudent").hide();
+            $("#divWhoCame").show();
+            $("#divWhoCameBulk").hide();
+            $("#smsMother").prop("checked", false); 
+            $("#smsFather").prop("checked", false);
+            $("#outtime").val(''); 
+            $("#issuedbySearch").val('');
+            $("#Reason").val('');
+        }
+    }
+
+    function ShowGatePassDetails() {
+        $('#gatepass').show();
+        $('#studentgateapassgrid').hide();
+        $('#btnGatePass').hide();
+        $('#filterData').hide();
+        $('#ShowGatePassDetails').hide();
+        $('#ExcelStuGatePass').hide();
+
+
+    };
+
+
+    $("#ClassId, #SectionId").change(function () {
+        loadStudents();
+    });
+
+    function loadStudents() {
+
+        var classId = $("#ClassId").val();
+        var sectionId = $("#SectionId").val();
+
+        if (!classId || !sectionId) {
+            $("#divStudentTable").hide();
+            $("#tblStudentsBody").html('');
+            return;
+        }
+
+        $.ajax({
+            url: '/StudentManagement/GetStudents',
+            type: 'GET',
+            data: { classId: classId, sectionId: sectionId },
+            cache: false,
+            success: function (response) {
+
+                var data = JSON.parse(response);
+                var rows = '';
+
+                if (data.length > 0) {
+
+                    $.each(data, function (i, item) {
+
+                        rows += `
+    <tr>
+        <td>
+            <input type="checkbox"
+                   name="BulkStudents[${i}].IsSelected"
+                   value="true" />
+
+            <input type="hidden"
+                   name="BulkStudents[${i}].IsSelected"
+                   value="false" />
+
+            <input type="hidden" name="BulkStudents[${i}].StudentId" value="${item.StudentId}" />
+            <input type="hidden" name="BulkStudents[${i}].ClassId" value="${item.ClassId}" />
+            <input type="hidden" name="BulkStudents[${i}].SectionId" value="${item.SectionId}" />
+            <input type="hidden" name="BulkStudents[${i}].StudentName" value="${item.StudentName}" />
+            <input type="hidden" name="BulkStudents[${i}].AdmissionNumber" value="${item.AdmissionNumber}" />
+        </td>
+        <td>${item.AdmissionNumber}</td>
+        <td>${item.StudentName}</td>
+        <td>${item.ClassName}</td>
+        <td>${item.SectionName}</td>
+    </tr>`;
+                    });
+
+                } else {
+                    rows = `
+    <tr>
+        <td colspan="5" class="text-center">
+            No data found
+        </td>
+    </tr>`;
+                }
+
+                $("#tblStudentsBody").html(rows);
+                $("#divStudentTable").show();
+            },
+            error: function () {
+                alert('Error loading students');
+            }
+        });
+    }
+
+
+
+
+
+    $("#studentSearch").autocomplete({
+        minLength: 1,
+        delay: 300,
+        source: function (request, response) {
+            $.ajax({
+                url: '/StudentManagement/AutoSearchStudent',
+                data: { term: request.term },
+                success: function (data) {
+                    response(data);
+                }
+            });
+        },
+        select: function (event, ui) {
+
+            $("#studentSearch").val(ui.item.studentName);
+
+            $("#SearchStudentName").val(ui.item.studentName);
+            $("#SearchAdmissionNumber").val(ui.item.admissionNo);
+            $("#SearchStudentClassId").val(ui.item.studentclassId);
+
+            return false;
+        }
+    });
+
+
+
+    $("#issuedbySearch").autocomplete({
+        minLength: 1,
+        delay: 300,
+        source: function (request, response) {
+            $.ajax({
+                url: '/StudentManagement/AutoSearchIssuedBy',
+                data: { term: request.term },
+                success: function (data) {
+                    response(data);
+                }
+            });
+        },
+        select: function (event, ui) {
+            $("#issuedbySearch").val(ui.item.value);
+            $("#SearchEmpName").val(ui.item.empName);
+            $("#SearchEmpNo").val(ui.item.empNo);
+            return false;
+        }
+    });
+
+    function loadGatePassData() {
+        $.ajax({
+            url: '@Url.Action("StudentGatePassDetails", "StudentManagement")',
+            type: 'GET',
+            success: function (response) {
+                var d = JSON.parse(response);
+                var html = '';
+                if (d.length > 0) {
+                    $.each(d, function (index, item) {
+                        html += '<tr>';
+                        html += '<td>' + item.StudentName + '</td>';
+                        html += '<td>' + item.ClassName + '</td>';
+                        html += '<td>' + item.WhoCame + '</td>';
+                        html += '<td>' + item.GatePassDate + '</td>';
+                        html += '<td>';
+                        // html += '<a class="btn btn-sm btn-warning" href="/StudentManagement/StudentGatePass?id=' + item.GatePassId + '">Edit</a> ';
+                        html += '<a class="btn btn-sm btn-info me-1" ';
+                        html += 'target="_blank" ';
+                        html += 'href="/StudentManagement/PrintGatePass?id=' + item.GatePassId + '">Print</a> ';
+                        html += '<a class="btn btn-sm btn-danger" onclick="deleteStudentGatePass(' + item.GatePassId + ')">Delete</a>';
+                        html += '</td>';
+                        html += '</tr>';
+                    });
+                }
+                else {
+                    html = '<tr><td colspan="5" class="text-center">No records found</td></tr>';
+                }
+                $('#gatePassGridBody').html(html);
+                $('#GatePassDetails').DataTable();
+            },
+            error: function () {
+                alert('Error loading data');
+            }
+        });
+    }
+
+    function deleteStudentGatePass(id) {
+        if (confirm('Are you sure you want to delete?')) {
+            $.ajax({
+                url: '@Url.Action("DeleteStudentGatePass", "StudentManagement")',
+                type: 'POST',
+                data: { id: id },
+                success: function (data) {
+                    if (data > 0) {
+                        $('#showp').show();
+                        $('#ptag').html('Record Deleted Successfully');
+                        setTimeout(function () { $('#showp').hide(); }, 2000);
+                    }
+                    else {
+                        $('#showp').show();
+                        $('#ptag').html('Error!The record has a reference');
+                        setTimeout(function () { $('#showp').hide(); }, 2000);
+                    }
+                    loadGatePassData();
+                }
+            });
+        }
+    }
+
+    $("#ExcelStuGatePass").on("click", function () {
+        downloadTableAsExcel("GatePassDetails", "StudentGatePassDetails.xlsx");
+    });
+    // Excel Export
+    function downloadTableAsExcel(tableId, filename = 'StudentGatePassDetails.xlsx') {
+        var table = document.getElementById(tableId);
+
+        // Convert to workbook
+        var wb = XLSX.utils.table_to_book(table, { sheet: "Sheet1" });
+
+        // Remove last column (Action)
+        let ws = wb.Sheets["Sheet1"];
+        let range = XLSX.utils.decode_range(ws["!ref"]);
+        range.e.c--; // reduce last column
+        ws["!ref"] = XLSX.utils.encode_range(range);
+
+        XLSX.writeFile(wb, filename);
+    }
+
+</script>

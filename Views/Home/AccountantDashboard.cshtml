@@ -1,0 +1,81 @@
+﻿@{
+	ViewData["Title"] = "Accountant Dashboard";
+}
+@section Scripts {
+	<script src="~/lib/gritter/js/jquery.gritter.js"></script>
+}
+
+<!-- BEGIN breadcrumb -->
+<ol class="breadcrumb float-xl-end">
+	<li class="breadcrumb-item"><a href="javascript:;">Home</a></li>
+	<li class="breadcrumb-item active">Accountant Dashboard</li>
+</ol>
+<!-- END breadcrumb -->
+<!-- BEGIN page-header -->
+<h1 class="page-header">Accountant Dashboard</h1>
+<!-- END page-header -->
+
+<div class="alert alert-success">
+    <i class="fa fa-calculator me-2"></i> Welcome, Accountant! Manage fees, receipts and financial records here.
+</div>
+
+<!-- BEGIN row -->
+<div class="row">
+	<!-- BEGIN col-3 -->
+	<div class="col-xl-3 col-md-6">
+		<div class="widget widget-stats bg-green">
+			<div class="stats-icon"><i class="fa fa-money-bill"></i></div>
+			<div class="stats-info">
+				<h4>FEES COLLECTED</h4>
+				<p>₹ 8,50,000</p>
+			</div>
+			<div class="stats-link">
+				<a href="javascript:;">View Detail <i class="fa fa-arrow-alt-circle-right"></i></a>
+			</div>
+		</div>
+	</div>
+	<!-- END col-3 -->
+	<!-- BEGIN col-3 -->
+	<div class="col-xl-3 col-md-6">
+		<div class="widget widget-stats bg-orange">
+			<div class="stats-icon"><i class="fa fa-clock"></i></div>
+			<div class="stats-info">
+				<h4>PENDING DUES</h4>
+				<p>₹ 2,30,000</p>
+			</div>
+			<div class="stats-link">
+				<a href="javascript:;">View Detail <i class="fa fa-arrow-alt-circle-right"></i></a>
+			</div>
+		</div>
+	</div>
+	<!-- END col-3 -->
+	<!-- BEGIN col-3 -->
+	<div class="col-xl-3 col-md-6">
+		<div class="widget widget-stats bg-blue">
+			<div class="stats-icon"><i class="fa fa-receipt"></i></div>
+			<div class="stats-info">
+				<h4>TOTAL RECEIPTS</h4>
+				<p>1,245</p>
+			</div>
+			<div class="stats-link">
+				<a href="javascript:;">View Detail <i class="fa fa-arrow-alt-circle-right"></i></a>
+			</div>
+		</div>
+	</div>
+	<!-- END col-3 -->
+	<!-- BEGIN col-3 -->
+	<div class="col-xl-3 col-md-6">
+		<div class="widget widget-stats bg-red">
+			<div class="stats-icon"><i class="fa fa-exclamation-triangle"></i></div>
+			<div class="stats-info">
+				<h4>OVERDUE</h4>
+				<p>₹ 45,000</p>
+			</div>
+			<div class="stats-link">
+				<a href="javascript:;">View Detail <i class="fa fa-arrow-alt-circle-right"></i></a>
+			</div>
+		</div>
+	</div>
+	<!-- END col-3 -->
+</div>
+<!-- END row -->

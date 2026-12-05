@@ -1,0 +1,388 @@
+﻿@using System.Data
+@model ERPSolutions.Models.SchoolSetup
+@{
+    ViewBag.Title = "School master";
+}
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE">
+        <strong>Error!</strong>
+       @TempData["Errormsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong>
+      @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+<div id="form1" style="display:none">
+    <div class="panel panel-inverse">
+        <div class="panel-heading">
+            <h4 class="panel-title">School Master</h4>
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-default" id="showgrid" title="Back to List"><i class="fa fa-arrow-left"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+            </div>
+        </div>
+
+        <div class="widget-body panel-body" data-toggle="max" id="togglebody">
+            <form asp-controller="SetUp" asp-action="saveSchoolMaster" method="post" enctype="multipart/form-data">
+                <div class="row">
+                     <h6 style="color:red">Please enter all mandatory fields</h6>
+                    <div class="col-sm-3 form-group">
+                        <input asp-for="@Model.SchoolId" id="SchoolId" type="hidden" value="0" />
+                        <label class="form-label" for="SchoolName">School Name (As per affiliation)</label><span style="color:red">*</span>
+                        <input asp-for="@Model.SchoolName" id="SchoolName" class="form-control" placeholder="Please Enter School Name" required data-errormessage-value-missing="Please input something"/>
+                    
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="SchoolCode">School Code</label><br />
+                        <input asp-for="@Model.SchoolCode" id="SchoolCode" class="form-control" placeholder="Please Enter School Code" />
+                          <span asp-validation-for="@Model.SchoolCode" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                         <input type="hidden" asp-for="@Model.logoimage" id="logourl"  value=""/>
+                        <label class="form-label" for="uploadFile">Upload Logo (optional)</label><br />
+                        <input type="file" name="uploadFile" id="uploadFile" onchange="UploadLogo()" class="form-control" accept=".png,.jpg,.jpeg"/>
+                        <small class="text-muted">Only PNG / JPG / JPEG &middot; max 3 MB</small>
+                         
+                        @* <input type="file" name="uploadFile" id="uploadFile" onchange="this.parentNode.nextSibling.value = this.value" class="form-control" />*@
+                      
+                               
+                                   <div class="image gallery-group-1 image-inner" id="showdiv" style="display:none;">
+                                  <a href="" id="logoImage" data-lightbox="gallery-group-1"> <img src="" height="50" width="50" id="showlogo" class="img"/> </a>
+                                   <a href="#" class="btn btn-primary btn-xs" style="float:right;margin-top:10px;" id="removeimage">Remove Image</a>
+                              </div>
+                             
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <input type="hidden" asp-for="@Model.schoolImage" id="SchoolImg"  value=""/>
+                        <label class="form-label" for="uploadFile2">Upload School Image (optional)</label>
+                        <input type="file" name="uploadFile2" id="uploadFile2" onchange="UploadImage()"class="form-control" accept=".png,.jpg,.jpeg"/>
+                        <small class="text-muted">Only PNG / JPG / JPEG &middot; max 3 MB</small>
+                      
+                            <div class="image gallery-group-1 image-inner" id="showdiv2" style="display:none;">
+                                  <a href="" id="schoolImage" data-lightbox="gallery-group-1"> <img src="" height="50" width="50" id="showimage" class="img"/> </a>
+                                   <a href="#" class="btn btn-primary btn-xs" style="float:right;margin-top:10px;" id="removeimage2">Remove Image</a>
+                              </div>
+                    </div>
+                    @*   <div class="note note-error" style="color:#3276b1">File size must be less than 1 MB.</div>*@
+
+
+                </div>
+                <br />
+                <div class="row">
+                    <div class="col-sm-3 form-group">
+
+                        <label class="form-label" for="BranchName">Branch Name</label><br />
+                        <input asp-for="@Model.BranchName" id="BranchName" class="form-control" placeholder="Please Enter Branch Name" />
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="BranchCode">Branch Code</label><span style="color:red">*</span><br />
+                        <input asp-for="@Model.BranchCode" id="BranchCode" class="form-control" placeholder="Please Enter Branch Code" required />
+                        
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="SocietyID">Society</label>
+                         <input  asp-for="@Model.SocietyID" id="SocietyID" class="form-control" placeholder="Please Enter SocietyID" />
+                         <span asp-validation-for="@Model.SocietyID" class="text-danger"></span>
+                    </div>
+                     <div class="col-sm-3 form-group">
+                        <label class="form-label" for="WebSite">Website</label><br />
+                        <input asp-for="@Model.WebSite" id="WebSite" class="form-control" placeholder="Please Enter Website" />
+                        <span asp-validation-for="@Model.WebSite" class="text-danger"></span>
+                    </div>
+                    </div>
+                   
+              
+                <br />
+
+                <div class="row">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="ContactName">Contact Person</label><span style="color:red">*</span>
+                        <input asp-for="@Model.ContactName" id="ContactName" class="form-control" placeholder="Please Enter Contact Person Name" required/>
+                     
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="ContactNo">Contact Numbers</label><span style="color:red">*</span><br />
+                        <input asp-for="@Model.ContactNo" id="ContactNo" class="form-control" placeholder="Please Enter Contact Number" required/>
+                       
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="Email">Email ID</label><br />
+                        <input asp-for="@Model.Email" id="Email" class="form-control" placeholder="Please Enter Email Id" />
+                        <span asp-validation-for="@Model.Email" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="FacebookID">Facebook ID</label><br />
+                        <input asp-for="@Model.FacebookID" id="FacebookID" class="form-control" placeholder="Please Enter FacebookId" />
+                           <span asp-validation-for="@Model.FacebookID" class="text-danger"></span>
+                    </div>
+                </div>
+                <br />
+                <div class="row">
+                    <div class="col-sm-6 form-group">
+                        <label class="form-label" for="SchoolAddress1">Address Line 1</label><br />
+                        <textarea asp-for="@Model.SchoolAddress1" id="SchoolAddress1" class="form-control" rows="4" placeholder="Please Enter Address Line 1"></textarea>
+                         <span asp-validation-for="@Model.SchoolAddress1" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-6 form-group">
+                        <label class="form-label" for="SchoolAddress2">Address Line 2</label><br />
+                        <textarea asp-for="@Model.SchoolAddress2" id="SchoolAddress2" class="form-control" rows="4" placeholder="Please Enter Address Line 2"></textarea>
+                    </div>
+                </div>
+                <br />
+
+                <br />
+                <div class="row">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="ddlCountry">Country</label><br />
+                        <select asp-for="@Model.ddlCountry" id="ddlCountry" class="form-select">
+                        </select>
+                          <span asp-validation-for="@Model.ddlCountry" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="">State</label><br />
+                        <select asp-for="@Model.ddlState" id="ddlState" class="form-select">
+                            <option value="-1">Please Select a State</option>
+                        </select>
+                        <span asp-validation-for="@Model.ddlState" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="">City</label><br />
+                        <select asp-for="@Model.ddlCity" id="ddlCity" class="form-select">
+                            <option value="-1">Please Select a City</option>
+                        </select>
+                         <span asp-validation-for="@Model.ddlCity" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="PinCode"> Pin Code</label><br />
+                        <input asp-for="@Model.PinCode" id="PinCode" class="form-control" placeholder="Please Enter PinCode" />
+                        <span asp-validation-for="@Model.PinCode" class="text-danger"></span>
+                     </div>
+                </div>
+                <br />
+                <div class="row">
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="yearofestablishment">Year of Establishment</label><br />
+                        <input asp-for="@Model.yearofestablishment" id="yearofestablishment" class="form-control" placeholder="Please Enter Year of Establishment" />
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="YearOfAffPearson">Year of Association</label><br />
+                        <input asp-for="@Model.YearOfAffPearson" id="YearOfAffPearson" class="form-control" placeholder="Please Enter Year of Association" />
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="NocNo">NOC Number</label><br />
+                        <input asp-for="@Model.NocNo" id="NocNo" class="form-control" placeholder="NOC Number" />
+                           <span asp-validation-for="@Model.NocNo" class="text-danger"></span>
+
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="NocIssuingDate">NOC Issuing Date</label>
+                        <i class="icon-append fa fa-calendar"></i>
+                        <input asp-for="@Model.NocIssuingDate" id="NocIssuingDate" class="form-control" />
+                        <span asp-validation-for="@Model.NocIssuingDate" class="text-danger"></span>
+                    </div>
+                </div>
+                <br />
+
+
+                <br />
+
+                <div class="row">
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="StatusOfAff">Status of Affiliation</label>
+                        <input asp-for="@Model.StatusOfAff" id="StatusOfAff" class="form-control" placeholder="Status of Affiliation" />
+                        <span asp-validation-for="@Model.StatusOfAff" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="AffNo">Affiliation Number</label>
+                        <input asp-for="@Model.AffNo" id="AffNo" class="form-control" placeholder="Affiliation Number" />
+                        <span asp-validation-for="@Model.AffNo" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="AffWithBoard">Select Board</label>
+                        <select asp-for="@Model.AffWithBoard" id="AffWithBoard" class="form-select">
+                            <option value="">Please Select a Board</option>
+                        </select>
+                         <span asp-validation-for="@Model.AffWithBoard" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="ExtOfAffUpTo">Extension of Affiliation Upto</label>
+                        <i class="icon-append fa fa-calendar"></i>
+                        <input asp-for="@Model.ExtOfAffUpTo" id="ExtOfAffUpTo" class="form-control" />
+                         <span asp-validation-for="@Model.ExtOfAffUpTo" class="text-danger"></span>
+                    </div>
+                </div>
+                <br />
+
+                <div class="row">
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="NameOfTrust">Name of Trust Registered </label>
+                        <input asp-for="@Model.NameOfTrust" id="NameOfTrust" class="form-control" placeholder="Name of Trust Registered" /><b class="tooltip tooltip-top-right">  Name of Trust/Society/Company registered under Section 25 of the Company Act, 1956</b>
+                          <span asp-validation-for="@Model.NameOfTrust" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label" for="PeriodUpTo">Period upto which Registration of Trust</label>
+                        <input asp-for="@Model.PeriodUpTo" id="PeriodUpTo" class="form-control" placeholder="Period upto which Registration of Trust" />
+                         <span asp-validation-for="@Model.PeriodUpTo" class="text-danger"></span>
+                    </div>
+                </div>
+                <br />
+                <div class="row">
+                </div>
+                <br />
+
+
+
+                <footer>
+                    <div class="row">
+
+                        <div class="col-sm-12">
+                            <center>
+                                <button class="btn btn-primary float-right" id="btnSave" type="submit" value="Save" name="FormCommand">
+                                    <i class="fa fa-save"></i>
+                                    Save
+                                </button>
+                                <button class="btn btn-warning float-right" type="reset" value="reset" id="btnResetSchool">
+                                    <i class="fa fa-redo"></i>
+                                    Reset
+                                </button>
+                              
+                            </center>
+
+                        </div>
+
+                    </div>
+                </footer>
+
+            </form>
+        </div>
+
+    </div>
+</div>
+<div class="row">
+    <div class="col-sm-3">
+        <button type="button" class="btn btn-primary" id="addSchool"> Add School</button>
+    </div>
+
+    <div class="col-sm-9">
+    </div>
+
+</div>
+<br />
+<div id="grid">
+    <div class="panel panel-inverse">
+        <div class="panel-heading">
+            <h4 class="panel-title">School Details</h4>
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-default" data-toggle="panel-expand"><i class="fa fa-expand"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload"><i class="fa fa-redo"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+            </div>
+
+
+
+        </div>
+        <div class="panel-body">
+            @* <div class="row">
+            <div class="col-sm-4"><label class="label" for="search">Search</label><br /><input type="text" id="search" class="form-control"/></div>
+            <div class="col-sm-4"></div>
+            <div class="col-sm-4"></div>
+            </div>*@
+            <br />
+            <div class="table-responsive">
+                <table class="table table-hover" id=schoolDetails>
+                    <thead>
+                        <tr>
+                            <th>Action</th>
+                            <th>School ID</th>
+                            <th>School Name</th>
+                            <th>Address</th>
+                            <th>School code</th>
+                            <th>Branch Name</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbData"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/js/Scripts/SetUp.js"></script>
+<link href="~/plugins/bootstrap-datepicker/dist/css/bootstrap-datepicker.css" rel="stylesheet" />
+<script src="~/plugins/bootstrap-datepicker/dist/js/bootstrap-datepicker.js"></script>
+
+<link href="~/lib/lightbox2/dist/css/lightbox.css" rel="stylesheet" />
+<script src="~/lib/isotope-layout/dist/isotope.pkgd.min.js"></script>
+	<script src="~/lib/lightbox2/dist/js/lightbox.min.js"></script>
+	<script src="~/js/demo/gallery.demo.js"></script>
+
+<script src="~/plugins/parsleyjs/dist/parsley.min.js"></script>
+<script src="~/lib/sweetalert/dist/sweetalert.min.js"></script>
+<script src="~/plugins/sweetalert/dist/sweetalert.min.js"></script>
+<script>
+    $(document).ready(function () {
+        Pace.stop();
+      
+        loadSchoolData();
+        $(function () {
+            setTimeout(function () {
+                $('.TEXTMESAGE').fadeOut('fast');
+            }, 5000); // <-- time in milliseconds
+
+        });
+        LoadCountry();
+        LoadBoardOptions();
+        $('#addSchool').click(function () {
+            $('#form1').show();
+            $('#grid').hide();
+            $('#addSchool').hide();
+        })
+        $('#showgrid').click(function () {
+            $('#form1').hide();
+            $('#grid').show();
+            $('#addSchool').show();
+        })
+
+    })
+    $('#ddlState').change(function () {
+        var id = $('#ddlState').val();
+        LoadCity(id)
+    })
+    $('#ddlCountry').change(function () {
+        var id = $('#ddlCountry').val();
+        LoadState(id)
+    });
+
+    $("#NocIssuingDate").datepicker({
+        format: 'dd/mm/yyyy',
+        todayHighlight: true,
+        autoclose: true
+    })
+    $("#ExtOfAffUpTo").datepicker({
+        format: 'dd/mm/yyyy',
+        todayHighlight: true,
+        autoclose: true
+    })
+ 
+                //$('#schoolDetails').DataTable({
+                //    "searching": true
+                //});
+</script>
+
+

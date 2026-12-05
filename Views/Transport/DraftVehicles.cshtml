@@ -1,0 +1,135 @@
+﻿@{
+    ViewBag.Title = "Draft Vehicles";
+}
+
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE">
+        <strong>Error!</strong> @TempData["Errormsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong> @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+    <strong id="ptag"> </strong>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Draft Vehicles (Improper Documents)</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload"><i class="fa fa-redo"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+    <div class="panel-body">
+        <div class="alert alert-info">
+            Vehicles are saved as <strong>draft</strong> when documents are not proper - for example the
+            <strong>Driver Licence document</strong> is not uploaded, or a Pollution / Fitness / Insurance
+            certificate has already expired. As admin you can review each draft and use
+            <strong>Remove From Draft</strong> to publish it as a normal vehicle.
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover" id="DraftVehicleDetails">
+                <thead>
+                    <tr>
+                        <th>Action</th>
+                        <th>Vehicle No</th>
+                        <th>Bus Name</th>
+                        <th>Type</th>
+                        <th>Driver Name</th>
+                        <th>Driver Contact</th>
+                        <th>Driver Licence</th>
+                        <th>Draft Reason</th>
+                    </tr>
+                </thead>
+                <tbody id="draftTbData">
+                    <tr style="text-align:center;"><td colspan="8"><i class="fa fa-spinner fa-spin"></i> Loading draft vehicles...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        Pace.stop();
+        ListDraftVehicleData();
+        setTimeout(function () { $('.TEXTMESAGE').fadeOut('fast'); }, 5000);
+    });
+
+    function ListDraftVehicleData() {
+        if ($.fn.DataTable && $.fn.DataTable.isDataTable('#DraftVehicleDetails')) {
+            $('#DraftVehicleDetails').DataTable().destroy();
+        }
+        $('#draftTbData').html('<tr style="text-align:center;"><td colspan="8"><i class="fa fa-spinner fa-spin"></i> Loading draft vehicles...</td></tr>');
+        $.ajax({
+            type: "GET",
+            url: "/Transport/ListDraftVehicleData",
+            contentType: "application/json",
+            datatype: "json",
+            success: function (data) {
+                var drafts = [];
+                try { drafts = JSON.parse(data); } catch (e) { }
+                var tr = "";
+                if (drafts.length > 0) {
+                    for (var i = 0; i < drafts.length; i++) {
+                        var v = drafts[i];
+                        tr += "<tr>";
+                        tr += '<td><i class="fa fa-check-circle" style="cursor:pointer;color:#198754;" title="Remove From Draft" onclick="RemoveFromDraft(\'' + v.VehicleId + '\')"></i>';
+                        tr += ' <i class="fa fa-pencil" style="cursor:pointer;" title="Edit / Fix documents" onclick="window.location=\'/Transport/Vehicle\'"></i></td>';
+                        tr += "<td>" + (v.VehicleNo || "") + "</td>";
+                        tr += "<td>" + (v.BusName || "") + "</td>";
+                        tr += "<td>" + (v.VehicleType || "") + "</td>";
+                        tr += "<td>" + (v.DriverName || "") + "</td>";
+                        tr += "<td>" + (v.DriverContact || "") + "</td>";
+                        tr += "<td>" + (v.DriverLicence || "-") + "</td>";
+                        tr += '<td><span class="badge bg-warning text-dark">' + (v.DraftReason || "Documents not proper") + "</span></td>";
+                        tr += "</tr>";
+                    }
+                } else {
+                    tr = "<tr style='text-align:center;'><td colspan='8'>No draft vehicles. All vehicles have proper documents.</td></tr>";
+                }
+                $('#draftTbData').html(tr);
+                if (drafts.length > 0) {
+                    $('#DraftVehicleDetails').DataTable();
+                }
+            },
+            error: function (e) {
+                $('#draftTbData').html("<tr style='text-align:center;'><td colspan='8'>Failed to load draft vehicles.</td></tr>");
+            }
+        });
+    }
+
+    // Admin authority: remove a vehicle from draft - it becomes a normal vehicle
+    function RemoveFromDraft(id) {
+        if (!confirm("Remove this vehicle from draft and publish it as a normal vehicle?")) return;
+        $.ajax({
+            type: "POST",
+            url: "/Transport/RemoveFromDraft",
+            data: { id: id },
+            success: function (data) {
+                if (data > 0) {
+                    $('#showp').show();
+                    $('#ptag').html('Vehicle removed from draft successfully');
+                } else {
+                    $('#showp').show();
+                    $('#ptag').html('Error! Vehicle not found in draft');
+                }
+                setTimeout(function () { $('#showp').hide(); }, 2500);
+                ListDraftVehicleData();
+            },
+            error: function (e) { console.log('RemoveFromDraft failed'); }
+        });
+    }
+</script>

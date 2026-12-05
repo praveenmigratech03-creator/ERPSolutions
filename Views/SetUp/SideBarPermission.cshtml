@@ -1,0 +1,290 @@
+﻿@using System.Data
+@model ERPSolutions.Models.SidebarPermissionModel
+@{
+    ViewBag.Title = "SideBar Permission master";
+}
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE">
+        <strong>Error!</strong>
+        <span id="error">@TempData["Errormsg"]</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong>
+        <span id="success">@TempData["Successmsg"]</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+<div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+    <strong id="ptag"> </strong>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">SideBar Permission Master</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+
+
+    </div>
+    <div class="widget-body  panel-body">
+        <form asp-controller="SetUp" asp-action="SideBarPermission" method="post">
+            <!-- Hidden inputs for model binding -->
+            <input type="hidden" id="hdnControlName" name="ControlName" />
+            <input type="hidden" id="hdnMainMenuName" name="MainMenuName" />
+            <input type="hidden" id="hdnSubMenuId" name="SubMenuId" />
+            <input type="hidden" id="hdnAction" name="Action" />
+            <input type="hidden" id="hdnPermissionId" name="PermissionId" />
+            <input type="hidden" id="hdnactionName" name="ActionName" />
+
+
+
+            <div class="row">
+                <h6 style="color:red">Please enter all mandatory fields</h6>
+                <div class="col col-4">
+                    <label for="ddlMainMenu">Main Menu</label>
+                    <select id="ddlMainMenu" class="form-select">
+                        <option value="">-- Select Main Menu --</option>
+                    </select>
+                </div>
+                <!-- Main Menu Textbox (Editable) -->
+                <div class="col col-4">
+                    <label for="txtMainMenu">Edit Main Menu Name</label>
+                    <input type="text" id="txtMainMenu" class="form-control" required/>
+                </div>
+
+                <!-- Main Menu Controller (Read-Only) -->
+                <div class="col col-4">
+                    <label for="txtMainController">Controller Name</label>
+                    <input type="text" id="txtMainController" class="form-control" readonly />
+                </div>
+
+            </div>
+            <br/>
+            <div class="row">
+                <div class="col col-4">
+                    <label for="ddlSubMenu">Sub Menu</label>
+                    <select id="ddlSubMenu" class="form-select" disabled required>
+                        <option value="">-- Select Sub Menu --</option>
+                    </select>
+                </div>
+
+                <!-- Main Menu Textbox (Editable) -->
+                <div class="col col-4">
+                    <label for="txtSubMenu">Edit Action Name</label>
+                    <input type="text" id="txtSubMenu" class="form-control" required/>
+                </div>
+
+                <!-- Main Menu Controller (Read-Only) -->
+                <div class="col col-4">
+                    <label for="txtSubController">Action Name</label>
+                    <input type="text" id="txtSubController" class="form-control" readonly />
+                </div>
+
+            </div>
+            <br />
+
+            <div class="row">
+                <div class="col col-4">
+                    <label for="ddlPermission">Permission</label>
+                    <select id="ddlPermission" class="form-select">
+                        <option value="">-- Select Permission --</option>
+                    </select>
+                </div>
+            </div>
+            <br />
+
+
+            <div class="row">
+                <div class="col col-6">
+                    <label>Generated URL</label>
+                    <input type="text" id="txtGeneratedURL" class="form-control" readonly />
+                </div>
+
+
+            </div>
+            <br />
+            <footer>
+                <div class="row">
+
+                    <div class="col-sm-12">
+                        <center>
+                            <button class="btn btn-primary" id="btnSave" type="submit" value="Save" name="FormCommand">
+                                <i class="fa fa-save"></i>
+                                Save
+                            </button>
+                            <button class="btn btn-default float-right" type="reset" value="reset">
+                                Clear
+                            </button>
+                        </center>
+
+
+                    </div>
+                </div>
+            </footer>
+
+
+        </form>
+    </div>
+
+</div>
+
+
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">School Details</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-default" data-toggle="panel-expand"><i class="fa fa-expand"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload"><i class="fa fa-redo"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+
+
+
+    </div>
+    <div class="panel-body">
+
+        <div class="table-responsive">
+            <table class="table table-hover" id=SideBarPermissionDetails>
+                <thead>
+                    <tr>
+                        <th>Main Menu</th>
+                        <th>Sub Menu</th>
+                        <th>Url</th>
+                        <th>Permission</th>
+
+                    </tr>
+                </thead>
+                <tbody id="tbData"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+
+
+<script src="~/plugins/parsleyjs/dist/parsley.min.js"></script>
+<script src="~/js/Scripts/SetUp.js"></script>
+
+
+    <script>
+     $(document).ready(function () {
+         const baseUrl = window.location.origin + "/";
+         loadSideBarPermission();
+               AllPermissionData();
+
+         // Load Main Menus
+        GetMainMenus();
+         // On Main Menu select
+         $('#ddlMainMenu').change(function () {
+             let selected = $(this).find(':selected');
+             let id = $(this).val();
+             let name = selected.text();
+             let controller = selected.data('controller');
+
+             $('#txtMainMenu').val(name);
+             $('#txtMainController').val(controller);
+
+             $('#ddlSubMenu').prop('disabled', true).empty().append('<option value="">-- Loading --</option>');
+                   GetSubMainMenu(controller)
+
+         });
+
+         // On Sub Menu select
+         $('#ddlSubMenu').change(function () {
+             let selected = $(this).find(':selected');
+             let action = selected.data('action');
+             let controller = selected.data('controller');
+                         let name = selected.text();
+
+            $('#txtSubMenu').val(name);
+            $('#txtSubController').val(action);
+
+             generateURL();
+         });
+
+         // On textbox change → generate URL
+         $('#txtSubMenu').on('input', generateURL);
+
+         function generateURL() {
+             let controller = $('#txtSubController').val();
+              let action =  $('#ddlSubMenu').find(':selected').data('action');
+
+             if (controller && action) {
+                 $('#txtGeneratedURL').val(baseUrl + controller + '/' + action);
+             } else {
+                 $('#txtGeneratedURL').val('');
+             }
+         }
+
+         $('#btnSave').click(function (e) {
+        // Prevent form submission until validated
+
+        let controllerName = $('#ddlMainMenu').val();
+        let mainMenuName = $('#txtMainMenu').val().trim();
+        let subMenuId = $('#ddlSubMenu').val();
+        let subMenuName = $('#txtSubMenu').val().trim();
+        let permissionId = $('#ddlPermission').val();
+        let actionName = $('#ddlSubMenu').find(':selected').data('action');
+
+          $('#hdnControlName').val(controllerName);
+    $('#hdnMainMenuName').val(mainMenuName);
+    $('#hdnSubMenuId').val(subMenuId);
+    $('#hdnAction').val(actionName);
+    $('#hdnPermissionId').val(permissionId);
+        $('#hdnactionName').val(subMenuName);
+
+        // Validate each field
+        if (!controllerName) {
+            alert('Please select a Main Menu.');
+            e.preventDefault();
+            return;
+        }
+        if (!mainMenuName) {
+            alert('Please enter Main Menu Name.');
+            e.preventDefault();
+            return;
+        }
+        if (!subMenuId) {
+            alert('Please select a Sub Menu.');
+            e.preventDefault();
+            return;
+        }
+         if (!subMenuName) {
+            alert('Please enter a Sub Menu Name.');
+            e.preventDefault();
+            return;
+        }
+        if (!actionName) {
+            alert('Please enter Action Name.');
+            e.preventDefault();
+            return;
+        }
+        if (!permissionId) {
+            alert('Please select a Permission.');
+            e.preventDefault();
+            return;
+        }
+
+        // If all valid, submit the form
+        $('#SideBarPermission').submit();
+    });
+      
+
+       $(function() {
+           setTimeout(function() {
+               $('.TEXTMESAGE').fadeOut('fast');
+           }, 2000); // <-- time in milliseconds
+       });
+     });
+</script>

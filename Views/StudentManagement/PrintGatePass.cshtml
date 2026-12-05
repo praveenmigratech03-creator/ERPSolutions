@@ -1,0 +1,105 @@
+﻿@model StudentGatePass
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Gate Pass</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            font-size: 14px;
+        }
+
+        table td {
+            padding: 6px;
+        }
+
+        @@media print {
+            body * {
+                visibility: hidden;
+            }
+
+            #printArea, #printArea * {
+                visibility: visible;
+            }
+
+            #printArea {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body onload="window.print()">
+
+    <div id="printArea">
+
+        <h2 style="text-align:center;">STUDENT GATE PASS</h2>
+
+        <table>
+            <tr>
+                <td><strong>Gate Pass No</strong></td>
+                <td>@Model.GatePassNumber</td>
+            </tr>
+            <tr>
+                <td><strong>Student</strong></td>
+                <td>
+                    @if (Model.IssueMode == "Single")
+                    {
+                        @Model.StudentName
+                    }
+                    else if (Model.IssueMode == "Bulk")
+                    {
+                        <ul style="margin:0; padding-left:18px;">
+                            @foreach (var stu in Model.BulkStudents)
+                            {
+                                <li>
+                                    @stu.StudentName
+                                </li>
+                            }
+                        </ul>
+                    }
+                </td>
+            </tr>
+
+            <tr>
+                <td><strong>Class</strong></td>
+                <td>
+                    @if (Model.IssueMode == "Single")
+                    {
+                        @Model.SearchStudentClassName
+                    }
+                    else if (Model.IssueMode == "Bulk")
+                    {
+                        @Model.StudentClassName
+                    }
+                    
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Who Came</strong></td>
+                <td>
+                    @if (Model.IssueMode == "Single")
+                    {
+                        @Model.WhoCame
+                    }
+                    else if (Model.IssueMode == "Bulk")
+                    {
+                        @Model.WhoCameForBulk
+                    }
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Date</strong></td>
+                <td>@DateTime.Now.ToString("dd-MM-yyyy")</td>
+            </tr>
+        </table>
+
+    </div>
+
+</body>
+</html>

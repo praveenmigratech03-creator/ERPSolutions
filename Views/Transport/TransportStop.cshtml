@@ -1,0 +1,132 @@
+﻿@using System.Data
+@model ERPSolutions.Models.TransportStop;
+@{
+    ViewBag.Title = "Transport Stop";
+}
+
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong>
+        Something Went Wrong please try again.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong>
+        @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+    <strong id="ptag"> </strong>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Transport Stop</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+    <div class="widget-body  panel-body">
+        <form asp-controller="Transport" asp-action="TransportStop" method="post">
+            <label class="form-label">Route Name : @Model.RouteName</label>
+            <div class="card">
+                <h5 class="card-header">Transport Stop Details</h5>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <input type="hidden" asp-for="@Model.StopId" id="StopId" value="-1" />
+                            <input type="hidden" asp-for="@Model.RouteId" id="RouteId" />
+                            <label class="form-label" for="StopName">Stop Name</label>
+                            <input asp-for="@Model.StopName" id="StopName" class="form-control" placeholder="Enter Vehicle Name" required />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label" for="PickupTime">Pickup Time</label>
+                            <input asp-for="@Model.PickupTime" id="PickupTime" class="form-control" type="time" onchange="TimeChange()" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="DropTime">Drop Time</label>
+                            <input asp-for="@Model.DropTime" id="DropTime" class="form-control" type="time" onchange="TimeChange()" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <br />
+            <footer>
+                <div class="row">
+
+                    <div class="col-sm-12">
+                        <center>
+
+                            <button class="btn btn-primary" id="btnSave" type="submit" value="Save" name="FormCommand">
+                                <i class="fa fa-save"></i>
+                                Save
+                            </button>
+                            <button class="btn btn-default float-right" type="reset" value="reset">
+                                Clear
+                            </button>
+                        </center>
+                    </div>
+
+
+                </div>
+            </footer>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Transport Stop Details</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-default" data-toggle="panel-expand"><i class="fa fa-expand"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload"><i class="fa fa-redo"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+    <div class="panel-body">
+
+        <br />
+        <div class="table-responsive">
+            <table class="table table-hover" id=TransportStopDetails>
+                <thead>
+                    <tr>
+                        <th>Action</th>
+                        <th>Stop Name</th>
+                        <th>GOB Address</th>
+                    </tr>
+                </thead>
+                <tbody id="tbData"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="~/js/Scripts/Transport.js"></script>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        Pace.stop();
+        ListTransportStopData($("#RouteId").val());
+        $(function () {
+            setTimeout(function () {
+                $('.TEXTMESAGE').fadeOut('fast');
+            }, 5000); // <-- time in milliseconds
+
+        });
+    })
+
+</script>

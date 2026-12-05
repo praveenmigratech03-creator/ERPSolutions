@@ -1,0 +1,149 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Dashboard</title>
+
+    <!-- Fonts & CSS -->
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet" />
+    <link href="~/css/vendor.min.css" rel="stylesheet" />
+    <link href="~/css/default/app.min.css" rel="stylesheet" />
+    <link href="~/plugins/datatables.net-bs5/css/dataTables.bootstrap5.css" rel="stylesheet" />
+    <link href="~/css/default/student.css" rel="stylesheet" />
+
+</head>
+<body>
+    <div class="dashboard">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <img src="@ViewBag.LogoPath" class="school-logo" alt="School Logo">
+            <div class="logo">@ViewBag.SchoolName</div>
+            <nav class="menu">
+                <a class="active" id="mainCall" href="#">Dashboard</a>
+                <a href="#">Staff</a>
+                <a id="FeesDivCall" href="#">Fees</a>
+                <a href="#">Classes</a>
+                <a href="#">Exam</a>
+                <a href="#">Reports</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+
+
+
+            <div class="topbar">
+                <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/", new { area = "" })" method="post">
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+            <div id="MainDiv">
+                <!-- Bottom Panels -->
+                <section class="bottom">
+                    <div class="panel">
+                        <h3>Calendar</h3>
+                        <p>Simple calendar placeholder</p>
+                    </div>
+                    <div class="panel">
+                        <h3>Notice Board</h3>
+                        <div id="NoticeList">
+                            <p>Click on Notice menu to load data</p>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <h3>Homework</h3>
+                        <div id="homeworkList">
+                            <p>Click on Homework menu to load data</p>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <h3>Exams</h3>
+                        <div class="exam-container">
+                            <div class="exam-section">
+                                <h5>Upcoming Exams</h5>
+                                <div id="upcomingExams" class="exam-list"></div>
+                            </div>
+                            <div class="exam-section">
+                                <h5>Completed Exams</h5>
+                                <div id="completedExams" class="exam-list"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            <div id="FeesDiv" style="display:none">
+
+                <h2>Fee Dashboard</h2>
+                <div id="FeeListDiv"></div>
+                <div>
+                    <button class="btn btn-secondary" onclick="StartPayment()" id="backToDashboard">Pay Now</button>
+                </div>
+            </div>
+            <div class="modal fade" id="homeworkModal" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Homework Details</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div id="modalContent"></div>
+
+                            <hr>
+                            <div id="submissionSection">
+                                <label><strong>Write Description</strong></label>
+                                <textarea id="studentText" class="form-control mb-3" rows="3"></textarea>
+
+                                <label><strong>Upload Files</strong></label>
+                                <input type="file" id="studentFiles" class="form-control mb-3" multiple>
+
+                                <button class="btn btn-primary" id="submitHomework">Submit</button>
+                                </<div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+        </main>
+
+    </div>
+    <div class="modal fade" id="noticeModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Notice Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="noticeModalContent"></div>
+
+                    <hr>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/vendor.min.js"></script>
+    <script src="~/js/app.min.js"></script>
+    <script src="~/js/Scripts/SetUp.js"></script>
+    <script src="~/plugins/datatables.net/js/jquery.dataTables.min.js"></script>
+    <script src="~/plugins/datatables.net-bs5/js/dataTables.bootstrap5.js"></script>
+    <script src="~/plugins/parsleyjs/dist/parsley.min.js"></script>
+    <script src="~/js/Scripts/loader.js"></script>
+    <script src="~/js/Scripts/student.js"></script>
+
+</body>
+</html>

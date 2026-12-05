@@ -1,0 +1,288 @@
+﻿{
+  "sidebarMenu": [
+    {
+      "icon": "fa fa-university",
+      "text": "School Setup",
+      "children": [
+        {
+          "text": "Academic Session Master",
+          "controller": "SetUp",
+          "action": "AcademicSessionMaster",
+          "Permission":  "AcademicSessionMaster"
+        },
+        {
+          "text": "Board Master",
+          "controller": "SetUp",
+          "action": "BoardMaster",
+          "Permission": "AcademicSessionMaster"
+        },
+        {
+          "text": "Class Master",
+          "controller": "SetUp",
+          "action": "ClassMaster",
+          "Permission": "AcademicSessionMaster"
+        },
+        {
+          "text": "Section Master",
+          "controller": "SetUp",
+          "action": "SectionMaster",
+          "Permission": "AcademicSessionMaster"
+        },
+        {
+          "text": "Admission Category",
+          "controller": "SetUp",
+          "action": "admissionCategory",
+          "Permission": "AcademicSessionMaster"
+        },
+        {
+          "text": "School Master",
+          "controller": "SetUp",
+          "action": "SchoolMaster",
+          "Permission": "AcademicSessionMaster"
+        },
+        {
+          "text": "Stream Master",
+          "controller": "SetUp",
+          "action": "StreamMaster",
+          "Permission": "AcademicSessionMaster"
+        }
+      ]
+    },
+    {
+      "icon": "fa fa-folder",
+      "text": "Common Masters",
+      "children": [
+        {
+          "text": "Department Master",
+          "controller": "Common",
+          "action": "Department"
+        },
+        {
+          "text": "Designation Master",
+          "controller": "Common",
+          "action": "Designation"
+        },
+        {
+          "text": "Income Group Master",
+          "controller": "Common",
+          "action": "IncomeGroup"
+        },
+        {
+          "text": "Category Master",
+          "controller": "Common",
+          "action": "Category"
+        },
+        {
+          "text": "SubCategory Master",
+          "controller": "Common",
+          "action": "Subcategory"
+        },
+        {
+          "text": "Profession Master",
+          "controller": "Common",
+          "action": "Profession"
+        },
+        {
+          "text": "Qualification Master",
+          "controller": "Common",
+          "action": "Qualification"
+        },
+        {
+          "text": "Occupation Master",
+          "controller": "Common",
+          "action": "Occupation"
+        },
+        {
+          "text": "Nationality Master",
+          "controller": "Common",
+          "action": "Nationality"
+        },
+        {
+          "text": "Country Master",
+          "controller": "Common",
+          "action": "Country"
+        },
+        {
+          "text": "State Master",
+          "controller": "Common",
+          "action": "State"
+        },
+        {
+          "text": "City Master",
+          "controller": "Common",
+          "action": "City"
+        },
+        {
+          "text": "Reason Master",
+          "controller": "Common",
+          "action": "Reason"
+        },
+        {
+          "text": "Holiday Master",
+          "controller": "Common",
+          "action": "Holiday"
+        },
+        {
+          "text": "Leave Master",
+          "controller": "Common",
+          "action": "LeaveType"
+        },
+        {
+          "text": "Title Master",
+          "controller": "Common",
+          "action": "TitleMaster"
+        },
+        {
+          "text": "Religion Master",
+          "controller": "Common",
+          "action": "ReligionMaster"
+        },
+        {
+          "text": "Relation Master",
+          "controller": "Common",
+          "action": "RelationMaster"
+        },
+        {
+          "text": "Student House Master",
+          "controller": "Common",
+          "action": "HouseMaster"
+        }
+      ]
+    },
+    {
+      "icon": "fa fa-folder",
+      "text": "Student Enquiry",
+      "children": [
+        {
+          "text": "Enquiry Form",
+          "controller": "Enquiry",
+          "action": "Enquiry"
+        },
+        {
+          "text": "Enquiry FollowUp",
+          "controller": "Enquiry",
+          "action": "EnqFollowupFilter"
+        }
+      ]
+    },
+    {
+      "icon": "fa fa-folder",
+      "text": "Student Registration",
+      "children": [
+        {
+          "text": "Registration Form",
+          "controller": "Enquiry",
+          "action": "Registration"
+        },
+        {
+          "text": "Registration FollowUp",
+          "controller": "Enquiry",
+          "action": "RegFollowupFilter"
+        }
+
+      ]
+    },
+
+    {
+      "icon": "fa fa-folder",
+      "text": "Student Management",
+      "children": [
+        {
+          "text": "Student Detail",
+          "controller": "StudentManagement",
+          "action": "StudentDetail"
+        },
+        {
+          "text": "RollNo Allotment",
+          "controller": "StudentManagement",
+          "action": "RollNoAllotment"
+        },
+        {
+          "text": "Section Allotment",
+          "controller": "StudentManagement",
+          "action": "SectionAllotment"
+        },
+        {
+          "text": "Section change",
+          "controller": "StudentManagement",
+          "action": "BulkSectionAllotment"
+        },
+        {
+          "text": "Promotion",
+          "controller": "StudentManagement",
+          "action": "Promotion"
+        },
+        {
+          "text": "Photo Upload",
+          "controller": "StudentManagement",
+          "action": "PhotoUpload"
+        },
+        {
+          "text": "Identity Card Issue",
+          "controller": "StudentManagement",
+          "action": "IdentityCardIssue"
+        },
+        {
+          "text": "TC/Withdrawal Request",
+          "controller": "StudentManagement",
+          "action": "TCWithdrawalRequest"
+        },
+        {
+          "text": "TC Issue",
+          "controller": "StudentManagement",
+          "action": "TcRequest"
+        },
+        {
+          "text": "Reactivate Student",
+          "controller": "StudentManagement",
+          "action": "ReactivateStudent"
+        },
+        {
+          "text": "Offline Sync Status",
+          "icon": "fa fa-cloud-offline",
+          "controller": "OfflineStatus",
+          "action": "Index"
+        }
+      ]
+    },
+    {
+      "icon": "fa fa-folder",
+      "text": "ID Cards",
+      "children": [
+        {
+          "text": "ID Cards Templates",
+          "controller": "IDCard",
+          "action": "IDCardTemplates"
+        },
+        {
+          "text": "Download Student IDCard",
+          "controller": "IDCard",
+          "action": "DownloadIDCard"
+        }
+
+      ]
+    },
+    {
+      "icon": "fa fa-folder",
+      "text": "Transport",
+      "children": [
+        {
+          "text": "Route Master",
+          "controller": "Transport",
+          "action": "Route"
+        },
+        {
+          "text": "Vehicle Master",
+          "controller": "Transport",
+          "action": "Vehicle"
+        },
+        {
+          "text": "Pickup Point Master",
+          "controller": "Transport",
+          "action": "PickupPoint"
+        }
+        
+      ]
+    }
+  ]
+}

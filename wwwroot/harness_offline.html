@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>OfflineSync injection harness</title>
+    <link href="https://localhost:5001/plugins/datatables.net-bs5/css/dataTables.bootstrap5.css" rel="stylesheet" />
+    <script src="https://localhost:5001/lib/jquery/dist/jquery.min.js"></script>
+    <script src="https://localhost:5001/plugins/datatables.net/js/jquery.dataTables.min.js"></script>
+    <script src="https://localhost:5001/plugins/datatables.net-bs5/js/dataTables.bootstrap5.js"></script>
+    <script src="https://localhost:5001/js/Scripts/OfflineSync.js"></script>
+</head>
+<body>
+    <table id="EnquiryData" class="table">
+        <thead>
+            <tr><th>Status</th><th>Student</th><th>Mobile</th><th>Email</th><th>Col5</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>Real</td><td>Server Row</td><td>123</td><td>a@b.c</td><td>x</td></tr>
+        </tbody>
+    </table>
+    <script>
+        window.__results = {};
+        $(function () {
+            // Stub the endpoints the library polls (must run before its init timer fires
+            // - we control everything through the interceptors in the driver script).
+            $('#EnquiryData').DataTable({ paging: true, scrollY: '200px' });
+            window.__results.dtReady = $.fn.DataTable.isDataTable('#EnquiryData');
+
+            OfflineSync.registerRowRenderer('#EnquiryData', function (rec, p) {
+                return {
+                    cells: [
+                        '<span class="badge bg-warning text-dark">Pending Sync</span>',
+                        OfflineSync.escapeHtml([p.Stu_FName, p.Stu_LName].filter(Boolean).join(' ')),
+                        OfflineSync.escapeHtml(p.Stu_MobileNo || ''),
+                        OfflineSync.escapeHtml(p.Stu_Email || '')
+                    ],
+                    info: 'Enquiry saved OFFLINE - test info cell'
+                };
+            });
+
+            window.fetchOverride = fetch;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,445 @@
+﻿<div id="content" class="content">
+    <h1 class="page-header">
+        SMS Send Management
+        <small>School Communication</small>
+    </h1>
+
+    <div class="row">
+
+        <!-- LEFT PANEL -->
+        <div class="col-md-8">
+            <div class="panel panel-inverse">
+                <div class="panel-heading">
+                    <h4 class="panel-title">Send SMS</h4>
+                </div>
+
+                <div class="panel-body">
+
+                    <!-- Recipient Group -->
+                    <div class="form-group mb-3">
+                        <label>Recipient Group</label>
+                        <select id="groupSelect" class="form-control">
+                            @* <option value="">Select</option> *@
+                            <option value="students">Students</option>
+                            <option value="parents">Parents</option>
+                            <option value="teachers">Teachers</option>
+                            <option value="groupwise">Group Wise</option>
+                        </select>
+                    </div>
+
+                    <!-- Admission Type -->
+                    <div class="form-group mb-3" id="admissionBox">
+                        <label>Admission Type</label>
+                        <select id="admissionType" class="multiple-select2 form-select" data-live-search="true" multiple>
+
+                            <option value="Old">Old Student</option>
+                            <option value="New">New Admission</option>
+                        </select>
+                    </div>
+
+                    <!-- Group Wise -->
+                    <div class="form-group mb-3 " id="groupWiseBox">
+                        <label>Groups</label>
+                        <select id="GroupID" class="multiple-select2 form-select" data-live-search="true" multiple>
+                        </select>
+                    </div>
+
+                    <!-- Class -->
+                    <div class="form-group mb-3 " id="classBox">
+                        <label>Class</label>
+                        <select id="ClassID" class="multiple-select2 form-select" data-live-search="true" multiple>
+                        </select>
+                    </div>
+
+                    <!-- Parent -->
+                    <div class="form-group mb-3 " id="parentBox">
+                        <label>Send To</label>
+                        <select id="ParentType" class="multiple-select2 form-select" data-live-search="true" multiple>
+                            <option value="Father">Father</option>
+                            <option value="Mother">Mother</option>
+                            <option value="Guardian">Guardian</option>
+                        </select>
+                    </div>
+
+                    <!-- Send Option -->
+                    <div class="form-group mb-3">
+                        <label>Send Option</label>
+                        <select id="sendOption" class="form-control">
+                            <option value="now">Send Now</option>
+                            <option value="later">Schedule</option>
+                        </select>
+                    </div>
+
+                    <div class="row mb-3 d-none" id="scheduleBox">
+                        <div class="col-md-6"><input type="date" class="form-control"></div>
+                        <div class="col-md-6"><input type="time" class="form-control"></div>
+                    </div>
+
+                    <!-- Message -->
+                    <div class="form-group mb-3">
+                        <label>Message</label>
+                        <textarea id="smsText" class="form-control" rows="4"></textarea>
+                        <small class="text-muted">
+                            Chars: <span id="charCount">0</span> |
+                            SMS: <span id="smsCount">1</span>
+                        </small>
+                    </div>
+
+                    <div class="text-right">
+                        <button class="btn btn-default" id="btnPreview">Preview</button>
+                        <button class="btn btn-danger" id="btnClear">Clear</button>
+                        <button class="btn btn-primary" id="btnSend">Send SMS</button>
+                    </div>
+
+                    <div class="progress mt-3 d-none" id="progressBox">
+                        <div class="progress-bar progress-bar-striped active" style="width:100%">
+                            Sending...
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="col-md-4">
+            <div class="panel panel-info">
+                <div class="panel-body">
+                    <h5>SMS Status</h5>
+                    <p>Balance: <b>12,450</b></p>
+                    <p>Today Sent: <b id="todaySent">0</b></p>
+                </div>
+            </div>
+
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <h5>Templates</h5>
+                    <button class="btn btn-default btn-block template" data-text="Fee pending, please pay.">Fee</button>
+                    <button class="btn btn-default btn-block template" data-text="Your child is absent today.">Absent</button>
+                    <button class="btn btn-default btn-block template" data-text="School closed tomorrow.">Holiday</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="panel panel-inverse">
+        <div class="panel-heading">
+            <h4 class="panel-title">School Details</h4>
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-default" data-toggle="panel-expand"><i class="fa fa-expand"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload"><i class="fa fa-redo"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+            </div>
+
+
+
+        </div>
+        <div class="panel-body">
+
+            <div class="table-responsive">
+                <table class="table table-hover" id=UserRolePermissionDetails>
+                    <thead>
+                        <tr>
+                            <th>Adm No</th>
+                            <th>Name</th>
+                            <th>Mobile</th>
+                            <th>To</th>
+                            <th>Message</th>
+                            <th>Message</th>
+                            <th>DateTime</th>
+                            <th>Status</th>
+
+                        </tr>
+                    </thead>
+                    <tbody id="tbData"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="~/plugins/jquery/dist/jquery.js"></script>
+<link href="~/plugins/select2/dist/css/select2.min.css" rel="stylesheet" />
+<script src="~/plugins/select2/dist/js/select2.min.js"></script>
+
+<script>
+    $(function () {
+
+        if (typeof $.fn.select2 === 'undefined') {
+            $.getScript('/plugins/select2/dist/js/select2.min.js', function () {
+                $("#GroupID").select2({
+                    placeholder: "Select a Group"
+                });
+                $("#admissionType").select2({
+                    placeholder: "Select a Admission Type"
+                });
+                $("#ClassID").select2({
+                    placeholder: "Select a Class"
+                });
+                $("#ParentType").select2({
+                    placeholder: "Select a Parent Type"
+                });
+            });
+        } else {
+            $("#GroupID").select2({
+                    placeholder: "Select a Group"
+            });
+            $("#admissionType").select2({
+                placeholder: "Select a Admission Type"
+            });
+            $("#ClassID").select2({
+                placeholder: "Select a Class"
+            });
+            $("#ParentType").select2({
+                placeholder: "Select a Parent Type"
+            });
+        }
+        LoadDropCheck()
+        GetAllClass();
+        GetAllGroup();
+        // Group logic
+        $('#groupSelect').change(function () {
+
+            $('#groupWiseBox,#classBox,#parentBox').addClass('d-none');
+            $('#admissionBox').hide();
+
+            if (this.value === 'students') {
+                $('#classBox').removeClass('d-none');
+                $('#admissionBox').show();
+                if (typeof $.fn.select2 === 'undefined') {
+            $.getScript('/plugins/select2/dist/js/select2.min.js', function () {
+                $("#GroupID").select2({
+                    placeholder: "Select a Group"
+                });
+                $("#admissionType").select2({
+                    placeholder: "Select a Admission Type"
+                });
+                $("#ClassID").select2({
+                    placeholder: "Select a Class"
+                });
+                $("#ParentType").select2({
+                    placeholder: "Select a Parent Type"
+                });
+            });
+        } else {
+            $("#GroupID").select2({
+                    placeholder: "Select a Group"
+            });
+            $("#admissionType").select2({
+                placeholder: "Select a Admission Type"
+            });
+            $("#ClassID").select2({
+                placeholder: "Select a Class"
+            });
+            $("#ParentType").select2({
+                placeholder: "Select a Parent Type"
+            });
+        }
+            }
+
+            if (this.value === 'parents') {
+                $('#parentBox').removeClass('d-none');
+                $('#admissionBox').show();
+                if (typeof $.fn.select2 === 'undefined') {
+            $.getScript('/plugins/select2/dist/js/select2.min.js', function () {
+                $("#GroupID").select2({
+                    placeholder: "Select a Group"
+                });
+                $("#admissionType").select2({
+                    placeholder: "Select a Admission Type"
+                });
+                $("#ClassID").select2({
+                    placeholder: "Select a Class"
+                });
+                $("#ParentType").select2({
+                    placeholder: "Select a Parent Type"
+                });
+            });
+        } else {
+            $("#GroupID").select2({
+                    placeholder: "Select a Group"
+            });
+            $("#admissionType").select2({
+                placeholder: "Select a Admission Type"
+            });
+            $("#ClassID").select2({
+                placeholder: "Select a Class"
+            });
+            $("#ParentType").select2({
+                placeholder: "Select a Parent Type"
+            });
+        }
+            }
+
+            if (this.value === 'groupwise') {
+                $('#groupWiseBox').removeClass('d-none');
+                if (typeof $.fn.select2 === 'undefined') {
+            $.getScript('/plugins/select2/dist/js/select2.min.js', function () {
+                $("#GroupID").select2({
+                    placeholder: "Select a Group"
+                });
+                $("#admissionType").select2({
+                    placeholder: "Select a Admission Type"
+                });
+                $("#ClassID").select2({
+                    placeholder: "Select a Class"
+                });
+                $("#ParentType").select2({
+                    placeholder: "Select a Parent Type"
+                });
+            });
+        } else {
+            $("#GroupID").select2({
+                    placeholder: "Select a Group"
+            });
+            $("#admissionType").select2({
+                placeholder: "Select a Admission Type"
+            });
+            $("#ClassID").select2({
+                placeholder: "Select a Class"
+            });
+            $("#ParentType").select2({
+                placeholder: "Select a Parent Type"
+            });
+        }
+            }
+        });
+        function LoadDropCheck()
+        {
+            $('#groupWiseBox,#classBox,#parentBox').addClass('d-none');
+            $('#admissionBox').hide();
+
+            if ($('#groupSelect').val() === 'students') {
+                $('#classBox').removeClass('d-none');
+                $('#admissionBox').show();
+            }
+
+            if ($('#groupSelect').val() === 'parents') {
+                $('#parentBox').removeClass('d-none');
+                $('#admissionBox').show();
+            }
+
+            if ($('#groupSelect').val() === 'groupwise') {
+                $('#groupWiseBox').removeClass('d-none');
+            }
+        }
+
+        // Select all
+        $('#classAll').change(function () {
+            $('.cls').prop('checked', this.checked);
+        });
+
+        $('#gwAll').change(function () {
+            $('.gw').prop('checked', this.checked);
+        });
+
+        // Schedule
+        $('#sendOption').change(function () {
+            $('#scheduleBox').toggleClass('d-none', this.value !== 'later');
+        });
+
+        // Message counter
+        $('#smsText').on('input', function () {
+            let len = $(this).val().length;
+            $('#charCount').text(len);
+            $('#smsCount').text(Math.max(1, Math.ceil(len / 160)));
+        });
+
+        // Templates
+        $('.template').click(function () {
+            $('#smsText').val($(this).data('text')).trigger('input');
+        });
+
+        // Preview
+        $('#btnPreview').click(function () {
+            alert($('#smsText').val());
+        });
+
+        // Clear
+        $('#btnClear').click(function () {
+            $('#smsText').val('').trigger('input');
+        });
+        function GetAllClass()
+        {
+            $.ajax({
+                type: "GET",
+                url: "/Communication/GetAllClass",
+                success: function (data) {
+                    var s = '';
+                    for (var i = 0; i < data.length; i++) {
+                        s += '<option value="' + data[i].classID + '">' + data[i].className + '</option>';
+                    }
+                    $("#ClassID").html("");
+                    $("#ClassID").append(s)
+
+                },
+                error: function (e) {
+                    console.log(' fail');
+                }
+            });
+        }
+        function GetAllGroup()
+        {
+            $.ajax({
+                type: "GET",
+                url: "/Communication/GetAllGroup",
+                success: function (data) {
+                    var s = '';
+                    for (var i = 0; i < data.length; i++) {
+                        s += '<option value="' + data[i].groupID + '">' + data[i].gRoupName + '</option>';
+                    }
+                    $("#GroupID").html("");
+                    $("#GroupID").append(s)
+
+                },
+                error: function (e) {
+                    console.log(' fail');
+                }
+            });
+        }
+        // Send
+        $('#btnSend').click(function () {
+
+            let payload = {
+                ClassIds: $('#ClassID').val().join(','),
+                GroupIds: $('#GroupID').val().join(','),
+                ParentType: $('#ParentType').val().join(','),
+                Message: $('#smsText').val()
+            };
+
+            if (!payload.Message) {
+                alert('Enter message');
+                return;
+            }
+
+            $('#progressBox').removeClass('d-none');
+
+            // setTimeout(function () {
+            //     $('#progressBox').addClass('d-none');
+            //     $('#todaySent').text(parseInt($('#todaySent').text()) + 5);
+            //     alert('SMS Sent (Demo)');
+            // }, 1500);
+
+            // 🔴 CALL YOUR REAL SMS API HERE
+            // $.post('/SMS/Send', payload);
+            $.ajax({
+                url: '/Communication/SendSMS',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(payload),
+                success: function (res) {
+                    if (res.success) {
+                        alert(res.message);
+                        backToList();
+                        loadTable();
+                    } else {
+                        alert(res.message);
+                    }
+                }
+            });
+        });
+
+    });
+</script>

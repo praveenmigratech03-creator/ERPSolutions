@@ -1,0 +1,633 @@
+@{
+    ViewBag.Title = "Dues Fees Collection";
+    var sessions = ViewBag.SessionList as List<ERPSolutions.Models.SessionMaster> ?? new List<ERPSolutions.Models.SessionMaster>();
+    var currentSessionId = (int)ViewBag.CurrentSessionId;
+}
+
+<div class="container-fluid p-4">
+
+    <!-- Header -->
+    <div class="mb-4">
+        <h3 class="fw-bold text-primary mb-1"><i class="fa fa-inr"></i> Dues Fees Collection</h3>
+        <div class="text-muted">View and collect outstanding fees from students (April → March)</div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center"
+                         style="width:48px;height:48px;background:#e7e9fb;color:#4b4fd6;">
+                        <i class="fa fa-users fa-lg"></i>
+                    </div>
+                    <div>
+                        <div class="fs-4 fw-bold" id="dfStudentsWithDues">0</div>
+                        <div class="text-muted small text-uppercase">Students with Dues</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center"
+                         style="width:48px;height:48px;background:#fdf1d8;color:#c98a12;">
+                        <i class="fa fa-inr fa-lg"></i>
+                    </div>
+                    <div>
+                        <div class="fs-4 fw-bold" id="dfTotalOutstanding">₹0</div>
+                        <div class="text-muted small text-uppercase">Total Outstanding</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center"
+                         style="width:48px;height:48px;background:#fbe3ea;color:#c9366f;">
+                        <i class="fa fa-list-ol fa-lg"></i>
+                    </div>
+                    <div>
+                        <div class="fs-4 fw-bold" id="dfTotalClasses">0</div>
+                        <div class="text-muted small text-uppercase">Total Classes</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center"
+                         style="width:48px;height:48px;background:#d4edda;color:#155724;">
+                        <i class="fa fa-check-circle fa-lg"></i>
+                    </div>
+                    <div>
+                        <div class="fs-4 fw-bold" id="dfTotalCollected">₹0</div>
+                        <div class="text-muted small text-uppercase">Total Collected</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Students -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="fw-bold mb-3"><i class="fa fa-filter"></i> Filter Students</div>
+            <div class="row g-2 align-items-center">
+            <input type="hidden" id="ddlDfSession" value="@currentSessionId" />
+                <div class="col-md-2">
+                    <label class="form-label">Class</label>
+                    <select class="form-select" id="ddlDfClass">
+                        <option value="">All Classes</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Section</label>
+                    <select class="form-select" id="ddlDfSection" disabled>
+                        <option value="">Select Class First</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Student Status</label>
+                    <select class="form-select" id="ddlDfStudentStatus">
+                        <option value="1" selected>Active Students</option>
+                        <option value="0">Inactive Students</option>
+                        <option value="-1">All Students</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Refresh</label>
+                    <button type="button" class="btn btn-primary w-100" id="btnDfRefresh">
+                        <i class="fa fa-refresh"></i> Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sequential Payment Warning -->
+    <div class="alert alert-info d-flex align-items-center gap-2 mb-4" id="dfSeqWarning">
+        <i class="fa fa-info-circle"></i>
+        <span>Sequential Payment: Months must be paid in order (Apr → May → Jun...). You can only collect fees for the next payable month.</span>
+    </div>
+
+    <!-- Dues Report -->
+    <div class="card shadow-sm">
+        <div class="card-header text-white fw-bold" style="background:#20252a;">
+            <i class="fa fa-file-text"></i> Dues Report (April → March)
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle mb-0" id="tblDuesFees">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Admission No.</th>
+                            <th class="text-start ps-3">Name</th>
+                            <th>Class</th>
+                            <th>Section</th>
+                            <th style="min-width:260px;">Months Due</th>
+                            <th>Total Balance</th>
+                            <th style="width:140px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbDuesFeesBody">
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-3">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     COLLECT MODAL — sequential months, fee-type breakdown
+     ===================================================== -->
+<div class="modal fade" id="dfCollectModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="dfCollectTitle">Collect Dues</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body" style="max-height:55vh; overflow-y:auto;">
+                <!-- Student Info -->
+                <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom" id="dfCollectStudentInfo">
+                    <div>
+                        <div class="fw-bold" id="dfCollectStudentName">-</div>
+                        <div class="text-muted small"><span id="dfCollectAdmissionNo">-</span> | <span id="dfCollectClassSection">-</span></div>
+                    </div>
+                    <span class="badge bg-info" id="dfCollectRTEBadge" style="display:none;">🎓 RTE Student</span>
+                </div>
+
+                <!-- Month chips (selectable, sequential) -->
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="fw-bold small text-muted">SELECT MONTHS TO COLLECT (pay in order):</div>
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="btnDfSelectAllMonths"><i class="fa fa-check-double"></i> Select All Dues</button>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2" id="dfCollectMonthChips"></div>
+                </div>
+
+                <!-- Fee-type breakdown per selected month -->
+                <div id="dfCollectMonthsBody"></div>
+
+                <div class="bg-warning bg-opacity-25 rounded p-2 px-3 d-flex justify-content-between align-items-center mb-3 mt-3">
+                    <strong>Total Balance (Selected Months)</strong>
+                    <strong id="dfCollectBalanceTotal">₹0</strong>
+                </div>
+
+                <!-- Add Discount -->
+                <div id="dfDiscountCollapsed" class="mb-3">
+                    <button type="button" class="btn btn-outline-success w-100" id="btnDfAddDiscount">
+                        <i class="fa fa-inr"></i> Add Discount
+                    </button>
+                </div>
+                <div id="dfDiscountExpanded" class="d-none border border-success rounded p-3 mb-3">
+                    <label class="form-label text-success fw-bold">Discount Amount (₹)</label>
+                    <div class="d-flex gap-2">
+                        <input type="number" min="0" id="dfDiscountAmount" class="form-control" value="0" />
+                        <button type="button" class="btn btn-success btn-sm" id="btnDfDiscountSave">Save</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="btnDfDiscountCancel">Cancel</button>
+                    </div>
+                </div>
+
+                <div class="bg-light rounded p-2 px-3 d-flex justify-content-between align-items-center mb-3">
+                    <strong>Total to Collect</strong>
+                    <strong class="text-primary fs-5" id="dfCollectTotalToCollect">₹0</strong>
+                </div>
+
+                <div class="row g-3 mb-2">
+                    <div class="col-md-6">
+                        <label class="form-label">Payment Method</label>
+                        <select id="dfPaymentMethod" class="form-select">
+                            <option value="Cash">Cash</option>
+                            <option value="Cheque">Cheque</option>
+                            <option value="NEFT">NEFT / Online</option>
+                            <option value="UPI">UPI</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Remarks (optional)</label>
+                        <input type="text" id="dfRemarks" class="form-control" placeholder="e.g. Paid in cash" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" id="btnDfConfirmCollect">
+                    <i class="fa fa-check"></i> Confirm & Collect <span id="dfConfirmAmount">₹0</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script src="~/js/Scripts/FeesManagement.js"></script>
+    <script src="~/js/Scripts/Common.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Set session from topbar cookie (hidden field)
+            var cookieSessionId = getCookie('SelectedSessionId');
+            if (cookieSessionId) {
+                $('#ddlDfSession').val(cookieSessionId);
+            }
+            loadDfClasses();
+            loadDuesFeesList();
+
+            // Class change → load sections → reload list
+            $('#ddlDfClass').on('change', function () {
+                loadDfSections();
+                loadDuesFeesList();
+            });
+
+            // Section change → reload list
+            $('#ddlDfSection').on('change', function () {
+                loadDuesFeesList();
+            });
+
+            $('#btnDfRefresh').on('click', function () {
+                loadDuesFeesList();
+            });
+
+            // Student Status change → reload list
+            $('#ddlDfStudentStatus').on('change', function () {
+                loadDuesFeesList();
+            });
+        });
+
+        // ---------------------------------------------------------
+        // Class dropdown (dynamic from DB)
+        // ---------------------------------------------------------
+        function loadDfClasses() {
+            $.ajax({
+                type: 'GET',
+                url: '/CommonBinder/loadSchoolWiseClassData',
+                dataType: 'json',
+                success: function (data) {
+                    var parsed = typeof data === 'string' ? JSON.parse(data) : data;
+                    var s = '<option value="">All Classes</option>';
+                    for (var i = 0; i < parsed.length; i++) {
+                        s += '<option value="' + parsed[i].classId + '">' + parsed[i].ClassName + '</option>';
+                    }
+                    $('#ddlDfClass').html(s);
+                }
+            });
+        }
+
+        // ---------------------------------------------------------
+        // Section dropdown (dependent on class)
+        // ---------------------------------------------------------
+        function loadDfSections() {
+            var classId = $('#ddlDfClass').val();
+            var sessionId = $('#ddlDfSession').val() || 0;
+            if (!classId) {
+                $('#ddlDfSection').html('<option value="">Select Class First</option>').prop('disabled', true);
+                return;
+            }
+            $.ajax({
+                type: 'GET',
+                url: '/CommonBinder/loadClassWiseSection',
+                data: { classId: classId, sessionID: sessionId },
+                dataType: 'json',
+                success: function (data) {
+                    var parsed = typeof data === 'string' ? JSON.parse(data) : data;
+                    var s = '<option value="">All Sections</option>';
+                    if (parsed && parsed.length) {
+                        for (var i = 0; i < parsed.length; i++) {
+                            s += '<option value="' + parsed[i].SectionID + '">' + parsed[i].SectionName + '</option>';
+                        }
+                    }
+                    $('#ddlDfSection').html(s).prop('disabled', false);
+                }
+            });
+        }
+
+        // ---------------------------------------------------------
+        // Load Dues Fees List from backend
+        // ---------------------------------------------------------
+        var dfAllStudents = [];
+
+        function loadDuesFeesList() {
+            var sessionId = $('#ddlDfSession').val() || 0;
+            var classId = $('#ddlDfClass').val() || '';
+            var sectionId = $('#ddlDfSection').val() || '';
+            var stuStatusEl = document.getElementById('ddlDfStudentStatus');
+            var studentStatus = 1;
+            if (stuStatusEl) {
+                var parsedStatus = parseInt(stuStatusEl.value, 10);
+                if (!isNaN(parsedStatus)) studentStatus = parsedStatus; // 0 (Inactive) must not fall back to 1
+            }
+
+            var tbody = $('#tbDuesFeesBody');
+            tbody.html('<tr><td colspan="7" class="text-center text-muted py-3"><i class="fa fa-spinner fa-spin"></i> Loading...</td></tr>');
+
+            $.ajax({
+                type: 'GET',
+                url: '/FeesManagement/GetDuesFeesList',
+                data: { sessionId: sessionId, classId: classId, sectionId: sectionId, studentStatus: studentStatus },
+                dataType: 'json',
+                success: function (resp) {
+                    if (!resp.success) {
+                        tbody.html('<tr><td colspan="7" class="text-center text-danger">' + (resp.message || 'Error loading data') + '</td></tr>');
+                        return;
+                    }
+
+                    var d = resp.data;
+                    dfAllStudents = d.students || [];
+
+                    // Update stat cards
+                    $('#dfStudentsWithDues').text(d.totalStudents || 0);
+                    $('#dfTotalOutstanding').text('₹' + (d.totalDues || 0).toLocaleString('en-IN'));
+                    $('#dfTotalClasses').text(d.totalClasses || 0);
+
+                    renderDfTable(dfAllStudents);
+                },
+                error: function () {
+                    tbody.html('<tr><td colspan="7" class="text-center text-danger">Failed to load dues data</td></tr>');
+                }
+            });
+        }
+
+        // ---------------------------------------------------------
+        // Render the Dues Report table
+        // ---------------------------------------------------------
+        function renderDfTable(students) {
+            var $tbody = $('#tbDuesFeesBody');
+            $tbody.empty();
+
+            if (!students || students.length === 0) {
+                $tbody.append('<tr><td colspan="7" class="text-center text-muted py-4">' +
+                    '<i class="fa fa-check-circle text-success fa-2x mb-2"></i><br>No students with dues found. All fees are up to date!</td></tr>');
+                return;
+            }
+
+            $.each(students, function (idx, s) {
+                // Build month chips (clickable to expand)
+                var unpaidMonths = s.months.filter(function (m) { return m.balance > 0; });
+                var firstPayable = s.months.find(function (m) { return m.isPayable; });
+
+                var monthChipsHtml = '';
+                // Only show months that have dues (balance > 0) — skip fully paid months
+                $.each(unpaidMonths, function (i, m) {
+                    var chipClass = 'bg-warning text-dark'; // Payable / unpaid
+                    var icon = '₹';
+                    if (m.isLocked) {
+                        chipClass = 'bg-secondary'; // Locked
+                        icon = '🔒';
+                    } else if (m.status === 'Partial') {
+                        chipClass = 'bg-info';
+                        icon = '½';
+                    }
+                    monthChipsHtml += '<span class="badge ' + chipClass + ' me-1" title="' + m.monthName + ': ₹' + m.balance + ' due">' +
+                        icon + ' ' + m.monthName + ' ₹' + m.balance.toLocaleString('en-IN') + '</span>';
+                });
+
+                // Total due for this student
+                var totalDue = 0;
+                $.each(unpaidMonths, function (i, m) { totalDue += m.balance; });
+
+                var isActiveStu = s.isActive === true || String(s.isActive) === 'True' || Number(s.isActive) === 1;
+
+                var tr =
+                    '<tr data-student-idx="' + idx + '">' +
+                    '<td><span class="badge bg-light text-dark border">' + (s.admissionNo || '') + '</span></td>' +
+                    '<td class="text-start ps-3 text-capitalize">' + (s.studentName || '') +
+                    (s.isRTE ? ' <span class="badge bg-info">RTE</span>' : '') +
+                    (!isActiveStu ? ' <span class="badge bg-danger">Inactive</span>' : '') + '</td>' +
+                    '<td>' + (s.className || '') + '</td>' +
+                    '<td>' + (s.sectionName || '') + '</td>' +
+                    '<td>' + monthChipsHtml + '</td>' +
+                    '<td><span class="badge bg-danger text-white fs-6">₹' + totalDue.toLocaleString('en-IN') + '</span></td>' +
+                    '<td>';
+
+                if (unpaidMonths.length > 0 && isActiveStu) {
+                    tr += '<button type="button" class="btn btn-success btn-sm rounded-pill dfCollectBtn" data-student-idx="' + idx + '" title="Collect dues">' +
+                        '<i class="fa fa-inr"></i> Collect</button>';
+                } else if (unpaidMonths.length > 0 && !isActiveStu) {
+                    tr += '<span class="badge bg-secondary" title="Re-activate the student from Student Details to collect dues">Inactive - no collect</span>';
+                } else {
+                    tr += '<span class="badge bg-secondary">All Paid</span>';
+                }
+
+                tr += '</td></tr>';
+                $tbody.append(tr);
+            });
+        }
+
+        // ---------------------------------------------------------
+        // Collect button → open modal with sequential month selection
+        // ---------------------------------------------------------
+        var dfCurrentStudent = null;
+        var dfSelectedMonths = [];
+        var dfDiscountAmount = 0;
+
+        // Collect — opens modal with only the first payable month selected
+        $(document).on('click', '.dfCollectBtn', function () {
+            var idx = $(this).data('student-idx');
+            dfCurrentStudent = dfAllStudents[idx];
+            dfSelectedMonths = [];
+            dfDiscountAmount = 0;
+
+            if (!dfCurrentStudent) return;
+
+            // Auto-select the first payable month only
+            var firstPayable = dfCurrentStudent.months.find(function (m) { return m.isPayable; });
+            if (firstPayable) {
+                dfSelectedMonths = [firstPayable.monthNo];
+            }
+
+            renderCollectModal();
+            var modal = new bootstrap.Modal(document.getElementById('dfCollectModal'));
+            modal.show();
+        });
+
+        function renderCollectModal() {
+            var s = dfCurrentStudent;
+            if (!s) return;
+
+            $('#dfCollectStudentName').text(s.studentName);
+            $('#dfCollectAdmissionNo').text(s.admissionNo);
+            $('#dfCollectClassSection').text(s.className + ' - ' + s.sectionName);
+
+            if (s.isRTE) {
+                $('#dfCollectRTEBadge').show();
+            } else {
+                $('#dfCollectRTEBadge').hide();
+            }
+
+            $('#dfDiscountExpanded').addClass('d-none');
+            $('#dfDiscountCollapsed').removeClass('d-none');
+            $('#dfDiscountAmount').val(0);
+            dfDiscountAmount = 0;
+
+            // Render month chips
+            var chipsHtml = '';
+            $.each(s.months, function (i, m) {
+                var isSelected = dfSelectedMonths.indexOf(m.monthNo) !== -1;
+                var chipClass, clickAttr;
+
+                if (m.isPayable || isSelected) {
+                    chipClass = isSelected ? 'bg-primary text-white' : 'bg-warning text-dark border border-warning';
+                    clickAttr = 'onclick="toggleDfMonth(' + m.monthNo + ')" style="cursor:pointer;"';
+                } else if (m.isLocked) {
+                    chipClass = 'bg-secondary text-light';
+                    clickAttr = 'title="Pay previous months first"';
+                } else {
+                    chipClass = 'bg-success text-white';
+                    clickAttr = '';
+                }
+
+                chipsHtml += '<span class="badge ' + chipClass + ' px-3 py-2 fs-6" ' + clickAttr + '>' +
+                    m.monthName + (m.balance > 0 ? ' ₹' + m.balance.toLocaleString('en-IN') : ' ✓') + '</span>';
+            });
+            $('#dfCollectMonthChips').html(chipsHtml);
+
+            renderCollectBreakdown();
+        }
+
+        function toggleDfMonth(monthNo) {
+            var idx = dfSelectedMonths.indexOf(monthNo);
+            if (idx !== -1) {
+                // Deselect — also deselect all months after this one (sequential)
+                dfSelectedMonths = dfSelectedMonths.filter(function (m) { return m <= monthNo && m !== monthNo; });
+            } else {
+                // Select — also select all prior unpaid months (sequential)
+                var month = dfCurrentStudent.months.find(function (m) { return m.monthNo === monthNo; });
+                if (!month || month.isLocked) return;
+
+                // Ensure all prior payable months are selected
+                $.each(dfCurrentStudent.months, function (i, m) {
+                    if (m.monthNo < monthNo && m.balance > 0 && dfSelectedMonths.indexOf(m.monthNo) === -1) {
+                        dfSelectedMonths.push(m.monthNo);
+                    }
+                });
+                if (dfSelectedMonths.indexOf(monthNo) === -1) {
+                    dfSelectedMonths.push(monthNo);
+                }
+            }
+
+            renderCollectModal();
+        }
+
+        function renderCollectBreakdown() {
+            var html = '';
+            var totalBalance = 0;
+
+            $.each(dfCurrentStudent.months, function (i, m) {
+                if (dfSelectedMonths.indexOf(m.monthNo) === -1) return;
+
+                var feeHtml = '';
+                $.each(m.feeTypes, function (j, ft) {
+                    if (ft.balance <= 0) return;
+                    feeHtml += '<div class="d-flex justify-content-between small border-bottom pb-1 mb-1">' +
+                        '<span>' + ft.feeTypeName + '</span>' +
+                        '<span>₹' + ft.balance.toLocaleString('en-IN') + '</span></div>';
+                });
+
+                totalBalance += m.balance;
+
+                html += '<div class="border-top pt-2 mt-2">' +
+                    '<div class="d-flex justify-content-between fw-bold mb-2">' +
+                    '<span>' + m.monthName + ' <span class="badge bg-' + (m.status === 'Partial' ? 'info' : 'danger') + '">' + m.status + '</span></span>' +
+                    '<span>₹' + m.balance.toLocaleString('en-IN') + '</span></div>' +
+                    feeHtml + '</div>';
+            });
+
+            $('#dfCollectMonthsBody').html(html);
+
+            var toCollect = totalBalance - dfDiscountAmount;
+            if (toCollect < 0) toCollect = 0;
+
+            $('#dfCollectBalanceTotal').text('₹' + totalBalance.toLocaleString('en-IN'));
+            $('#dfCollectTotalToCollect').text('₹' + toCollect.toLocaleString('en-IN'));
+            $('#dfConfirmAmount').text('₹' + toCollect.toLocaleString('en-IN'));
+        }
+
+        // Discount
+        $('#btnDfAddDiscount').on('click', function () {
+            $('#dfDiscountCollapsed').addClass('d-none');
+            $('#dfDiscountExpanded').removeClass('d-none');
+        });
+        $('#btnDfDiscountCancel').on('click', function () {
+            $('#dfDiscountExpanded').addClass('d-none');
+            $('#dfDiscountCollapsed').removeClass('d-none');
+            $('#dfDiscountAmount').val(0);
+            dfDiscountAmount = 0;
+        });
+        $('#btnDfDiscountSave').on('click', function () {
+            dfDiscountAmount = parseFloat($('#dfDiscountAmount').val()) || 0;
+            if (dfDiscountAmount < 0) { alert('Discount cannot be negative.'); return; }
+            $('#dfDiscountExpanded').addClass('d-none');
+            $('#dfDiscountCollapsed').removeClass('d-none');
+            renderCollectBreakdown();
+        });
+
+        // ---------------------------------------------------------
+        // Confirm & Collect — calls the same CollectPayment API
+        // ---------------------------------------------------------
+        // Select All Dues — select every unpaid month
+        $('#btnDfSelectAllMonths').on('click', function () {
+            if (!dfCurrentStudent) return;
+            dfSelectedMonths = [];
+            $.each(dfCurrentStudent.months, function (i, m) {
+                if (m.balance > 0) {
+                    dfSelectedMonths.push(m.monthNo);
+                }
+            });
+            renderCollectModal();
+        });
+
+        $('#btnDfConfirmCollect').on('click', function () {
+            if (!dfCurrentStudent || dfSelectedMonths.length === 0) {
+                alert('Please select at least one month to collect.');
+                return;
+            }
+
+            var sessionId = $('#ddlDfSession').val() || 0;
+            var paymentMethod = $('#dfPaymentMethod').val();
+            var remarks = $('#dfRemarks').val();
+
+            var payload = {
+                StudentId: dfCurrentStudent.studentId,
+                SessionId: parseInt(sessionId),
+                MonthNos: dfSelectedMonths,
+                PaymentMethod: paymentMethod,
+                Remarks: remarks
+            };
+
+            $('#btnDfConfirmCollect').prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Processing...');
+
+            $.ajax({
+                type: 'POST',
+                url: '/FeesManagement/CollectFeesCollectionPayment',
+                contentType: 'application/json',
+                data: JSON.stringify(payload),
+                success: function (resp) {
+                    $('#btnDfConfirmCollect').prop('disabled', false).html('<i class="fa fa-check"></i> Confirm & Collect <span id="dfConfirmAmount">₹0</span>');
+                    if (resp.success) {
+                        bootstrap.Modal.getInstance(document.getElementById('dfCollectModal')).hide();
+                        swal('Success!', resp.message || 'Payment collected successfully.', 'success');
+                        loadDuesFeesList(); // refresh
+                    } else {
+                        swal('Error!', resp.message || 'Failed to collect payment.', 'error');
+                    }
+                },
+                error: function () {
+                    $('#btnDfConfirmCollect').prop('disabled', false).html('<i class="fa fa-check"></i> Confirm & Collect <span id="dfConfirmAmount">₹0</span>');
+                    swal('Error!', 'Something went wrong. Please try again.', 'error');
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,527 @@
+﻿@using System.Data
+@model ERPSolutions.Models.wing
+@{
+    ViewBag.Title = "wing";
+}
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong>
+        @TempData["Errormsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong>
+        @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+<div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="deleteWing" style="display:none">
+    <strong>Success!</strong>
+    Record Delete SuccessFully
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+<div class="alert alert-success alert-dismissible fade show TEXTMESAGE" id="sectionseatalloc" style="display:none">
+    <strong>Success!</strong>
+    Record Saved SuccessFully
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+<div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="sectionseatallocExcedd" style="display:none">
+    <strong>Success!</strong>
+    Limit Exceed Please check
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+<div class="alert alert-success alert-dismissible fade show TEXTMESAGE" id="RegistrationFeesUpdate" style="display:none">
+    <strong>Success!</strong>
+    Registration Fees Update SuccessFully
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+<div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="RegistrationFeesUpdateExcedd" style="display:none">
+    <strong>Error!</strong>
+  Registration Fees was not updated
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+<div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="ExistsWing" style="display:none">
+    <strong>Success!</strong>
+    This wing Name  is used in another setup
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+
+<div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+    <strong id="ptag"> </strong>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+
+<div class="panel panel-inverse">
+<div class="panel-heading">
+    <h3 class="panel-title" style="text-align: center;font-size:19px;">@ViewBag.schoolDetails.SchoolName (@ViewBag.schoolDetails.BrnachName)</h3>
+</div>
+</div>
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Wing</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+    <div class="widget-body  panel-body">
+        <form asp-controller="SetUp" asp-action="SaveWing" method="post">
+               <h6 style="color:red">Please enter all mandatory fields</h6>
+            <div class="row">
+
+                <div class="col col-6">
+                    <input type="hidden" value="@ViewBag.schoolDetails" />
+
+                    <input type="hidden" value="@ViewBag.schoolDetails.schoolId" id="SchoolID" />
+                    <input asp-for="@Model.wingId" id="wingId" type="hidden" value="0" />
+
+                    <input asp-for="@Model.schoolId" id="schoolId" type="hidden" value="@ViewBag.schoolDetails.schoolId" />
+                    <label class="form-label" for="Wing">Wing</label><span style="color:red">*</span>
+                    <input asp-for="@Model.WingName" class="form-control" placeholder="Enter Wing Name" required/>
+                    <span asp-validation-for="@Model.WingName" class="text-danger"></span>
+                </div>
+
+                <div class="col col-6">
+                    <label class="form-label" for="Board">Board</label>
+                    <select asp-for="@Model.Board" id="Board" class="form-select" >
+                        <option value="-1">Please Select a Board</option>
+                    </select>
+                    <span asp-validation-for="@Model.Board" class="text-danger"></span>
+                </div>
+
+            </div>
+            <br />
+            <footer>
+                <div class="row">
+
+
+                    <div class="col-sm-12">
+                        <center>
+                            <button class="btn btn-primary" id="btnSave" type="submit" value="Save" name="FormCommand">
+                                <i class="fa fa-save"></i>
+                                Save Wing
+                            </button>
+                            <button class="btn btn-default" id="btnCancel" type="reset" value="Cancel">
+                                Clear
+                            </button>
+                        </center>
+                    </div>
+
+
+                </div>
+            </footer>
+
+        </form>
+    </div>
+</div>
+
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Wing Details</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-default" data-toggle="panel-expand"><i class="fa fa-expand"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload"><i class="fa fa-redo"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+
+
+
+    </div>
+    <div class="panel-body">
+
+        <div class="table-responsive">
+            <table class="table table-hover" id=WingDetails>
+                <thead>
+                    <tr>
+                        <th>Action</th>
+                        <th>Wing </th>
+                        <th>Board</th>
+
+                    </tr>
+                </thead>
+                <tbody id="tbData"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Academic List</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-default" data-toggle="panel-expand"><i class="fa fa-expand"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload"><i class="fa fa-redo"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+
+
+
+    </div>
+    <div class="panel-body">
+
+        <div class="table-responsive">
+            <table class="table table-hover" id=AcademicDetails>
+                <thead>
+                    <tr>
+                        <th>Action</th>
+                        <th>Wing Name </th>
+                        <th>Academic Session</th>
+                        <th>Enquiry Start-End Date</th>
+                        <th>Registration Start-End Date</th>
+                        <th>Admission Start-End Date</th>
+                        <th>Academic Start-End Date</th>
+
+                    </tr>
+                </thead>
+                <tbody id="tbData1"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<br />
+<div class="row">
+    <div class="col-sm-3">
+        <button type="button" class="btn btn-primary" id="addSAllocation"> Add Seat Allocation</button>
+    </div>
+
+    <div class="col-sm-9">
+    </div>
+
+</div>
+<br />
+<div id="form1" style="display:none">
+    <div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Seat Allocation</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+    <div class="widget-body  panel-body">
+        <form asp-controller="SetUp" asp-action="SeatAllocation" method="post" id="formSeatAllocation">
+
+            <div class="row">
+
+                <div class="col col-4">
+                    <input asp-for="@Model.schoolId" id="schoolId" type="hidden" value="@ViewBag.schoolDetails.schoolId" />
+                    <input asp-for="@Model.seatallocationId" id="seatallocationId" type="hidden" value="" />
+                    <label class="form-label" for="Session">Session</label><span style="color:red">*</span>
+                    <select asp-for="@Model.SessionId" id="Session" class="form-select">
+                        <option value="-1">Please Select a Session</option>
+                    </select>
+                </div>
+
+                <div class="col col-4">
+                    <label class="form-label" for="WingName">Wing</label>
+                    <select asp-for="@Model.WingName" id="Wing" class="form-select">
+                        <option value="-1">Please Select a Wing</option>
+                    </select>
+                </div>
+                <div class="col col-4">
+                    <label class="form-label" for="Stream">Stream</label>
+                    <select asp-for="@Model.Stream" id="Stream" class="form-select">
+                        <option value="-1">Please Select a Stream</option>
+                    </select>
+                </div>
+
+            </div>
+            <div class="row">
+
+                <div class="col col-4">
+                    <label class="form-label" for="Class">Class</label><span style="color:red">*</span>
+                    <select asp-for="@Model.Class" id="Aclass" class="form-select">
+                        <option value="-1">Please Select a Class</option>
+                    </select>
+                </div>
+
+                <div class="col col-4">
+                    <label class="form-label" for="Capaity">Capaity</label>
+                    <input asp-for="@Model.capacity" class="form-control" placeholder="Enter seat capacity" />
+
+                </div>
+               @*  <div class="col col-4">
+                     <label class="form-label" for="RegistrationFees">Registration fees</label><span style="color:red">*</span>
+                    <input asp-for="@Model.RegistrationFees" id="RegistrationFees" class="form-control" placeholder="Registration Fees" />
+                </div> *@
+                    <div class="col col-4">
+                        <label class="form-label" for="AdmissionCategory">Admission Category</label><span style="color:red">*</span>
+                        <select asp-for="@Model.AdmissionCategory" id="AdmissionCategory" class="multiple-select2 form-select" multiple>
+                            <option value="-1">Please Select a Admission Category</option>
+                        </select>
+                    </div>
+            </div>
+            <br />
+            <footer>
+                <div class="row">
+
+
+                    <div class="col-sm-12">
+                        <center>
+                            <button class="btn btn-primary" id="btnSeatSave" type="button" value="Save" name="FormCommand">
+                                <i class="fa fa-save"></i>
+                                Save
+                            </button>
+                            <button class="btn btn-default" id="btnCancel" type="reset" value="Cancel">
+                                Clear
+                            </button>
+                        </center>
+                    </div>
+
+
+                </div>
+            </footer>
+
+        </form>
+    </div>
+</div>
+
+</div>
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Seat Allocation</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-default" data-toggle="panel-expand"><i class="fa fa-expand"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload"><i class="fa fa-redo"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+
+
+
+    </div>
+    <div class="panel-body">
+
+        <div class="table-responsive">
+            <table class="table table-hover" id=SeatAllocation>
+                <thead>
+                    <tr>
+                        <th>Action</th>
+                        <th>Session</th>
+                        <th>Wing</th>
+                        <th>Class</th>
+                        <th>Stream</th>
+                        <th>Capacity</th>
+                        <th>Section</th>
+                        <th>Admission Data</th>
+
+                    </tr>
+                </thead>
+                <tbody id="tbData2"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="myModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+
+      <!-- Modal Header -->
+     
+
+      <!-- Modal body -->
+      <div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title"> Section Seat Allocation</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+    <div class="widget-body  panel-body">
+                    <input type="hidden" id="sectionAllocationId" />
+
+            <div class="row">
+              
+                <div class="col col-6">
+                    <label class="form-label" for="Section">Section</label><span style="color:red">*</span>
+                    <select asp-for="@Model.Section" id="Asection" class="form-select">
+                        <option value="-1">Please Select a Section</option>
+                    </select>
+                </div>
+
+                <div class="col col-6">
+                    <label class="form-label" for="Capaity">Capaity</label><span style="color:red">*</span>
+                    <input asp-for="@Model.capacity" id="Sectioncapacity" class="form-control" placeholder="Enter seat capacity" />
+
+                </div>
+
+            </div>
+            
+            <br />
+            <footer>
+                <div class="row">
+
+
+                    <div class="col-sm-12">
+                        <center>
+                            <button class="btn btn-primary" id="sectionSeatallo" type="button" value="Save" onclick="sectionSeatallo()">
+                                <i class="fa fa-save"></i>
+                                Save
+                            </button>
+                            <button class="btn btn-default" id="btnCancel" type="reset" value="Cancel">
+                                Clear
+                            </button>
+                        </center>
+                    </div>
+
+
+                </div>
+
+                        <table class="table table-bordered" id="sectionListTable">
+                            <thead>
+                                <tr>
+                                    <th>Section Name</th>
+                                    <th>Capacity</th>
+                                    <th>Edit</th>
+                                    <th>Delete</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+            </footer>
+    </div>
+</div>
+
+      <!-- Modal footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+
+<div class="modal" id="AddRegistrationModal">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+
+            <!-- Modal Header -->
+            <!-- Modal body -->
+            <div class="panel panel-inverse">
+                <div class="panel-heading">
+                    <h4 class="panel-title"> Registration Fees Allocation</h4>
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+                    </div>
+                </div>
+                <div class="widget-body  panel-body">
+                    <input type="hidden" id="AdmCaterogoryAllocationId" />
+
+                    <div class="row">
+
+                        <div class="col col-6">
+                            <label class="form-label" for="AdmCategory">Admission Category</label><span style="color:red">*</span>
+                            <select asp-for="@Model.AdmissionCategory" id="AdmCategory" class="form-select">
+                                <option value="-1">Please Select a Admission Category</option>
+                            </select>
+                        </div>
+
+                        <div class="col col-6">
+                            <label class="form-label" for="RegFees">Registration Fees</label><span style="color:red">*</span>
+                            <input asp-for="@Model.RegistrationFees" id="RegistrationFees" class="form-control" placeholder="Enter Registration Fees" />
+
+                        </div>
+
+                    </div>
+
+                    <br />
+                    <footer>
+                        <div class="row">
+
+
+                            <div class="col-sm-12">
+                                <center>
+                                    <button class="btn btn-primary" id="AdmCatRegfeeallo" type="button" value="Save" onclick="AdmCatRegfeeallo()">
+                                        <i class="fa fa-save"></i>
+                                        Save
+                                    </button>
+                                    <button class="btn btn-default" id="btnCancel" type="reset" value="Cancel">
+                                        Clear
+                                    </button>
+                                </center>
+                            </div>
+
+
+                        </div>
+
+                        <table class="table table-bordered" id="AdmCatRegListTable">
+                            <thead>
+                                <tr>
+                                    <th>Admission Category</th>
+                                    <th>Registration Fees</th>
+                                    <th>Edit</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </footer>
+                </div>
+            </div>
+
+            <!-- Modal footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<link href="~/plugins/select2/dist/css/select2.min.css" rel="stylesheet" />
+<script src="~/plugins/select2/dist/js/select2.min.js"></script>
+
+<script src="~/js/Scripts/SetUp.js"></script>
+<script src="~/js/Scripts/CommanBinder.js"></script>
+<script src="~/lib/sweetalert/dist/sweetalert.min.js"></script>
+<script src="~/plugins/sweetalert/dist/sweetalert.min.js"></script>
+
+<script>
+    $(document).ready(function() {
+        Pace.stop()
+        loadsection()
+        loadWing();
+        loadClass();
+        loadsession();
+        getSchoolWiseWing();
+        loadStream();
+        loadSeatAllocation();
+        loadAcademicDetails();
+        loadAdmissionCategoryDropDown();
+        $(function() {
+            setTimeout(function() {
+                $('.TEXTMESAGE').fadeOut('fast');
+            }, 5000); // <-- time in milliseconds
+
+        });
+               $('#addSAllocation').click(function () {
+            $('#form1').toggle();
+            })
+
+
+
+
+            if (typeof $.fn.select2 === 'undefined') {
+            $.getScript('/plugins/select2/dist/js/select2.min.js', function () {
+                $(".multiple-select2").select2({
+                    placeholder: "Select a Admission Category"
+                });
+            });
+        } else {
+            $(".multiple-select2").select2({
+                placeholder: "Select a Admission Category"
+            });
+        }
+
+    })
+</script>

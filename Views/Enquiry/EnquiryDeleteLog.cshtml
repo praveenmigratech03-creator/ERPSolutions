@@ -1,0 +1,427 @@
+@{
+    ViewBag.Title = "Deletion Log";
+}
+
+<style>
+    .del-log-stat { background: #f8f9fc; border: 1px solid #e8ecf0; border-radius: 10px; padding: 12px 16px; flex: 1 1 140px; text-align: center; }
+    .del-log-stat .num { font-size: 1.3rem; font-weight: 700; color: #dc3545; }
+    .del-log-stat .lbl { font-size: 0.68rem; color: #8395a7; text-transform: uppercase; letter-spacing: 0.5px; }
+    .del-log-table { font-size: 0.8rem; }
+    .del-log-table th { background: #f8f9fc; color: #4a5568; font-weight: 600; white-space: nowrap; }
+    .del-log-table td { vertical-align: top; }
+    .del-log-table .reason-cell { max-width: 280px; white-space: pre-wrap; }
+    .del-log-table .who-cell { white-space: nowrap; }
+    .del-detail-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: .4px; color: #8395a7; font-weight: 600; }
+    .del-detail-value { font-size: 0.86rem; color: #2d3436; word-break: break-word; }
+</style>
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title"><i class="fa fa-history"></i> Deletion Log</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-bs-toggle="collapse" data-bs-target="#DeletionLogBody"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+    <div class="panel-body" id="DeletionLogBody">
+        <p class="text-muted mb-3">
+            Every deletion request of <strong>Enquiry</strong>, <strong>Registration</strong> and <strong>Admission</strong>
+            with <strong>who asked</strong>, <strong>who gave the permission</strong> and <strong>why</strong> the record was
+            deleted. Records are never hard deleted - they are only marked inactive, so the full details can always be
+            opened from here.
+        </p>
+
+        <div class="d-flex gap-2 flex-wrap mb-3">
+            <div class="del-log-stat"><div class="num" id="statLogTotal">0</div><div class="lbl">Requests</div></div>
+            <div class="del-log-stat"><div class="num" id="statLogPending">0</div><div class="lbl">Pending Permission</div></div>
+            <div class="del-log-stat"><div class="num" id="statLogApproved">0</div><div class="lbl">Deleted (Approved)</div></div>
+            <div class="del-log-stat"><div class="num" id="statLogRejected">0</div><div class="lbl">Rejected</div></div>
+        </div>
+
+        <div class="row g-2 align-items-end mb-3">
+            <div class="col-md-2">
+                <label class="form-label" for="LogModule">Module</label>
+                <select id="LogModule" class="form-select">
+                    <option value="">All Modules</option>
+                    <option value="Enquiry">Enquiry</option>
+                    <option value="Registration">Registration</option>
+                    <option value="Admission">Admission</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="LogStatus">Status</label>
+                <select id="LogStatus" class="form-select">
+                    <option value="">All</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="LogFromDate">From Date</label>
+                <input type="date" id="LogFromDate" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="LogToDate">To Date</label>
+                <input type="date" id="LogToDate" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="LogSearch">Search</label>
+                <input type="text" id="LogSearch" class="form-control" placeholder="No, student, user, reason..." />
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="button" class="btn btn-primary" id="LogApply"><i class="fa fa-filter"></i> Apply</button>
+                <button type="button" class="btn btn-default" id="LogReset">Reset</button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle del-log-table" id="DeletionLogTable">
+                <thead>
+                    <tr>
+                        <th>Module</th>
+                        <th>Record No</th>
+                        <th>Student</th>
+                        <th>Class</th>
+                        <th>Requested By</th>
+                        <th>Requested On</th>
+                        <th>Reason</th>
+                        <th>Permission Given By</th>
+                        <th>Decision On</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="DeletionLogBodyRows">
+                    <tr><td colspan="11" class="text-center text-muted">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@* Permission dialog: the admin records the remarks while giving / refusing permission. *@
+<div class="modal fade" id="DeleteReviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="DeleteReviewTitle">Give Permission</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="ReviewRequestId" value="" />
+                <input type="hidden" id="ReviewApprove" value="true" />
+
+                <div class="mb-2"><strong>Module:</strong> <span id="ReviewModule">-</span></div>
+                <div class="mb-2"><strong>Record:</strong> <span id="ReviewEnquiryNo">-</span></div>
+                <div class="mb-2"><strong>Student:</strong> <span id="ReviewStudent">-</span></div>
+                <div class="mb-2"><strong>Requested By:</strong> <span id="ReviewRequestedBy">-</span></div>
+                <div class="mb-2"><strong>Reason given:</strong> <span id="ReviewReason">-</span></div>
+
+                <label class="form-label mt-2" for="ReviewRemarks" id="ReviewRemarksLabel">
+                    Remarks (optional for permission, required for rejection)
+                </label>
+                <textarea id="ReviewRemarks" class="form-control" rows="3" maxlength="500"
+                          placeholder="Add your remarks for the log"></textarea>
+                <div id="ReviewError" class="text-danger mt-2" style="display:none;"></div>
+            </div>
+            <div class="modal-footer">
+                <a href="javascript:;" class="btn btn-white" data-bs-dismiss="modal">Cancel</a>
+                <button type="button" class="btn btn-danger" id="ReviewSubmit">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Archived record details - read even though the record is inactive. *@
+<div class="modal fade" id="ArchivedEnquiryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Archived Record Details</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+            </div>
+            <div class="modal-body" id="ArchivedEnquiryBody">
+                <div class="text-center text-muted">Loading...</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var deletionLogRows = [];
+
+    function logEscape(value) {
+        return $('<div>').text(value == null ? '' : value).html();
+    }
+
+    function openLogModal(id) {
+        var el = document.getElementById(id);
+        if (!el) { return; }
+        if (window.bootstrap && window.bootstrap.Modal) {
+            window.bootstrap.Modal.getOrCreateInstance(el).show();
+            return;
+        }
+        $('#' + id).modal('show');
+    }
+
+    function closeLogModal(id) {
+        var el = document.getElementById(id);
+        if (!el) { return; }
+        if (window.bootstrap && window.bootstrap.Modal) {
+            window.bootstrap.Modal.getOrCreateInstance(el).hide();
+            return;
+        }
+        $('#' + id).modal('hide');
+    }
+
+    function loadDeletionLog() {
+        $.ajax({
+            type: 'GET',
+            url: '/Enquiry/GetEnquiryDeleteLog',
+            data: {
+                module: $('#LogModule').val() || '',
+                status: $('#LogStatus').val() || '',
+                fromDate: $('#LogFromDate').val() || '',
+                toDate: $('#LogToDate').val() || '',
+                search: $('#LogSearch').val() || ''
+            },
+            success: function (res) {
+                var data = (res && typeof res === 'object') ? res : {};
+                if (!data.success) {
+                    $('#DeletionLogBodyRows').html('<tr><td colspan="11" class="text-center text-danger">' +
+                        logEscape(data.message || 'Unable to load the deletion log.') + '</td></tr>');
+                    return;
+                }
+                deletionLogRows = data.requests || [];
+                renderDeletionLog(deletionLogRows);
+            },
+            error: function () {
+                $('#DeletionLogBodyRows').html('<tr><td colspan="11" class="text-center text-danger">Failed to load the deletion log.</td></tr>');
+            }
+        });
+    }
+
+    function renderDeletionLog(rows) {
+        var body = '';
+
+        $.each(rows, function (i, r) {
+            var status = (r.Status || '').toString();
+            var statusLower = status.toLowerCase();
+            var badgeClass = statusLower === 'pending' ? 'bg-warning text-dark'
+                : (statusLower === 'approved' ? 'bg-danger' : 'bg-secondary');
+
+            var action = '<button type="button" class="btn btn-xs btn-outline-primary mb-1" ' +
+                         'onclick="openArchivedEnquiry(\'' + logEscape(r.Module) + '\', ' + r.RecordID + ')">' +
+                         '<i class="fa fa-eye"></i> Details</button>';
+            if (statusLower === 'pending') {
+                action += '<br/><button type="button" class="btn btn-xs btn-success me-1 mt-1" onclick="openDeleteReview(' + r.RequestID + ', true)">' +
+                          '<i class="fa fa-check"></i> Allow</button>' +
+                          '<button type="button" class="btn btn-xs btn-danger mt-1" onclick="openDeleteReview(' + r.RequestID + ', false)">' +
+                          '<i class="fa fa-times"></i> Deny</button>';
+            }
+
+            body += '<tr>' +
+                '<td>' + logEscape(r.Module) + '</td>' +
+                '<td>' + logEscape(r.RecordNo) + '</td>' +
+                '<td>' + logEscape(r.StudentName) + '</td>' +
+                '<td>' + logEscape(r.ClassName) + '</td>' +
+                '<td class="who-cell">' + logEscape(r.RequestedByEmail) + '</td>' +
+                '<td class="who-cell">' + logEscape(r.RequestedOn) + '</td>' +
+                '<td class="reason-cell">' + logEscape(r.Reason) + '</td>' +
+                '<td class="who-cell">' + logEscape(r.ReviewedByEmail || '-') + '</td>' +
+                '<td class="who-cell">' + logEscape(r.ReviewedOn || '-') + '</td>' +
+                '<td><span class="badge ' + badgeClass + '">' + logEscape(status) + '</span>' +
+                    (r.ReviewRemarks ? '<br/><small class="text-muted">' + logEscape(r.ReviewRemarks) + '</small>' : '') +
+                '</td>' +
+                '<td>' + action + '</td>' +
+                '</tr>';
+        });
+
+        if (!body) {
+            body = '<tr><td colspan="11" class="text-center text-muted">No deletion requests found for the selected filters.</td></tr>';
+        }
+        $('#DeletionLogBodyRows').html(body);
+        updateDeletionLogStats(rows);
+    }
+
+    function updateDeletionLogStats(rows) {
+        var pending = 0, approved = 0, rejected = 0;
+        $.each(rows, function (i, r) {
+            var s = (r.Status || '').toString().toLowerCase();
+            if (s === 'pending') { pending++; }
+            else if (s === 'approved') { approved++; }
+            else if (s === 'rejected') { rejected++; }
+        });
+        $('#statLogTotal').text(rows.length);
+        $('#statLogPending').text(pending);
+        $('#statLogApproved').text(approved);
+        $('#statLogRejected').text(rejected);
+    }
+
+    function openDeleteReview(requestId, approve) {
+        var row = null;
+        $.each(deletionLogRows, function (i, r) {
+            if (String(r.RequestID) === String(requestId)) { row = r; return false; }
+        });
+        if (!row) { return; }
+
+        $('#ReviewRequestId').val(requestId);
+        $('#ReviewApprove').val(approve ? 'true' : 'false');
+        $('#ReviewModule').text(row.Module || '-');
+        $('#ReviewEnquiryNo').text(row.RecordNo || ('#' + row.RecordID));
+        $('#ReviewStudent').text(row.StudentName || '-');
+        $('#ReviewRequestedBy').text(row.RequestedByEmail || '-');
+        $('#ReviewReason').text(row.Reason || '-');
+        $('#ReviewRemarks').val('');
+        $('#ReviewError').hide().text('');
+        $('#DeleteReviewTitle').text(approve ? 'Give Permission to Delete' : 'Deny the Delete Request');
+        $('#ReviewRemarksLabel').text(approve
+            ? 'Remarks (optional) - recorded in the log with your name'
+            : 'Reason for denying the request (required)');
+        $('#ReviewSubmit')
+            .removeClass('btn-danger btn-secondary')
+            .addClass(approve ? 'btn-danger' : 'btn-secondary')
+            .text(approve ? 'Allow Delete' : 'Deny Request');
+
+        openLogModal('DeleteReviewModal');
+    }
+
+    function submitDeleteReview() {
+        var requestId = $('#ReviewRequestId').val();
+        var approve = $('#ReviewApprove').val() === 'true';
+        var remarks = $.trim($('#ReviewRemarks').val() || '');
+
+        if (!requestId) { return; }
+        if (!approve && remarks.length === 0) {
+            $('#ReviewError').text('Please give a reason for denying the request.').show();
+            $('#ReviewRemarks').focus();
+            return;
+        }
+
+        var $btn = $('#ReviewSubmit');
+        $btn.prop('disabled', true);
+        $('#ReviewError').hide().text('');
+
+        $.ajax({
+            type: 'POST',
+            url: '/Enquiry/ReviewEnquiryDeleteRequest',
+            data: { requestId: requestId, approve: approve, remarks: remarks },
+            success: function (res) {
+                $btn.prop('disabled', false);
+                var data = (res && typeof res === 'object') ? res : {};
+                if (data.success) {
+                    closeLogModal('DeleteReviewModal');
+                    loadDeletionLog();
+                } else {
+                    $('#ReviewError').text(data.message || 'Unable to process the request.').show();
+                }
+            },
+            error: function (xhr) {
+                $btn.prop('disabled', false);
+                var msg = 'Unable to process the request.';
+                try { if (xhr.responseJSON && xhr.responseJSON.message) { msg = xhr.responseJSON.message; } } catch (e) { }
+                $('#ReviewError').text(msg).show();
+            }
+        });
+    }
+
+    function openArchivedEnquiry(module, recordId) {
+        $('#ArchivedEnquiryBody').html('<div class="text-center text-muted">Loading...</div>');
+        openLogModal('ArchivedEnquiryModal');
+
+        $.ajax({
+            type: 'GET',
+            url: '/Enquiry/GetArchivedEnquiryDetail',
+            data: { module: module, id: recordId },
+            success: function (res) {
+                var data = (res && typeof res === 'object') ? res : {};
+                if (!data.success) {
+                    $('#ArchivedEnquiryBody').html('<div class="text-danger">' + logEscape(data.message || 'Unable to load the record.') + '</div>');
+                    return;
+                }
+                renderArchivedEnquiry(data.detail || {});
+            },
+            error: function () {
+                $('#ArchivedEnquiryBody').html('<div class="text-danger">Failed to load the archived record.</div>');
+            }
+        });
+    }
+
+    function renderArchivedEnquiry(d) {
+        function field(label, value, size) {
+            return '<div class="col-md-' + (size || 4) + ' mb-2">' +
+                   '<div class="del-detail-label">' + logEscape(label) + '</div>' +
+                   '<div class="del-detail-value">' + logEscape(value == null || value === '' ? '-' : value) + '</div>' +
+                   '</div>';
+        }
+
+        var html = '';
+
+        html += '<h6 class="text-uppercase text-muted mb-2">' + logEscape(d.Module || 'Record') + '</h6><div class="row">';
+        html += field('Record No', d.RecordNo);
+        html += field('State', d.State);
+        html += field('Session', d.SessionName);
+        html += field('Class', d.ClassName);
+        html += field('Stream', d.StreamName);
+        html += field('Status', d.RecordStatus);
+        html += field('Entered By', d.EnteredBy);
+        html += field('Entered On', d.EnteredDate);
+        html += '</div>';
+
+        html += '<h6 class="text-uppercase text-muted mt-3 mb-2">Student</h6><div class="row">';
+        html += field('Name', d.StudentName);
+        html += field('Date of Birth', d.DOB);
+        html += field('Gender', d.Gender);
+        html += field('Mobile', d.Mobile);
+        html += field('Email', d.Email);
+        html += field('Aadhar No', d.AadharNo);
+        html += '</div>';
+
+        html += '<h6 class="text-uppercase text-muted mt-3 mb-2">Parents</h6><div class="row">';
+        html += field('Father', d.FatherName);
+        html += field('Father Contact', d.FatherContact);
+        html += field('Father Email', d.FatherEmail);
+        html += field('Mother', d.MotherName);
+        html += field('Mother Contact', d.MotherContact);
+        html += field('Mother Email', d.MotherEmail);
+        html += '</div>';
+
+        html += '<h6 class="text-uppercase text-muted mt-3 mb-2">Deletion</h6><div class="row">';
+        html += field('Requested By', d.DeletedRequestedBy);
+        html += field('Requested On', d.DeleteRequestedOn);
+        html += field('Permission Given By', d.PermissionGivenBy);
+        html += field('Permission Given On', d.PermissionGivenOn);
+        html += field('Decision', d.DeleteStatus);
+        html += field('Remarks', d.ReviewRemarks);
+        html += '<div class="col-md-12 mb-2"><div class="del-detail-label">Reason</div>' +
+                '<div class="del-detail-value">' + logEscape(d.DeleteReason || '-') + '</div></div>';
+        html += '</div>';
+
+        html += '<h6 class="text-uppercase text-muted mt-3 mb-2">Record Remarks</h6>';
+        html += '<div class="del-detail-value">' + logEscape(d.Remarks || '-') + '</div>';
+
+        $('#ArchivedEnquiryBody').html(html);
+    }
+
+    $(document).ready(function () {
+        loadDeletionLog();
+
+        $('#LogApply').on('click', loadDeletionLog);
+        $('#LogStatus, #LogModule').on('change', loadDeletionLog);
+        $('#LogSearch').on('keydown', function (e) {
+            if (e.key === 'Enter') { loadDeletionLog(); }
+        });
+        $('#LogReset').on('click', function () {
+            $('#LogModule').val('');
+            $('#LogStatus').val('');
+            $('#LogFromDate').val('');
+            $('#LogToDate').val('');
+            $('#LogSearch').val('');
+            loadDeletionLog();
+        });
+        $('#ReviewSubmit').on('click', submitDeleteReview);
+    });
+</script>

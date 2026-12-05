@@ -1,0 +1,211 @@
+@{
+    ViewData["Title"] = "Activity Log";
+}
+
+<style>
+    .al-card { border: none; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); overflow: hidden; }
+    .al-header { background: linear-gradient(135deg, #1f6feb, #0d3b8c); color: #fff; padding: 16px 24px; }
+    .al-header h4 { margin: 0; font-weight: 700; font-size: 1.05rem; }
+    .al-header small { opacity: 0.78; font-size: 0.78rem; }
+    .al-body { padding: 20px; }
+    .al-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    .al-table th { background: #f8f9fc; color: #4a5568; font-weight: 600; padding: 10px 12px; border-bottom: 2px solid #e8ecf0; text-align: left; white-space: nowrap; }
+    .al-table td { padding: 9px 12px; border-bottom: 1px solid #f1f3f5; color: #2d3436; vertical-align: top; }
+    .al-table tr:hover td { background: #f8f9fc; }
+    .ip-cell { font-family: 'Consolas', monospace; font-size: 0.75rem; color: #6c5ce7; white-space: nowrap; }
+    .time-cell { font-size: 0.75rem; color: #636e72; white-space: nowrap; }
+    .desc-cell { max-width: 420px; }
+    .stats-row { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .stat-box { background: #f8f9fc; border-radius: 10px; padding: 12px 16px; flex: 1 1 130px; text-align: center; border: 1px solid #e8ecf0; }
+    .stat-box .num { font-size: 1.3rem; font-weight: 700; color: #1f6feb; }
+    .stat-box .lbl { font-size: 0.68rem; color: #8395a7; text-transform: uppercase; letter-spacing: 0.5px; }
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 16px; }
+    .filters .form-control, .filters .form-select { min-width: 150px; }
+    .filters label { font-size: 0.72rem; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: .4px; margin-bottom: 4px; }
+    .badge-act { padding: 3px 9px; border-radius: 12px; font-weight: 600; font-size: 0.68rem; white-space: nowrap; }
+    .badge-create { background: #d4f5e9; color: #00a86b; }
+    .badge-update { background: #e0ecff; color: #1f6feb; }
+    .badge-delete { background: #fde2e2; color: #dc3545; }
+    .badge-inactive { background: #fff3cd; color: #b7791f; }
+    .badge-login { background: #e0f7fa; color: #00796b; }
+    .badge-logout { background: #ede7f6; color: #5e35b1; }
+    .badge-other { background: #eceff3; color: #475569; }
+</style>
+
+<div class="al-card">
+    <div class="al-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h4><i class="fas fa-history me-2"></i>Activity Log</h4>
+            <small>Trace who did what, when, and from which IP address</small>
+        </div>
+        <a href="/ActivityLog/InactiveApprovals" class="btn btn-light btn-sm" style="background-color: #1f6feb;">
+            <i class="fas fa-user-slash me-1"></i>Inactive Approval Requests
+        </a>
+    </div>
+    <div class="al-body">
+        <div class="stats-row">
+            <div class="stat-box"><div class="num" id="statTotal">0</div><div class="lbl">Total Activities</div></div>
+            <div class="stat-box"><div class="num" id="statToday">0</div><div class="lbl">Today</div></div>
+            <div class="stat-box"><div class="num" id="statDeletes">0</div><div class="lbl">Deletes</div></div>
+            <div class="stat-box"><div class="num" id="statUsers">0</div><div class="lbl">Unique Users</div></div>
+        </div>
+
+        <div class="filters">
+            <div>
+                <label for="alSearch">Search</label>
+                <input type="text" id="alSearch" class="form-control form-control-sm" placeholder="User, description, IP..." />
+            </div>
+            <div>
+                <label for="alAction">Activity</label>
+                <select id="alAction" class="form-select form-select-sm">
+                    <option value="">All Activities</option>
+                    <option value="Create">Create</option>
+                    <option value="Update">Update</option>
+                    <option value="Delete">Delete</option>
+                    <option value="Reactivate">Reactivate</option>
+                    <option value="Inactive Request">Inactive Request</option>
+                    <option value="Inactive Approved">Inactive Approved</option>
+                    <option value="Inactive Rejected">Inactive Rejected</option>
+                    <option value="Login">Login</option>
+                    <option value="Logout">Logout</option>
+                    <option value="Login Failed">Login Failed</option>
+                    <option value="Delete Request">Delete Request</option>
+                    <option value="Delete Approved">Delete Approved</option>
+                    <option value="Delete Rejected">Delete Rejected</option>
+                </select>
+            </div>
+            <div>
+                <label for="alFrom">From</label>
+                <input type="date" id="alFrom" class="form-control form-control-sm" />
+            </div>
+            <div>
+                <label for="alTo">To</label>
+                <input type="date" id="alTo" class="form-control form-control-sm" />
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-primary btn-sm" id="alApply"><i class="fas fa-filter me-1"></i>Apply</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="alReset">Reset</button>
+            </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+            <table class="al-table" id="alTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Date / Time</th>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Activity</th>
+                        <th>Module</th>
+                        <th>Description</th>
+                        <th>IP Address</th>
+                    </tr>
+                </thead>
+                <tbody id="alBody">
+                    <tr><td colspan="8" class="text-center py-4 text-muted">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    var alData = [];
+
+    function alEscape(value) {
+        return $('<div>').text(value == null ? '' : value).html();
+    }
+
+    function badgeFor(action) {
+        var a = (action || '').toLowerCase();
+        if (a.indexOf('delete') > -1) return 'badge-delete';
+        if (a.indexOf('login failed') > -1) return 'badge-delete';
+        if (a.indexOf('logout') > -1) return 'badge-logout';
+        if (a.indexOf('login') > -1) return 'badge-login';
+        if (a.indexOf('create') > -1) return 'badge-create';
+        if (a.indexOf('update') > -1) return 'badge-update';
+        if (a.indexOf('inactive') > -1) return 'badge-inactive';
+        return 'badge-other';
+    }
+
+    function loadActivityLog() {
+        var params = {
+            search: $('#alSearch').val() || '',
+            actionType: $('#alAction').val() || '',
+            fromDate: $('#alFrom').val() || '',
+            toDate: $('#alTo').val() || '',
+            take: 1000
+        };
+
+        $.ajax({
+            url: '/ActivityLog/GetLogs',
+            type: 'GET',
+            data: params,
+            dataType: 'json',
+            success: function (data) {
+                if (!Array.isArray(data)) {
+                    $('#alBody').html('<tr><td colspan="8" class="text-center py-4 text-danger">' +
+                        alEscape((data && data.message) || 'Unable to load activity log.') + '</td></tr>');
+                    return;
+                }
+                alData = data;
+                renderAlTable(data);
+                updateAlStats(data);
+            },
+            error: function () {
+                $('#alBody').html('<tr><td colspan="8" class="text-center py-4 text-danger">Failed to load activity log.</td></tr>');
+            }
+        });
+    }
+
+    function renderAlTable(data) {
+        var html = '';
+        if (!data.length) {
+            html = '<tr><td colspan="8" class="text-center py-4 text-muted">No activity found for the selected filters.</td></tr>';
+        } else {
+            data.forEach(function (row, idx) {
+                html += '<tr>' +
+                    '<td>' + (idx + 1) + '</td>' +
+                    '<td class="time-cell">' + alEscape(row.CreatedDate) + '</td>' +
+                    '<td><strong>' + alEscape(row.UserEmail) + '</strong></td>' +
+                    '<td>' + alEscape(row.UserRole) + '</td>' +
+                    '<td><span class="badge-act ' + badgeFor(row.ActionType) + '">' + alEscape(row.ActionType) + '</span></td>' +
+                    '<td>' + alEscape(row.Module) + '</td>' +
+                    '<td class="desc-cell">' + alEscape(row.Description) + '</td>' +
+                    '<td class="ip-cell" title="' + alEscape(row.BrowserInfo) + '">' + alEscape(row.IPAddress || '-') + '</td>' +
+                    '</tr>';
+            });
+        }
+        $('#alBody').html(html);
+    }
+
+    function updateAlStats(data) {
+        var today = new Date().toISOString().split('T')[0];
+        var todayCount = data.filter(function (r) { return r.CreatedDate && r.CreatedDate.indexOf(today) === 0; }).length;
+        var deletes = data.filter(function (r) { return (r.ActionType || '').toLowerCase() === 'delete'; }).length;
+        var users = {};
+        data.forEach(function (r) { if (r.UserEmail) users[r.UserEmail.toLowerCase()] = true; });
+
+        $('#statTotal').text(data.length);
+        $('#statToday').text(todayCount);
+        $('#statDeletes').text(deletes);
+        $('#statUsers').text(Object.keys(users).length);
+    }
+
+    $(document).ready(function () {
+        loadActivityLog();
+        $('#alApply').on('click', loadActivityLog);
+        $('#alAction').on('change', loadActivityLog);
+        $('#alSearch').on('keydown', function (e) {
+            if (e.key === 'Enter') loadActivityLog();
+        });
+        $('#alReset').on('click', function () {
+            $('#alSearch').val('');
+            $('#alAction').val('');
+            $('#alFrom').val('');
+            $('#alTo').val('');
+            loadActivityLog();
+        });
+    });
+</script>

@@ -1,0 +1,493 @@
+﻿@* @{
+	ViewData["Title"] = "Super Admin Dashboard";
+}
+@section Styles {
+	<link href="~/lib/jvectormap-next/jquery-jvectormap.css" rel="stylesheet" />
+	<link href="~/lib/bootstrap-datepicker/dist/css/bootstrap-datepicker.css" rel="stylesheet" />
+	<link href="~/lib/gritter/css/jquery.gritter.css" rel="stylesheet" />
+}
+@section Scripts {
+	<script src="~/lib/gritter/js/jquery.gritter.js"></script>
+	<script src="~/lib/flot/source/jquery.canvaswrapper.js"></script>
+	<script src="~/lib/flot/source/jquery.colorhelpers.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.saturated.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.browser.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.drawSeries.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.uiConstants.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.time.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.resize.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.pie.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.crosshair.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.categories.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.navigate.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.touchNavigate.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.hover.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.touch.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.selection.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.symbol.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.legend.js"></script>
+	<script src="~/lib/jquery-sparkline/jquery.sparkline.min.js"></script>
+	<script src="~/lib/jvectormap-next/jquery-jvectormap.min.js"></script>
+	<script src="~/lib/jvectormap-next/jquery-jvectormap-world-mill.js"></script>
+	<script src="~/lib/bootstrap-datepicker/dist/js/bootstrap-datepicker.js"></script>
+}
+
+<!-- BEGIN breadcrumb -->
+<ol class="breadcrumb float-xl-end">
+	<li class="breadcrumb-item"><a href="javascript:;">Home</a></li>
+	<li class="breadcrumb-item active">Super Admin Dashboard</li>
+</ol>
+<!-- END breadcrumb -->
+<!-- BEGIN page-header -->
+<h1 class="page-header">Super Admin Dashboard</h1>
+<!-- END page-header -->
+
+<div class="alert alert-info">
+    <i class="fa fa-shield-alt me-2"></i> Welcome, Super Admin! You have full system access.
+</div>
+
+<!-- BEGIN row -->
+<div class="row">
+	<!-- BEGIN col-3 -->
+	<div class="col-xl-3 col-md-6">
+		<div class="widget widget-stats bg-blue">
+			<div class="stats-icon"><i class="fa fa-school"></i></div>
+			<div class="stats-info">
+				<h4>TOTAL SCHOOLS</h4>
+				<p>3</p>
+			</div>
+			<div class="stats-link">
+				<a href="javascript:;">View Detail <i class="fa fa-arrow-alt-circle-right"></i></a>
+			</div>
+		</div>
+	</div>
+	<!-- END col-3 -->
+	<!-- BEGIN col-3 -->
+	<div class="col-xl-3 col-md-6">
+		<div class="widget widget-stats bg-info">
+			<div class="stats-icon"><i class="fa fa-users"></i></div>
+			<div class="stats-info">
+				<h4>TOTAL USERS</h4>
+				<p>1,230</p>
+			</div>
+			<div class="stats-link">
+				<a href="javascript:;">View Detail <i class="fa fa-arrow-alt-circle-right"></i></a>
+			</div>
+		</div>
+	</div>
+	<!-- END col-3 -->
+	<!-- BEGIN col-3 -->
+	<div class="col-xl-3 col-md-6">
+		<div class="widget widget-stats bg-orange">
+			<div class="stats-icon"><i class="fa fa-user-graduate"></i></div>
+			<div class="stats-info">
+				<h4>TOTAL STUDENTS</h4>
+				<p>980</p>
+			</div>
+			<div class="stats-link">
+				<a href="javascript:;">View Detail <i class="fa fa-arrow-alt-circle-right"></i></a>
+			</div>
+		</div>
+	</div>
+	<!-- END col-3 -->
+	<!-- BEGIN col-3 -->
+	<div class="col-xl-3 col-md-6">
+		<div class="widget widget-stats bg-red">
+			<div class="stats-icon"><i class="fa fa-chart-line"></i></div>
+			<div class="stats-info">
+				<h4>REVENUE</h4>
+				<p>₹ 12,50,000</p>
+			</div>
+			<div class="stats-link">
+				<a href="javascript:;">View Detail <i class="fa fa-arrow-alt-circle-right"></i></a>
+			</div>
+		</div>
+	</div>
+	<!-- END col-3 -->
+</div>
+<!-- END row --> *@
+
+
+
+@{
+	ViewData["Title"] = "Super Admin Dashboard";
+}
+@section Styles {
+	<link href="~/lib/jvectormap-next/jquery-jvectormap.css" rel="stylesheet" />
+	<link href="~/lib/bootstrap-datepicker/dist/css/bootstrap-datepicker.css" rel="stylesheet" />
+	<link href="~/lib/gritter/css/jquery.gritter.css" rel="stylesheet" />
+}
+@section Scripts {
+	<script src="~/lib/gritter/js/jquery.gritter.js"></script>
+	<script src="~/lib/flot/source/jquery.canvaswrapper.js"></script>
+	<script src="~/lib/flot/source/jquery.colorhelpers.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.saturated.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.browser.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.drawSeries.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.uiConstants.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.time.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.resize.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.pie.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.crosshair.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.categories.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.navigate.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.touchNavigate.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.hover.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.touch.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.selection.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.symbol.js"></script>
+	<script src="~/lib/flot/source/jquery.flot.legend.js"></script>
+	<script src="~/lib/jquery-sparkline/jquery.sparkline.min.js"></script>
+	<script src="~/lib/jvectormap-next/jquery-jvectormap.min.js"></script>
+	<script src="~/lib/jvectormap-next/jquery-jvectormap-world-mill.js"></script>
+	<script src="~/lib/bootstrap-datepicker/dist/js/bootstrap-datepicker.js"></script>
+
+	<script>
+		"use strict";
+		$(function () {
+
+			// ===== Monthly Fee Collection (Bar Chart) =====
+			function renderFeeCollectionChart(filterType) {
+				$('#fee-collection-chart').empty();
+
+				// TODO: replace with AJAX call using `filterType` (All/Registration/Admission/Tuition/Examination)
+				var months = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
+				var data = [65250, 42000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; // placeholder — wire to real data later
+
+				var barData = [];
+				for (var i = 0; i < data.length; i++) {
+					barData.push([i, data[i]]);
+				}
+
+				$.plot('#fee-collection-chart', [{
+					data: barData,
+					bars: { show: true, barWidth: 0.6, align: 'center', fillColor: app.color.blue },
+					color: app.color.blue
+				}], {
+					xaxis: {
+						ticks: months.map(function (m, i) { return [i, m]; }),
+						tickColor: 'rgba(' + app.color.darkRgb + ', .2)'
+					},
+					yaxis: { tickColor: 'rgba(' + app.color.darkRgb + ', .2)' },
+					grid: {
+						borderWidth: 1,
+						borderColor: 'rgba(' + app.color.darkRgb + ', .2)',
+						backgroundColor: 'transparent'
+					}
+				});
+			}
+
+			$('.fee-filter-option').on('click', function (e) {
+				e.preventDefault();
+				var label = $(this).text();
+				var filter = $(this).data('filter');
+				$('#feeFilterLabel').text(label);
+				renderFeeCollectionChart(filter);
+			});
+
+			// ===== Monthly Dues (Line Chart) =====
+			function renderMonthlyDuesChart() {
+				$('#monthly-dues-chart').empty();
+
+				// TODO: replace with real dues data
+				var duesData = [[0, 6000], [1, 6200], [2, 11000], [3, 6300], [4, 6100]];
+
+				$.plot('#monthly-dues-chart', [{
+					data: duesData,
+					lines: { show: true, fill: false, lineWidth: 2 },
+					points: { show: true, radius: 3, fillColor: app.color.componentBg },
+					color: app.color.red
+				}], {
+					xaxis: { show: false },
+					yaxis: { tickColor: 'rgba(' + app.color.darkRgb + ', .2)' },
+					grid: {
+						borderWidth: 1,
+						borderColor: 'rgba(' + app.color.darkRgb + ', .2)',
+						backgroundColor: 'transparent'
+					}
+				});
+			}
+
+			// ===== Holiday Calendar (staff leaves are listed on the Staff Leaves page) =====
+			var calYear = new Date().getFullYear();
+			var calMonth = new Date().getMonth() + 1;
+			var calHolidayDates = {};
+			var calInitialised = false;
+
+			function calPad(n) { return (n < 10 ? '0' : '') + n; }
+
+			function initDashboardCalendar() {
+				loadLeaveCalendar(calYear, calMonth);
+			}
+
+			function initSuperAdminDatepicker() {
+				var $dp = $('#dashboard-datepicker');
+				if (!calInitialised) {
+					try { $dp.datepicker('destroy'); } catch (e) { }
+					$dp.datepicker({
+						format: 'yyyy-mm-dd',
+						todayHighlight: true,
+						beforeShowDay: function (date) {
+							var key = date.getFullYear() + '-' + calPad(date.getMonth() + 1) + '-' + calPad(date.getDate());
+							if (calHolidayDates[key]) return { classes: 'cal-holiday', tooltip: calHolidayDates[key] };
+							return {};
+						}
+					}).on('changeMonth', function (e) {
+						if (!e.date) return;
+						calYear = e.date.getFullYear();
+						calMonth = e.date.getMonth() + 1;
+						loadLeaveCalendar(calYear, calMonth);
+					});
+					calInitialised = true;
+				}
+				try { $dp.datepicker('update', new Date(calYear, calMonth - 1, 1)); } catch (e) { }
+			}
+
+			function fetchLeaveMonth(year, month) {
+				return $.ajax({
+					url: '/Home/GetCalendarEvents',
+					type: 'GET',
+					data: { year: year, month: month },
+					dataType: 'json'
+				});
+			}
+
+			function loadLeaveCalendar(year, month) {
+				var prev = month === 1 ? { y: year - 1, m: 12 } : { y: year, m: month - 1 };
+				var next = month === 12 ? { y: year + 1, m: 1 } : { y: year, m: month + 1 };
+
+				$.when(
+					fetchLeaveMonth(prev.y, prev.m),
+					fetchLeaveMonth(year, month),
+					fetchLeaveMonth(next.y, next.m)
+				).done(function (prevRes, currentRes, nextRes) {
+					var monthKey = year + '-' + calPad(month);
+					var all = [];
+					$.each([prevRes, currentRes, nextRes], function (_, res) {
+						var rows = (res && res[0]) ? res[0] : (res || []);
+						if (rows && rows.length) all = all.concat(rows);
+					});
+
+					calHolidayDates = {};
+					var currentEvents = [];
+
+					$.each(all, function (i, evt) {
+						if (!evt || !evt.eventDate) return;
+						// Holidays only - staff leaves are listed on the Staff Leaves page.
+						if (evt.eventType && evt.eventType !== 'Holiday') return;
+						calHolidayDates[evt.eventDate] = evt.eventTitle;
+						if (evt.eventDate.substring(0, 7) === monthKey) currentEvents.push(evt);
+					});
+
+					currentEvents.sort(function (a, b) { return (a.eventDate || '').localeCompare(b.eventDate || ''); });
+
+					var html = '';
+					$.each(currentEvents, function (i, evt) {
+						html += '<div class="d-flex gap-2 px-2 py-1 border-bottom" style="font-size:11px;">' +
+							'<span style="color:#e74a3b;font-weight:600;white-space:nowrap;">' +
+							evt.eventDate + '</span><span>' + evt.eventTitle + '</span></div>';
+					});
+
+					$('#superadminLeaveEvents').html(html || '<div class="text-muted text-center p-2" style="font-size:11px;">No holidays this month</div>');
+					initSuperAdminDatepicker();
+				}).fail(function () {
+					$('#superadminLeaveEvents').html('<div class="text-muted text-center p-2" style="font-size:11px;">Unable to load the holiday calendar</div>');
+					initSuperAdminDatepicker();
+				});
+			}
+
+			renderFeeCollectionChart('all');
+			renderMonthlyDuesChart();
+			initDashboardCalendar();
+
+			$(document).on('theme-change', function () {
+				renderFeeCollectionChart('all');
+				renderMonthlyDuesChart();
+			});
+		});
+	</script>
+}
+
+<!-- BEGIN breadcrumb -->
+<ol class="breadcrumb float-xl-end">
+	<li class="breadcrumb-item"><a href="javascript:;">Home</a></li>
+	<li class="breadcrumb-item active">Super Admin Dashboard</li>
+</ol>
+<!-- END breadcrumb -->
+<!-- BEGIN page-header -->
+<h1 class="page-header">Super Admin Dashboard</h1>
+<!-- END page-header -->
+
+<!-- ================= ROW 1: STAT CARDS ================= -->
+<div class="row">
+	<div class="col-xl-3 col-md-6">
+		<div class="widget widget-stats bg-blue" onclick="window.location='/StudentManagement/StudentDetail';">
+			<div class="stats-icon"><i class="fa fa-user-graduate"></i></div>
+			<div class="stats-info">
+				<h4>TOTAL STUDENTS</h4>
+				<p>@ViewBag.TotalStudents</p>
+			</div>
+			<div class="stats-link">
+				<a href="javascript:;">View Detail <i class="fa fa-arrow-alt-circle-right"></i></a>
+			</div>
+		</div>
+	</div>
+	<div class="col-xl-3 col-md-6">
+		<div class="widget widget-stats bg-info" onclick="window.location='/StudentManagement/StudentDetail';">
+			<div class="stats-icon"><i class="fa fa-chalkboard-teacher"></i></div>
+			<div class="stats-info">
+				<h4>TOTAL TEACHERS</h4>
+				<p>@ViewBag.TotalTeachers</p>
+			</div>
+			<div class="stats-link">
+				<a href="javascript:;">View Detail <i class="fa fa-arrow-alt-circle-right"></i></a>
+			</div>
+		</div>
+	</div>
+	<div class="col-xl-3 col-md-6">
+		<div class="widget widget-stats bg-orange" onclick="window.location='/FeesManagement/Index';">
+			<div class="stats-icon"><i class="fa fa-coins"></i></div>
+			<div class="stats-info">
+				<h4>TOTAL FEES</h4>
+				<p>₹ @ViewBag.TotalFees</p>
+			</div>
+			<div class="stats-link">
+				<a href="javascript:;">View Detail <i class="fa fa-arrow-alt-circle-right"></i></a>
+			</div>
+		</div>
+	</div>
+	<div class="col-xl-3 col-md-6">
+		<div class="widget widget-stats bg-red" onclick="window.location='/FeesManagement/Index';">
+			<div class="stats-icon"><i class="fa fa-cash-register"></i></div>
+			<div class="stats-info">
+				<h4>TODAY COLLECTION</h4>
+				<p>₹ @ViewBag.TodayCollection</p>
+			</div>
+			<div class="stats-link">
+				<a href="javascript:;">View Detail <i class="fa fa-arrow-alt-circle-right"></i></a>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- ================= END ROW 1 ================= -->
+
+<!-- ================= ROW 2: CHARTS ================= -->
+<div class="row">
+	<!-- Monthly Fee Collection -->
+	<div class="col-xl-3 col-md-6">
+		<div class="panel panel-inverse">
+			<div class="panel-heading">
+				<h4 class="panel-title">Monthly Fee Collection</h4>
+				<div class="panel-heading-btn">
+					<div class="dropdown">
+						<a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default dropdown-toggle" data-bs-toggle="dropdown">
+							<span id="feeFilterLabel">All</span> <i class="fa fa-caret-down"></i>
+						</a>
+						<div class="dropdown-menu dropdown-menu-end">
+							<a href="javascript:;" class="dropdown-item fee-filter-option" data-filter="all">All (Overall)</a>
+							<a href="javascript:;" class="dropdown-item fee-filter-option" data-filter="registration">Registration</a>
+							<a href="javascript:;" class="dropdown-item fee-filter-option" data-filter="admission">Admission</a>
+							<a href="javascript:;" class="dropdown-item fee-filter-option" data-filter="tuition">Tuition</a>
+							<a href="javascript:;" class="dropdown-item fee-filter-option" data-filter="examination">Examination</a>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="panel-body">
+				<div id="fee-collection-chart" style="height: 220px;"></div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Monthly Dues -->
+	<div class="col-xl-3 col-md-6">
+		<div class="panel panel-inverse">
+			<div class="panel-heading">
+				<h4 class="panel-title">Monthly Dues</h4>
+			</div>
+			<div class="panel-body">
+				<h2 class="text-danger mb-3">₹ @ViewBag.MonthlyDues</h2>
+				<div id="monthly-dues-chart" style="height: 170px;"></div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Admission Overview -->
+	<div class="col-xl-3 col-md-6">
+		<div class="panel panel-inverse">
+			<div class="panel-heading">
+				<h4 class="panel-title">Admission Overview</h4>
+			</div>
+			<div class="panel-body">
+				<div class="row text-center mb-3">
+					<div class="col-6">
+						<h2 class="text-success mb-0">@ViewBag.AdmittedCount</h2>
+						<small>Admissions</small>
+					</div>
+					<div class="col-6">
+						<h2 class="text-warning mb-0">@ViewBag.PendingCount</h2>
+						<small>Pending</small>
+					</div>
+				</div>
+				<div class="progress mb-2" style="height: 8px;">
+					<div class="progress-bar bg-success" role="progressbar" style="width: @ViewBag.AdmittedPercent%"></div>
+					<div class="progress-bar bg-warning" role="progressbar" style="width: @ViewBag.PendingPercent%"></div>
+				</div>
+				<small class="text-success me-3"><i class="fa fa-circle"></i> Admitted</small>
+				<small class="text-warning"><i class="fa fa-circle"></i> Pending</small>
+			</div>
+		</div>
+	</div>
+
+	<!-- Leave Calendar -->
+	<div class="col-xl-3 col-md-6">
+		<div class="panel panel-inverse">
+			<div class="panel-heading">
+				<h4 class="panel-title">Holiday Calendar</h4>
+			</div>
+			<div class="panel-body p-0">
+				<div id="dashboard-datepicker"></div>
+				<div class="d-flex gap-3 px-2 py-1" style="font-size:10px;color:#8395a7;">
+					<span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#e74a3b;margin-right:3px;"></span>Holiday</span>
+				</div>
+				<div id="superadminLeaveEvents" style="max-height:150px;overflow-y:auto;"></div>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- ================= END ROW 2 ================= -->
+
+<!-- ================= ROW 3: STAFF ROLE CARDS ================= -->
+<div class="row">
+	<div class="col-xl-3 col-md-6">
+		<div class="widget widget-stats bg-dark text-center">
+			<div class="stats-icon mb-2"><i class="fa fa-user-shield fa-2x"></i></div>
+			<h5>Admin</h5>
+			<h3>@ViewBag.AdminCount</h3>
+		</div>
+	</div>
+	<div class="col-xl-3 col-md-6">
+		<div class="widget widget-stats bg-dark text-center">
+			<div class="stats-icon mb-2"><i class="fa fa-calculator fa-2x"></i></div>
+			<h5>Accountant</h5>
+			<h3>@ViewBag.AccountantCount</h3>
+		</div>
+	</div>
+	<div class="col-xl-3 col-md-6">
+		<div class="widget widget-stats bg-dark text-center">
+			<div class="stats-icon mb-2"><i class="fa fa-book fa-2x"></i></div>
+			<h5>Librarian</h5>
+			<h3>@ViewBag.LibrarianCount</h3>
+		</div>
+	</div>
+	<div class="col-xl-3 col-md-6">
+		<div class="widget widget-stats bg-dark text-center">
+			<div class="stats-icon mb-2"><i class="fa fa-users fa-2x"></i></div>
+			<h5>Total Staff</h5>
+			<h3>@ViewBag.TotalStaff</h3>
+		</div>
+	</div>
+</div>
+<!-- ================= END ROW 3 ================= -->

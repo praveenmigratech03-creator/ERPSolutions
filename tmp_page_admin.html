@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <title>ERPSolutions | Admin Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" />
+    <meta name="author" />
+    <meta name="keywords" />
+
+    
+
+    <!-- ================== BEGIN core-css ================== -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet" />
+    <link href="/css/vendor.min.css?v=_De41yRCNcG5droUoPYNxwP7cpdCvkIn4mNTmWDS3Bs" rel="stylesheet" />
+    <link href="/css/default/app.min.css?v=uBbT99lCmjoihOIAaRqPIiISf7HawO6uCHx3WitF_VU" rel="stylesheet" />
+    <link href="/plugins/datatables.net-bs5/css/dataTables.bootstrap5.css?v=9LqrdzxpP7bz0d_JdMYDhRyqWpz203gffMISRz8VkY8" rel="stylesheet" />
+    <link href="/css/default/Common.css?v=C2Qb3vUnDDwJGMEakWp95NqhKEaBMJIBMlubZMCqjl0" rel="stylesheet" />
+    <link href="/css/default/responsive.css?v=04_v3EZFNscqsCeGaYM35EzDJlTEKoXtcI0eDBggxVU" rel="stylesheet" />
+    <style>
+        html {
+            height: 100%;
+            overflow: auto;
+            scroll-behavior: smooth;
+        }
+        body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-y: auto !important;
+            min-height: 100vh;
+        }
+        #app {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        #content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        /* Footer styling — the footer is rendered INSIDE #content, so it
+           automatically respects the sidebar offset in every state (expanded,
+           minified, mobile) and never slides underneath the fixed sidebar.
+           Neutralize the theme's full-bleed margin (margin:0 -30px -20px)
+           and keep the footer flush with the LEFT edge of the content column
+           so it connects seamlessly to the side bar menu (no left gap), while
+           the right corners stay rounded to match the content panels. */
+        .app-footer {
+            background: #212529;
+            color: #fff;
+            padding: 15px 20px;
+            text-align: center;
+            font-size: 13px;
+            border-top: none;
+            flex-shrink: 0;
+            margin: 12px 0 8px 0;
+            border-radius: 0 10px 10px 0;
+            width: 100%;
+        }
+        @media (max-width: 767.98px) {
+            .app-footer {
+                margin: 12px 8px 8px 8px;
+                width: auto;
+            }
+        }
+        .app-footer a {
+            color: #fff;
+            text-decoration: none;
+        }
+        .app-footer a:hover {
+            text-decoration: underline;
+        }
+        /* Ensure scrollbars are always visible when needed */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+    <!-- ================== END core-css ================== -->
+    
+    <link href="/lib/jvectormap-next/jquery-jvectormap.css" rel="stylesheet" />
+    <link href="/lib/bootstrap-datepicker/dist/css/bootstrap-datepicker.css" rel="stylesheet" />
+    <link href="/lib/gritter/css/jquery.gritter.css" rel="stylesheet" />
+    <style>
+        :root {
+            --dash-card-shadow: 0 4px 20px rgba(0,0,0,.08);
+            --dash-card-hover-shadow: 0 8px 30px rgba(0,0,0,.15);
+        }
+        .page-header { font-weight: 700; font-size: 1.6rem; color: #2d3436; margin-bottom: 1.2rem; }
+
+        /* --- STAT CARDS --- */
+        .stat-card { border: none; border-radius: 16px; overflow: hidden; position: relative; transition: transform .25s ease, box-shadow .25s ease; box-shadow: var(--dash-card-shadow); cursor: default; min-height: 130px; }
+        .stat-card:hover { transform: translateY(-6px); box-shadow: var(--dash-card-hover-shadow); }
+        .stat-card .card-body { padding: 1.25rem 1.25rem; display: flex; align-items: center; gap: 1rem; }
+        .stat-card .stat-icon-wrap { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; color: #fff; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+        .stat-card .stat-content h6 { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; margin-bottom: .25rem; opacity: .85; }
+        .stat-card .stat-content h2 { font-size: 1.4rem; font-weight: 700; margin: 0; line-height: 1.2; }
+        .stat-card.bg-gradient-blue { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; }
+        .stat-card.bg-gradient-green { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: #fff; }
+        .stat-card.bg-gradient-orange { background: linear-gradient(135deg, #f7971e 0%, #ffd200 100%); color: #fff; }
+        .stat-card.bg-gradient-red { background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%); color: #fff; }
+        .stat-card::after { content: ''; position: absolute; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,.1); top: -30px; right: -20px; pointer-events: none; }
+
+        /* --- CHART PANELS --- */
+        .chart-card { border: none; border-radius: 16px; overflow: hidden; box-shadow: var(--dash-card-shadow); transition: box-shadow .25s ease; background: #fff; }
+        .chart-card:hover { box-shadow: var(--dash-card-hover-shadow); }
+        .chart-card .panel-heading { border-radius: 16px 16px 0 0; display: flex; align-items: center; justify-content: space-between; padding: .75rem 1rem; }
+        .chart-card .panel-heading h4 { font-size: .9rem; font-weight: 600; margin: 0; }
+        .chart-card .panel-body { padding: .75rem 1rem 1rem; }
+
+        /* --- STAFF CARDS --- */
+        .staff-card { border: none; border-radius: 16px; overflow: hidden; position: relative; transition: transform .25s ease, box-shadow .25s ease; box-shadow: var(--dash-card-shadow); text-align: center; min-height: 110px; }
+        .staff-card:hover { transform: translateY(-5px); box-shadow: var(--dash-card-hover-shadow); }
+        .staff-card .card-body { padding: 1.2rem 1rem; position: relative; z-index: 1; }
+        .staff-card .staff-icon { font-size: 1.8rem; margin-bottom: .4rem; }
+        .staff-card h6 { font-size: .75rem; text-transform: uppercase; letter-spacing: .5px; font-weight: 600; margin-bottom: .2rem; }
+        .staff-card h3 { font-size: 1.8rem; font-weight: 700; margin: 0; }
+        .staff-card::after { content: ''; position: absolute; width: 100px; height: 100px; border-radius: 50%; background: rgba(255,255,255,.08); bottom: -25px; right: -15px; pointer-events: none; }
+        .staff-card.staff-blue { background: linear-gradient(135deg, #4e73df 0%, #224abe 100%); color: #fff; }
+        .staff-card.staff-green { background: linear-gradient(135deg, #1cc88a 0%, #13855c 100%); color: #fff; }
+        .staff-card.staff-purple { background: linear-gradient(135deg, #6f42c1 0%, #59359a 100%); color: #fff; }
+        .staff-card.staff-teal { background: linear-gradient(135deg, #20c9a6 0%, #17a689 100%); color: #fff; }
+
+        /* --- FILTER BUTTON --- */
+        .fee-filter-btn { background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.3); color: #fff; font-size: 11px; padding: 4px 10px; border-radius: 20px; cursor: pointer; transition: background .2s; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+        .fee-filter-btn:hover { background: rgba(255,255,255,.35); }
+        .fee-filter-btn i { font-size: 12px; }
+
+        /* --- CHART MONTH LABELS: force normal (not italic) --- */
+        #feeCollectionCanvas, #monthlyDuesCanvas { font-style: normal !important; }
+        #feeCollectionCanvas *, #monthlyDuesCanvas * { font-style: normal !important; }
+        .chart-card canvas { font-style: normal !important; }
+
+        /* --- CALENDAR --- */
+        .compact-calendar .datepicker-inline { width: 100%; }
+        .compact-calendar .datepicker-inline .datepicker-days table { width: 100%; }
+        .compact-calendar .datepicker-inline td, .compact-calendar .datepicker-inline th { padding: 3px 0; font-size: 12px; line-height: 1; width: 14.28%; height: 26px; }
+        .compact-calendar .datepicker-inline .datepicker-switch, .compact-calendar .datepicker-inline .prev, .compact-calendar .datepicker-inline .next { font-size: 13px; padding: 4px 0; }
+        
+        /* Calendar events container */
+        .calendar-events { margin-top: 10px; max-height: 120px; overflow-y: auto; overflow-x: hidden; }
+        .calendar-event-item { 
+            display: flex; 
+            align-items: center; 
+            padding: 4px 8px; 
+            margin-bottom: 3px; 
+            background: #f8f9fa; 
+            border-radius: 4px; 
+            font-size: 11px; 
+            border-left: 3px solid #20c9a6;
+        }
+        .calendar-event-item .event-date { 
+            font-weight: 600; 
+            color: #667eea; 
+            margin-right: 8px; 
+            min-width: 60px;
+        }
+        .calendar-event-item .event-title { 
+            flex: 1; 
+            color: #333;
+            word-wrap: break-word;
+        }
+        .calendar-event-item.holiday { border-left-color: #e74a3b; }
+        .calendar-event-item.holiday .event-date { color: #e74a3b; }
+        .calendar-event-item.leave { border-left-color: #667eea; }
+        .calendar-event-item.leave .event-date { color: #667eea; }
+        .calendar-event-item .event-detail { display: block; font-size: 10px; color: #8395a7; }
+        /* Leave calendar day markers */
+        .compact-calendar .datepicker table tr td.cal-holiday a,
+        .compact-calendar .datepicker table tr td.cal-holiday.active a { background: #e74a3b !important; color: #fff !important; }
+        .compact-calendar .datepicker table tr td.cal-leave a,
+        .compact-calendar .datepicker table tr td.cal-leave.active a { background: #667eea !important; color: #fff !important; }
+        
+        /* Ensure responsive layout - force proper height for dashboard */
+        .dashboard-wrapper {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .dashboard-content {
+            flex: 1;
+            overflow-y: auto;
+        }
+        /* Responsive adjustments for smaller screens */
+        @media (max-width: 992px) {
+            .row.g-3 {
+                flex-wrap: wrap !important;
+            }
+            .col-xl-4 {
+                flex: 0 0 100% !important;
+                max-width: 100% !important;
+            }
+            .col-xl-3 {
+                flex: 0 0 50% !important;
+                max-width: 50% !important;
+            }
+        }
+        @media (max-width: 768px) {
+            .col-xl-3 {
+                flex: 0 0 100% !important;
+                max-width: 100% !important;
+            }
+            .stat-cards-row {
+                flex-direction: column !important;
+                gap: 12px !important;
+            }
+        }
+
+        /* --- Responsive --- */
+        @media (max-width: 991px) {
+            .stat-card .stat-content h2 { font-size: 1.3rem; }
+            .stat-card .stat-icon-wrap { width: 50px; height: 50px; font-size: 1.2rem; }
+            .staff-card h3 { font-size: 1.5rem; }
+        }
+        @media (max-width: 767px) {
+            .stat-card { min-height: 100px; }
+            .stat-card .card-body { padding: 1rem; }
+            .stat-card .stat-icon-wrap { width: 45px; height: 45px; font-size: 1.1rem; }
+            .stat-card .stat-content h2 { font-size: 1.2rem; }
+            .stat-card .stat-content h6 { font-size: .7rem; }
+            .staff-card { min-height: 90px; }
+            .staff-card .staff-icon { font-size: 1.4rem; }
+            .staff-card h3 { font-size: 1.3rem; }
+            .page-header { font-size: 1.3rem; }
+        }
+        @media (max-width: 575px) {
+            .stat-card .card-body { padding: .85rem; gap: .75rem; }
+            .stat-card .stat-icon-wrap { width: 40px; height: 40px; font-size: 1rem; border-radius: 12px; }
+            .stat-card .stat-content h2 { font-size: 1.1rem; }
+            .staff-card h3 { font-size: 1.2rem; }
+        }
+    </style>
+
+</head>
+<body>
+
+  
+
+
+    <!-- BEGIN #app -->
+    <div id="app" class="app app-sidebar-fixed app-header-fixed">
+            <!-- BEGIN #header -->
+<div id="header" class="app-header ">
+    <!-- BEGIN navbar-header -->
+    <div class="navbar-header">
+        <a href="/" class="navbar-brand"><span class="navbar-logo"></span> <span><b>Nice Preparatory Public School</b></span></a>
+            <button type="button" class="navbar-mobile-toggler" data-toggle="app-sidebar-mobile">
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+    </div>
+    <!-- END navbar-header -->
+    </ul>
+    <!-- BEGIN header-nav -->
+    <div class="navbar-nav">
+        
+        <div class="navbar-item navbar-form position-relative" style="display:flex; align-items:center;">
+            <div class="navbar-item dropdown" style="margin-left:10px;">
+                <a href="#" class="navbar-link dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown" id="sessionDropdownBtn" style="white-space:nowrap;">
+                    <i class="fa fa-calendar-alt me-1"></i>
+                    <span class="d-flex flex-column align-items-start" style="line-height:1.15;">
+                        <span id="selectedSessionText" style="white-space:nowrap;">Loading...</span>
+                        <span id="sessionAccessBadge" class="badge bg-success mt-1" style="font-size:9px;line-height:1.15;position:static;display:none;">Current</span>
+                    </span>
+                    <b class="caret ms-1"></b>
+                </a>
+                <div class="dropdown-menu" id="sessionDropdownMenu" style="min-width:160px;">
+                    <a href="javascript:;" class="dropdown-item" style="color:#999;">Loading sessions...</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="navbar-item dropdown">
+            <a href="#" data-bs-toggle="dropdown" class="navbar-link dropdown-toggle icon">
+                <i class="fa fa-bell"></i>
+                <span class="badge" id="notificationBadge">0</span>
+            </a>
+            <div class="dropdown-menu media-list dropdown-menu-end" style="width: 360px;">
+                <div class="dropdown-header" id="notificationHeader">NOTIFICATIONS (0)</div>
+                <div id="notificationList" style="max-height: 320px; overflow-y: auto;">
+                    <div class="text-center w-300px py-3">No notification found</div>
+                </div>
+            </div>
+        </div>
+        <div class="navbar-item navbar-user dropdown">
+            <a href="#" class="navbar-link dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown">
+                <div class="image image-icon bg-gray-800 text-gray-600">
+                    <i class="fa fa-user"></i>
+                </div>
+                <span>
+                    <span class="d-none d-md-inline">buffytest@example.com</span>
+                    <b class="caret"></b>
+                </span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-end me-1">
+                <a class="dropdown-item d-flex align-items-center" href="/Identity/Account/Manage">Edit Profile</a>
+                    <a href="javascript:;" class="dropdown-item d-flex align-items-center" data-deleted-records="">
+                        <i class="fa fa-fw fa-trash-alt me-1 ms-n1"></i> Deleted Records
+                    </a>
+                <a href="javascript:;" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#schoolChangeModal">School Change</a>
+                <div class="dropdown-divider"></div>
+       
+                <form class="form-inline" method="post" action="/Identity/Account/Logout?returnUrl=%2FHome%2FAdminDashboard%3Fpage%3D%252F">
+                    <button type="submit" class="dropdown-item"><i class="fa fa-fw fa-sign-out-alt me-1 ms-n1"></i> Log Out</button>
+                <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Oc6uSaeXc9Mmiq2xme9Ng8m519ZrV7Ks0NjUTkMU6s_rLBMlQ38xDWiloRx4zDW08yryCjB5QgrnItv0i7cByBpiL-1Qy6Xar9LsC0P2SRPx1Az9IVwFtRr6Bqyb6DkL0pngU43SKFcCx9r7nZ4LSpYIeb4xe0CbxGtiPI8Ke16IdFC7RLBOF3WqElC6-asww" /></form>
+
+            </div>
+        </div>
+
+
+
+
+    </div>
+    <!-- END header-nav -->
+    <!-- end header-nav -->
+</div>
+<!-- END #header -->
+<div class="modal fade" id="schoolChangeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Change School</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="list-group" id="schoolList"></ul>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="/lib/jquery/dist/jquery.min.js"></script>
+
+<script>
+    var userEmail = 'buffytest@example.com';
+    $(document).ready(function () {
+
+        $('#schoolChangeModal').on('shown.bs.modal', function () {
+            loadSchools();
+        });
+
+        // Vehicle document expiry notifications (topbar bell)
+        loadExpiryNotifications();
+        setInterval(loadExpiryNotifications, 5 * 60 * 1000);
+
+        // Dynamic session dropdown - loaded from SessionMaster table
+        function loadSessionDropdown() {
+            // First get the current (latest) session ID from backend
+            $.ajax({
+                type: 'GET',
+                url: '/CommonBinder/GetCurrentSession',
+                dataType: 'json',
+                success: function (sessionInfo) {
+                    var info = typeof sessionInfo === 'string' ? JSON.parse(sessionInfo) : sessionInfo;
+                    var currentSessionId = info.currentSessionId || 0;
+                    setCookie('CurrentSessionId', currentSessionId, 365);
+
+                    // Now load all sessions for the dropdown
+                    $.ajax({
+                        type: 'GET',
+                        url: '/CommonBinder/loadSchoolWiseSession',
+                        dataType: 'json',
+                        success: function (data) {
+                            var parsed = typeof data === 'string' ? JSON.parse(data) : data;
+                            if (!parsed || parsed.length === 0) {
+                                // This school has no sessions yet -> clear any session
+                                // cookie left over from another school so no foreign
+                                // data can load through it.
+                                setCookie('SelectedSessionId', '', -365);
+                                setCookie('SelectedSessionName', '', -365);
+                                $('#selectedSessionText').text('Select Session');
+                                return;
+                            }
+
+                            var savedSessionId = getCookie('SelectedSessionId');
+                            // If the saved session belongs to a DIFFERENT school (e.g. the
+                            // user switched school), drop it and fall back to this school's
+                            // own session - otherwise pages would keep loading the other
+                            // school's data.
+                            var savedSessionExists = false;
+                            for (var si = 0; si < parsed.length; si++) {
+                                if (String(parsed[si].SessionID) === String(savedSessionId)) {
+                                    savedSessionExists = true;
+                                    break;
+                                }
+                            }
+                            if (savedSessionId && !savedSessionExists) {
+                                setCookie('SelectedSessionId', '', -365);
+                                setCookie('SelectedSessionName', '', -365);
+                                savedSessionId = null;
+                            }
+                            var menuHtml = '';
+                            var defaultSelected = null;
+                            var firstNamed = null;
+
+                            for (var i = 0; i < parsed.length; i++) {
+                                var sid = parsed[i].SessionID;
+                                var sname = parsed[i].SessionName;
+                                if (!sname) continue;
+
+                                var isActive = (savedSessionId && String(savedSessionId) === String(sid));
+                                // When there is no saved session, pre-select the CURRENT
+                                // academic year (fetched above) instead of the first row -
+                                // otherwise a fresh login would start locked in an old
+                                // "Previous" session.
+                                var isDefaultCurrent = (!savedSessionId && currentSessionId && String(currentSessionId) === String(sid));
+                                if (isActive || isDefaultCurrent) {
+                                    defaultSelected = { id: sid, name: sname };
+                                }
+                                if (!savedSessionId && !defaultSelected && firstNamed === null) {
+                                    firstNamed = { id: sid, name: sname };
+                                }
+                                menuHtml += '<a href="javascript:;" class="dropdown-item session-item' + (isActive || isDefaultCurrent ? ' active' : '') + '" data-session-id="' + sid + '" data-session="' + sname + '">' + sname + '</a>';
+                            }
+
+                            // If nothing matched (no saved session and current id missing/absent
+                            // from the list), fall back to the first session in the list.
+                            if (!savedSessionId && !defaultSelected && firstNamed) {
+                                defaultSelected = firstNamed;
+                                $('#sessionDropdownMenu').find('.session-item').first().addClass('active');
+                            }
+
+                            $('#sessionDropdownMenu').html(menuHtml);
+
+                            if (defaultSelected) {
+                                $('#selectedSessionText').text(defaultSelected.name);
+                                setCookie('SelectedSessionId', defaultSelected.id, 365);
+                                setCookie('SelectedSessionName', defaultSelected.name, 365);
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
+        // Session access control: current session = full CRUD, previous = edit/delete only
+        function applySessionAccessControl() {
+            var selectedId = getCookie('SelectedSessionId');
+            var currentId = getCookie('CurrentSessionId');
+            if (!selectedId || !currentId) return;
+
+            var isCurrentSession = String(selectedId) === String(currentId);
+            var path = window.location.pathname.toLowerCase();
+
+            // ── Detect page type ──
+            var isDataPage = (path.indexOf('/enquiry') !== -1 || path.indexOf('/registration') !== -1 || path.indexOf('/studentmanagement') !== -1);
+            var isMasterPage = (path.indexOf('/setup/') !== -1 || path.indexOf('/feehead') !== -1 || path.indexOf('/feetype') !== -1 || path.indexOf('/feestructure') !== -1 || path.indexOf('/feestructuremapping') !== -1 || path.indexOf('/concessionpolicy') !== -1 || path.indexOf('/transport/') !== -1);
+
+            // ── Data page Add buttons ──
+            var addBtnSelectors = '#addSchool, #addEnquiry, #addReg, .btn-add-student, .btn-add-enquiry, .btn-add-registration';
+            // ── Common Master page Add/Save buttons ──
+            var masterSaveBtnSelectors = '#btnSave, #btnAdd, #ConbtnSave';
+            // ── Master page form container (to grey out) ──
+            var masterFormSelectors = '.panel-form, .card-body form, #form1';
+            // ── Edit/Delete icons on master listing tables ──
+            var masterEditDeleteSelectors = 'table .fa-pencil, table .fa-trash, table .fa-edit';
+
+            if (isCurrentSession) {
+                // ── FULL ACCESS ──
+                $(addBtnSelectors).show();
+                $(masterSaveBtnSelectors).show().prop('disabled', false);
+                $('button[type=submit]').prop('disabled', false);
+                $(masterFormSelectors).css('opacity', '1');
+                $(masterEditDeleteSelectors).css('opacity', '1').css('pointer-events', 'auto');
+                $('#sessionAccessBadge').text('Current').removeClass('bg-warning bg-danger').addClass('bg-success').show();
+                // Remove any previous session banner
+                $('#prevSessionBanner').remove();
+            } else {
+                // ── PREVIOUS SESSION ──
+                $(addBtnSelectors).hide();
+                $('#sessionAccessBadge').text('Previous').removeClass('bg-success bg-warning').addClass('bg-danger').show();
+
+                // Common Master pages: hide Add/Save buttons, grey out form, disable edit/delete
+                if (isMasterPage) {
+                    $(masterSaveBtnSelectors).hide();
+                    $(masterFormSelectors).css('opacity', '0.5');
+                    $(masterEditDeleteSelectors).css('opacity', '0.4').css('pointer-events', 'none');
+                    // Show info banner if not already present
+                    if ($('#prevSessionBanner').length === 0) {
+                        var banner = '<div id="prevSessionBanner" class="alert alert-warning d-flex align-items-center" role="alert" style="margin:10px 15px;padding:10px 15px;border-radius:6px;">'
+                            + '<i class="fa fa-exclamation-triangle me-2"></i>'
+                            + '<strong>Previous Session Active</strong>&nbsp;— You can only view data. Adding new records is disabled.'
+                            + '</div>';
+                        var target = $('h4.panel-title').first().parent().parent();
+                        if (target.length) { target.before(banner); }
+                        else { $('body').prepend(banner); }
+                    }
+                }
+
+                // Data pages: hide Add buttons (already done above)
+                // Block form submission for add forms
+                $('form[asp-action]').each(function() {
+                    var action = $(this).attr('asp-action');
+                    if (action && action.toLowerCase().indexOf('filter') === -1) {
+                        $(this).off('submit.sessionBlock').on('submit.sessionBlock', function(e) {
+                            e.preventDefault();
+                            swal('Restricted', 'You cannot add new records in a previous session. Only Edit and Delete are allowed.', 'warning');
+                            return false;
+                        });
+                    }
+                });
+            }
+        }
+
+        function setCookie(name, value, days) {
+            var d = new Date();
+            d.setTime(d.getTime() + (days * 24 * 60 * 60 * 1000));
+            document.cookie = name + '=' + value + ';expires=' + d.toUTCString() + ';path=/';
+        }
+
+        function getCookie(name) {
+            var v = document.cookie.match('(^|;) ?' + name + '=([^;]*)(;|$)');
+            return v ? v[2] : null;
+        }
+
+        // Load on page ready
+        loadSessionDropdown();
+        setTimeout(applySessionAccessControl, 1500);
+
+        // Session dropdown handler (delegated, fires for all current/future items)
+        $(document).on('click', '.session-item', function (e) {
+            e.preventDefault();
+            var sessionText = $(this).text();
+            var sessionId = $(this).data('session-id');
+            $('#selectedSessionText').text(sessionText);
+            $('.session-item').removeClass('active');
+            $(this).addClass('active');
+            setCookie('SelectedSessionId', sessionId, 365);
+            setCookie('SelectedSessionName', sessionText, 365);
+            location.reload();
+        });
+
+    });
+
+    function loadExpiryNotifications() {
+        $.getJSON('/Home/GetExpiryNotifications')
+            .done(function (data) {
+                var count = (data && data.count) ? data.count : 0;
+                $('#notificationBadge').text(count);
+                $('#notificationHeader').text('NOTIFICATIONS (' + count + ')');
+
+                var html = '';
+                if (!data || ((data.upcoming || []).length === 0 && (data.expired || []).length === 0)) {
+                    html = '<div class="text-center w-100 py-3">No notification found</div>';
+                } else {
+                    if (data.upcoming && data.upcoming.length) {
+                        html += '<div class="dropdown-header small text-uppercase" style="background:#f8f9fa;color:#b7791f;">Expiring Soon</div>';
+                        $.each(data.upcoming, function (i, n) {
+                            html += '<a class="dropdown-item d-flex align-items-start" href="' + n.url + '">' +
+                                '<div class="flex-1">' +
+                                '<div class="fw-bold" style="color:#b7791f;">' + n.title + '</div>' +
+                                '<div class="small text-muted">' + n.message + '</div>' +
+                                '</div></a>';
+                        });
+                    }
+                    if (data.expired && data.expired.length) {
+                        html += '<div class="dropdown-header small text-uppercase" style="background:#f8f9fa;color:#d9534f;">Expired</div>';
+                        $.each(data.expired, function (i, n) {
+                            html += '<a class="dropdown-item d-flex align-items-start" href="' + n.url + '">' +
+                                '<div class="flex-1">' +
+                                '<div class="fw-bold text-danger">' + n.title + '</div>' +
+                                '<div class="small text-muted">' + n.message + '</div>' +
+                                '</div></a>';
+                        });
+                    }
+                }
+                $('#notificationList').html(html);
+            })
+            .fail(function () { });
+    }
+    function loadSchools() {
+        $.ajax({
+            url: '/Home/GetSchools',
+            type: 'GET',
+            data: { userEmail: userEmail },
+            success: function (data) {
+                var html = '';
+
+                $.each(data, function (i, s) {
+                    html += `
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        ${s.schoolName}
+                        ${s.isActive ? '<span class="badge bg-success">Active</span>' : `<button class="btn btn-sm btn-primary"onclick="changeSchool(${s.schoolId})"> Activate</button>`}
+                    </li>`;
+                });
+
+                $('#schoolList').html(html);
+            }
+        });
+    }
+       
+     function changeSchool(schoolId) {
+        $.ajax({
+            url: '/Home/ChangeSchool',
+            type: 'POST',
+            data: {
+                schoolId: schoolId,
+                userEmail: userEmail
+            },
+            success: function () {
+                location.reload();
+            }
+        });
+    }
+    
+</script>
+
+
+
+
+            
+<!-- BEGIN #sidebar -->
+<div id="sidebar" class="app-sidebar ">
+    <div class="app-sidebar-content" data-scrollbar="true" data-height="100%">
+        <div class="menu">
+                <div class="menu-profile">
+                    <a href="javascript:;" class="menu-profile-link" data-toggle="app-sidebar-profile" data-target="#appSidebarProfileMenu">
+                        <div class="menu-profile-cover with-shadow"></div>
+                            <div class="menu-profile-image menu-profile-image-icon">
+                                <i class="fa fa-user"></i>
+                            </div>
+                        <div class="menu-profile-info">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1" style="font-size:0.75rem; line-height:1.35; word-break:break-word; overflow:visible; white-space:normal;">buffytest</div>
+                                <div class="menu-caret ms-auto"></div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="menu-item has-sub ">
+                    <a href="javascript:;" class="menu-link">
+                            <div class="menu-icon"><i class="fa fa-university"></i></div>
+                        <div class="menu-text">School Setup</div>
+                            <div class="menu-caret"></div>
+                    </a>
+
+                        <div class="menu-submenu">
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/SetUp/AcademicSessionMaster">
+                                        <div class="menu-text">Academic Session Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/SetUp/BoardMaster">
+                                        <div class="menu-text">Board Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/SetUp/ClassMaster">
+                                        <div class="menu-text">Class &amp; Section Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/SetUp/SchoolMaster">
+                                        <div class="menu-text">School Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/SetUp/StreamMaster">
+                                        <div class="menu-text">Stream Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Home/LoginHistory">
+                                        <div class="menu-text">Login History</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/ActivityLog">
+                                        <div class="menu-text">Activity Log</div>
+                                    </a>
+                                </div>
+                        </div>
+                </div>
+                <div class="menu-item has-sub ">
+                    <a href="javascript:;" class="menu-link">
+                            <div class="menu-icon"><i class="fa fa-folder"></i></div>
+                        <div class="menu-text">Common Masters</div>
+                            <div class="menu-caret"></div>
+                    </a>
+
+                        <div class="menu-submenu">
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Common/Category">
+                                        <div class="menu-text">Caste Category</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Common/Qualification">
+                                        <div class="menu-text">Qualification Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Common/Occupation">
+                                        <div class="menu-text">Occupation Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Common/Country">
+                                        <div class="menu-text">Country Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Common/State">
+                                        <div class="menu-text">State Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Common/City">
+                                        <div class="menu-text">City Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Common/TitleMaster">
+                                        <div class="menu-text">Title Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Common/ReligionMaster">
+                                        <div class="menu-text">Religion Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Common/HouseMaster">
+                                        <div class="menu-text">Student House Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Common/RolePermission">
+                                        <div class="menu-text">Role Permission</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Common/RoleMaster">
+                                        <div class="menu-text">Role Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Common/FeeDueReminder">
+                                        <div class="menu-text">Fee Due Reminder</div>
+                                    </a>
+                                </div>
+                        </div>
+                </div>
+                <div class="menu-item has-sub ">
+                    <a href="javascript:;" class="menu-link">
+                            <div class="menu-icon"><i class="fa fa-folder"></i></div>
+                        <div class="menu-text">Student Enquiry</div>
+                            <div class="menu-caret"></div>
+                    </a>
+
+                        <div class="menu-submenu">
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Enquiry/Enquiry">
+                                        <div class="menu-text">Enquiry Form</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Enquiry/EnqFollowupFilter">
+                                        <div class="menu-text">Enquiry FollowUp</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Enquiry/EnquiryDeleteLog">
+                                        <div class="menu-text">Deletion Log</div>
+                                    </a>
+                                </div>
+                        </div>
+                </div>
+                <div class="menu-item has-sub ">
+                    <a href="javascript:;" class="menu-link">
+                            <div class="menu-icon"><i class="fa fa-folder"></i></div>
+                        <div class="menu-text">Student Registration</div>
+                            <div class="menu-caret"></div>
+                    </a>
+
+                        <div class="menu-submenu">
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Registration">
+                                        <div class="menu-text">Registration Form</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Registration/RegFollowupFilter">
+                                        <div class="menu-text">Registration FollowUp</div>
+                                    </a>
+                                </div>
+                        </div>
+                </div>
+                <div class="menu-item has-sub ">
+                    <a href="javascript:;" class="menu-link">
+                            <div class="menu-icon"><i class="fa fa-folder"></i></div>
+                        <div class="menu-text">Student Management</div>
+                            <div class="menu-caret"></div>
+                    </a>
+
+                        <div class="menu-submenu">
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/StudentManagement/StudentDetail">
+                                        <div class="menu-text">Student Detail</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/ActivityLog/InactiveApprovals">
+                                        <div class="menu-text">Inactive Approvals</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/StudentManagement/RTEApprovals">
+                                        <div class="menu-text">RTE Approvals</div>
+                                    </a>
+                                </div>
+                        </div>
+                </div>
+                <div class="menu-item has-sub ">
+                    <a href="javascript:;" class="menu-link">
+                            <div class="menu-icon"><i class="fa fa-folder"></i></div>
+                        <div class="menu-text">Transport</div>
+                            <div class="menu-caret"></div>
+                    </a>
+
+                        <div class="menu-submenu">
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Transport/Route">
+                                        <div class="menu-text">Route Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Transport/Vehicle">
+                                        <div class="menu-text">Vehicle Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Transport/PickupPoint">
+                                        <div class="menu-text">Pickup Point Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Transport/DraftVehicles">
+                                        <div class="menu-text">Draft Vehicles</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/Transport/KmRate">
+                                        <div class="menu-text">Per Km Charges</div>
+                                    </a>
+                                </div>
+                        </div>
+                </div>
+                <div class="menu-item has-sub ">
+                    <a href="javascript:;" class="menu-link">
+                            <div class="menu-icon"><i class="fa fa-wallet"></i></div>
+                        <div class="menu-text">Fees Management</div>
+                            <div class="menu-caret"></div>
+                    </a>
+
+                        <div class="menu-submenu">
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/FeesManagement/FeeHead">
+                                        <div class="menu-text">Fee Type</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/FeesManagement/FeeType">
+                                        <div class="menu-text">Add Fees</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/FeesManagement/FeesCollection">
+                                        <div class="menu-text">Fees Collection</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/FeesManagement/DuesFees">
+                                        <div class="menu-text">Dues Fees</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/FeesManagement/FeesReport">
+                                        <div class="menu-text">Fees Report</div>
+                                    </a>
+                                </div>
+                        </div>
+                </div>
+                <div class="menu-item has-sub ">
+                    <a href="javascript:;" class="menu-link">
+                            <div class="menu-icon"><i class="fa fa-calendar-alt"></i></div>
+                        <div class="menu-text">Leave Management</div>
+                            <div class="menu-caret"></div>
+                    </a>
+
+                        <div class="menu-submenu">
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/LeaveManagement/Holidays">
+                                        <div class="menu-text">Holiday Master</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/LeaveManagement/LeaveTypes">
+                                        <div class="menu-text">Leave Types</div>
+                                    </a>
+                                </div>
+                                <div class="menu-item ">
+                                    <a class="menu-link" href="/LeaveManagement">
+                                        <div class="menu-text">Staff Leaves</div>
+                                    </a>
+                                </div>
+                        </div>
+                </div>
+
+            <!-- BEGIN minify-button -->
+            <div class="menu-item d-flex">
+                <a href="javascript:;" class="app-sidebar-minify-btn ms-auto" data-toggle="app-sidebar-minify"><i class="fa fa-angle-double-left"></i></a>
+            </div>
+            <!-- END minify-button -->
+        </div>
+    </div>
+</div>
+<div class="app-sidebar-bg"></div>
+<div class="app-sidebar-mobile-backdrop"><a href="#" data-dismiss="app-sidebar-mobile" class="stretched-link"></a></div>
+<!-- END #sidebar -->
+
+
+
+            <div id="content" class="app-content" >
+                <div id="preloader" style="display:none;">
+                    <div class="waviy">
+                        <span style="--i:1">L</span>
+                        <span style="--i:2">o</span>
+                        <span style="--i:3">a</span>
+                        <span style="--i:4">d</span>
+                        <span style="--i:5">i</span>
+                        <span style="--i:6">n</span>
+                        <span style="--i:7">g</span>
+                        <span style="--i:8">.</span>
+                        <span style="--i:9">.</span>
+                        <span style="--i:10">.</span>
+                    </div>
+                </div>
+
+                
+<!-- ================= ROW 1: STAT CARDS ================= -->
+<div class="row mb-4 stat-cards-row" style="display:flex !important; gap:16px; width:100%;">
+    <!-- 4 cards: single row on desktop, 2x2 / stacked on smaller screens (see responsive.css) -->
+    <div style="flex:1; min-width:0;">
+        <div class="card stat-card bg-gradient-blue">
+            <div class="card-body">
+                <div class="stat-icon-wrap"><i class="fas fa-user-graduate"></i></div>
+                <div class="stat-content">
+                    <h6>Total Students</h6>
+                    <h2 class="stat-number" id="statStudents" data-prefix="">0</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div style="flex:1; min-width:0;">
+        <div class="card stat-card bg-gradient-green">
+            <div class="card-body">
+                <div class="stat-icon-wrap"><i class="fas fa-chalkboard-teacher"></i></div>
+                <div class="stat-content">
+                    <h6>Total Teachers</h6>
+                    <h2 class="stat-number" id="statTeachers" data-prefix="">0</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div style="flex:1; min-width:0;">
+        <div class="card stat-card bg-gradient-orange">
+            <div class="card-body">
+                <div class="stat-icon-wrap"><i class="fas fa-coins"></i></div>
+                <div class="stat-content">
+                    <h6>Total Fees Collected</h6>
+                    <h2 class="stat-number" id="statFees" data-prefix="">0</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div style="flex:1; min-width:0;">
+        <div class="card stat-card bg-gradient-red">
+            <div class="card-body">
+                <div class="stat-icon-wrap"><i class="fas fa-cash-register"></i></div>
+                <div class="stat-content">
+                    <h6>Today Collection</h6>
+                    <h2 class="stat-number" id="statToday" data-prefix="">0</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================= ROW 2: CHARTS + CALENDAR ================= -->
+<div class="row g-3 mb-4 d-flex align-items-stretch">
+    <!-- Monthly Fee Collection -->
+    <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12">
+        <div class="card chart-card h-100" style="min-height: 320px;">
+            <div class="panel-heading" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff;">
+                <h4 class="panel-title" style="color: #fff;"><i class="fas fa-chart-bar me-2"></i>Monthly Fee Collection</h4>
+                <div class="panel-heading-btn">
+                    <div class="dropdown">
+                        <button type="button" class="fee-filter-btn dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fas fa-filter"></i>
+                            <span id="feeFilterLabel" class="filter-text">All</span>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end" id="feeFilterMenu" style="min-width:180px; border-radius:10px; box-shadow:0 6px 20px rgba(0,0,0,.2); border:none; z-index:9999;">
+                            <a href="javascript:;" class="dropdown-item fee-filter-option py-2" data-filter="all"><i class="fas fa-globe me-2 text-primary"></i>All (Overall)</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="panel-body" style="height: 260px; position: relative;">
+                <canvas id="feeCollectionCanvas"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Dues -->
+    <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12">
+        <div class="card chart-card h-100" style="min-height: 320px;">
+            <div class="panel-heading" style="background: linear-gradient(135deg, #e74a3b 0%, #c0392b 100%); color: #fff;">
+                <h4 class="panel-title" style="color: #fff;"><i class="fas fa-exclamation-triangle me-2"></i>Monthly Dues</h4>
+            </div>
+            <div class="panel-body" style="height: 260px; position: relative;">
+                <canvas id="monthlyDuesCanvas"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leave Calendar -->
+    <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12">
+        <div class="card chart-card h-100 compact-calendar" style="min-height: 320px;">
+            <div class="panel-heading" style="background: linear-gradient(135deg, #20c9a6 0%, #17a689 100%); color: #fff;">
+                <h4 class="panel-title" style="color: #fff;"><i class="fas fa-calendar-alt me-2"></i>Leave Calendar</h4>
+                <div class="panel-heading-btn">
+                    <a href="/LeaveManagement" class="fee-filter-btn text-decoration-none" title="Manage leaves and holidays">
+                        <i class="fas fa-cog"></i> Manage
+                    </a>
+                </div>
+            </div>
+            <div class="panel-body p-2" style="overflow: hidden;">
+                <div id="dashboard-datepicker"></div>
+                <div class="d-flex gap-3 px-1 pb-1" style="font-size:10px;color:#8395a7;">
+                    <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#e74a3b;margin-right:3px;"></span>Holiday</span>
+                    <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#667eea;margin-right:3px;"></span>Staff Leave</span>
+                </div>
+                <div id="calendarEventsContainer" class="calendar-events"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================= ROW 3: STAFF ROLE CARDS ================= -->
+<div class="row g-3 mb-3 d-flex align-items-stretch">
+    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6">
+        <div class="card staff-card staff-blue h-100">
+            <div class="card-body">
+                <div class="staff-icon"><i class="fas fa-user-shield"></i></div>
+                <h6>Admin</h6>
+                <h3 id="staffAdmin">0</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6">
+        <div class="card staff-card staff-green h-100">
+            <div class="card-body">
+                <div class="staff-icon"><i class="fas fa-calculator"></i></div>
+                <h6>Accountant</h6>
+                <h3 id="staffAccountant">0</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6">
+        <div class="card staff-card staff-purple h-100">
+            <div class="card-body">
+                <div class="staff-icon"><i class="fas fa-book"></i></div>
+                <h6>Librarian</h6>
+                <h3 id="staffLibrarian">0</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6">
+        <div class="card staff-card staff-teal h-100">
+            <div class="card-body">
+                <div class="staff-icon"><i class="fas fa-users"></i></div>
+                <h6>Total Staff</h6>
+                <h3 id="staffTotal">0</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+                <!-- Footer: rendered INSIDE the content column so it always
+                     respects the sidebar offset (expanded / minified / mobile)
+                     and never slides underneath the fixed sidebar menu. -->
+                <footer class="app-footer">
+                    <div class="container-fluid">
+                        <div class="row">
+                            <div class="col-12 text-center">
+                                &copy; 2026 - Nice Preparatory Public School. All rights reserved.
+                            </div>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+       
+
+        
+    </div>
+    <!-- END #app -->
+    <!-- ================== BEGIN core-js ================== -->
+    <script>
+        // Measure the REAL fixed-header height and publish it as a CSS variable.
+        // The theme reserves a hard-coded 50px for .app-header-fixed, but this app's
+        // header (two-line session picker) is taller, so responsive.css reserves
+        // var(--app-header-h) + 2px instead. Re-measures on resize and after fonts
+        // load so the reservation always matches the visible header.
+        (function () {
+            function measureHeader() {
+                var h = document.getElementById('header');
+                if (!h) return;
+                var height = Math.round(h.getBoundingClientRect().height);
+                if (height > 0) {
+                    document.documentElement.style.setProperty('--app-header-h', height + 'px');
+                }
+            }
+            document.addEventListener('DOMContentLoaded', measureHeader);
+            window.addEventListener('load', measureHeader);
+            window.addEventListener('resize', measureHeader);
+            if (document.fonts && document.fonts.ready) { document.fonts.ready.then(measureHeader); }
+        })();
+    </script>
+    <script src="/lib/jquery/dist/jquery.min.js?v=o88AwQnZB-VDvE9tvIXrMQaPlFFSUTR-nldQm1LuPXQ"></script>
+    <script src="/js/vendor.min.js?v=kmmXBT_AZKkDDzEHTRLBL4KPnIgLDnldU_oG9iWe_xU"></script>
+    <script src="/js/app.min.js?v=8O4hdhIkW7gcZrLDdjHlN-IjORwsFLzbqgObs47ifZM"></script>
+    <script src="/js/Scripts/SetUp.js?v=8gEoPwPRv6SeXgZeAPUy93Gyecvka3eJ5jdOb5dojf0"></script>
+    <script src="/plugins/datatables.net/js/jquery.dataTables.min.js?v=hMOOju_zavxcwBsZt0hWn5kBaKk6QOfAKiAUgCJvUi0"></script>
+    <script src="/plugins/datatables.net-bs5/js/dataTables.bootstrap5.js?v=EJU3ep3zEnIJG3defPTDCYT-VuEay23sA7pDISNW9eM"></script>
+    <script src="/plugins/parsleyjs/dist/parsley.min.js?v=pEdn_pJ2tyT37axbEIPkyUUfuG1yXR0-YV-h-jphem4"></script>
+    <script src="/js/Scripts/loader.js?v=ZV3RnKjf7n4ahgyNhD6rZscXi7VyLuYK7r-FSRH2aeo"></script>
+    <!-- Offline save/sync UX layer: banner, pending rows in listings, sync notifications.
+         Skipped for anonymous users (login/register pages) and Identity-area pages — the
+         offline queue only applies to authenticated ERP data-entry forms, so the plug
+         banner must never appear on the login screen. -->
+        <script src="/js/Scripts/OfflineSync.js?v=VOsmWdMJVfqspgTq_Kn6MALKbUD2HItoy-CknMj-hno"></script>
+        <!-- Deleted records viewer: shared by every page that has a
+             "Deleted records" button. Nothing is hard deleted, so the admin can
+             always open the archived rows with the reason and the permission. -->
+        <script src="/js/Scripts/DeletedRecords.js?v=1akHxmZj03DXsePXXPOWP1bboCbSoWJcNXvyb60suws"></script>
+
+    <!-- ================== END core-js ================== -->
+    
+    <script src="/lib/chart.js/dist/chart.min.js"></script>
+    <script src="/lib/bootstrap-datepicker/dist/js/bootstrap-datepicker.js"></script>
+
+    <script>
+        "use strict";
+
+        // ===== Cookie helper (same as _Header.cshtml) =====
+        function getCookie(name) {
+            var v = document.cookie.match('(^|;) ?' + name + '=([^;]*)(;|$)');
+            return v ? v[2] : null;
+        }
+
+        $(function () {
+            var collectionChart = null;
+            var duesChart = null;
+
+            // ===== Monthly Fee Collection (Chart.js Bar) =====
+            function renderFeeCollectionChart(filterType) {
+                filterType = filterType || 'all';
+                var sessionId = getCookie('SelectedSessionId') || '0';
+
+                $.ajax({
+                    url: '/Home/GetDashboardMonthlyCollection',
+                    type: 'GET',
+                    data: { filter: filterType, sessionId: sessionId },
+                    dataType: 'json',
+                    success: function (data) {
+                        if (!data || !data.length) return;
+
+                        var labels = data.map(function (d) { return d.month; });
+                        var values = data.map(function (d) { return d.amount; });
+
+                        var ctx = document.getElementById('feeCollectionCanvas').getContext('2d');
+
+                        // Destroy previous chart if exists
+                        if (collectionChart) { collectionChart.destroy(); }
+
+                        // Create gradient
+                        var gradient = ctx.createLinearGradient(0, 0, 0, 300);
+                        gradient.addColorStop(0, 'rgba(102, 126, 234, 0.9)');
+                        gradient.addColorStop(1, 'rgba(118, 75, 162, 0.6)');
+
+                        var hoverGradient = ctx.createLinearGradient(0, 0, 0, 300);
+                        hoverGradient.addColorStop(0, 'rgba(102, 126, 234, 1)');
+                        hoverGradient.addColorStop(1, 'rgba(118, 75, 162, 0.8)');
+
+                        collectionChart = new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: labels,
+                                datasets: [{
+                                    label: 'Collection',
+                                    data: values,
+                                    backgroundColor: gradient,
+                                    hoverBackgroundColor: hoverGradient,
+                                    borderRadius: 8,
+                                    borderSkipped: false,
+                                    barThickness: 28,
+                                    maxBarThickness: 35
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                animation: {
+                                    duration: 1200,
+                                    easing: 'easeOutQuart'
+                                },
+                                plugins: {
+                                    legend: { display: false },
+                                    tooltip: {
+                                        enabled: true,
+                                        backgroundColor: 'rgba(26, 26, 46, 0.95)',
+                                        titleColor: '#a5b1f7',
+                                        bodyColor: '#fff',
+                                        titleFont: { size: 13, weight: 'bold' },
+                                        bodyFont: { size: 14, weight: '600' },
+                                        padding: 12,
+                                        cornerRadius: 10,
+                                        displayColors: false,
+                                        borderColor: 'rgba(255,255,255,0.1)',
+                                        borderWidth: 1,
+                                        callbacks: {
+                                            title: function (items) { return items[0].label; },
+                                            label: function (item) {
+                                                var val = item.parsed.y;
+                                                return 'Collection: ' + val.toLocaleString('en-IN');
+                                            }
+                                        }
+                                    }
+                                },
+                                scales: {
+                                    x: {
+                                        grid: { display: false },
+                                        ticks: { font: { family: "'-Segoe UI', Arial, sans-serif", size: 12, weight: '500', style: 'normal' }, color: '#555', maxRotation: 0, minRotation: 0 }
+                                    },
+                                    y: {
+                                        beginAtZero: true,
+                                        grid: { color: 'rgba(0,0,0,.06)', drawBorder: false },
+                                        ticks: {
+                                            font: { family: "'-Segoe UI', Arial, sans-serif", size: 11 },
+                                            color: '#999',
+                                            callback: function (val) {
+                                                if (val >= 1000) return (val / 1000) + 'K';
+                                                return val;
+                                            }
+                                        }
+                                    }
+                                },
+                                interaction: {
+                                    intersect: false,
+                                    mode: 'index'
+                                }
+                            }
+                        });
+                    }
+                });
+            }
+
+            // ===== Monthly Dues (Chart.js Line) =====
+            function renderMonthlyDuesChart() {
+                var sessionId = getCookie('SelectedSessionId') || '0';
+                $.ajax({
+                    url: '/Home/GetDashboardMonthlyDues',
+                    type: 'GET',
+                    data: { sessionId: sessionId },
+                    dataType: 'json',
+                    success: function (data) {
+                        if (!data || !data.length) return;
+
+                        var labels = data.map(function (d) { return d.month; });
+                        var duesValues = data.map(function (d) { return d.dues; });
+                        var expectedValues = data.map(function (d) { return d.expected; });
+
+                        var ctx = document.getElementById('monthlyDuesCanvas').getContext('2d');
+
+                        if (duesChart) { duesChart.destroy(); }
+
+                        // Gradient fill for dues line
+                        var fillGradient = ctx.createLinearGradient(0, 0, 0, 300);
+                        fillGradient.addColorStop(0, 'rgba(231, 74, 59, 0.25)');
+                        fillGradient.addColorStop(1, 'rgba(231, 74, 59, 0.02)');
+
+                        duesChart = new Chart(ctx, {
+                            type: 'line',
+                            data: {
+                                labels: labels,
+                                datasets: [
+                                    {
+                                        label: 'Dues',
+                                        data: duesValues,
+                                        borderColor: '#e74a3b',
+                                        borderWidth: 3,
+                                        pointRadius: 5,
+                                        pointBackgroundColor: '#fff',
+                                        pointBorderColor: '#e74a3b',
+                                        pointBorderWidth: 2.5,
+                                        pointHoverRadius: 8,
+                                        pointHoverBackgroundColor: '#e74a3b',
+                                        pointHoverBorderColor: '#fff',
+                                        pointHoverBorderWidth: 3,
+                                        fill: true,
+                                        backgroundColor: fillGradient,
+                                        tension: 0.35
+                                    }
+                                ]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                animation: {
+                                    duration: 1400,
+                                    easing: 'easeOutQuart'
+                                },
+                                plugins: {
+                                    legend: { display: false },
+                                    tooltip: {
+                                        enabled: true,
+                                        backgroundColor: 'rgba(26, 26, 46, 0.95)',
+                                        titleColor: '#ff6b6b',
+                                        bodyColor: '#fff',
+                                        titleFont: { size: 13, weight: 'bold' },
+                                        bodyFont: { size: 12, weight: '500' },
+                                        padding: 14,
+                                        cornerRadius: 10,
+                                        borderColor: 'rgba(255,255,255,0.1)',
+                                        borderWidth: 1,
+                                        displayColors: false,
+                                        callbacks: {
+                                            title: function (items) { return items[0].label; },
+                                            label: function (item) {
+                                                var idx = item.dataIndex;
+                                                var d = data[idx];
+                                                if (d.dues > 0) {
+                                                    return 'Pending Dues: ' + d.dues.toLocaleString('en-IN');
+                                                } else {
+                                                    return 'No Dues - All Paid';
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                scales: {
+                                    x: {
+                                        grid: { display: false },
+                                        ticks: { font: { family: "'-Segoe UI', Arial, sans-serif", size: 12, weight: '500', style: 'normal' }, color: '#555', maxRotation: 0, minRotation: 0 }
+                                    },
+                                    y: {
+                                        beginAtZero: true,
+                                        grid: { color: 'rgba(0,0,0,.06)', drawBorder: false },
+                                        ticks: {
+                                            font: { family: "'-Segoe UI', Arial, sans-serif", size: 11 },
+                                            color: '#999',
+                                            callback: function (val) {
+                                                if (val >= 1000) return (val / 1000) + 'K';
+                                                return val;
+                                            }
+                                        }
+                                    }
+                                },
+                                interaction: {
+                                    intersect: false,
+                                    mode: 'index'
+                                }
+                            }
+                        });
+                    }
+                });
+            }
+
+            // ===== Fee Type filter options (loaded from DB — same master as Fees Report / Fee Type page) =====
+            function loadFeeTypeFilterOptions() {
+                $.ajax({
+                    url: '/Home/GetFeeTypeListForGraph',
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function (res) {
+                        var items = (res && res.success && res.data) ? res.data : [];
+                        var html = '<a href="javascript:;" class="dropdown-item fee-filter-option py-2" data-filter="all"><i class="fas fa-globe me-2 text-primary"></i>All (Overall)</a>';
+                        var iconMap = {
+                            registration: 'fa-file-alt text-info',
+                            admission: 'fa-user-plus text-success',
+                            tuition: 'fa-graduation-cap text-warning',
+                            tution: 'fa-graduation-cap text-warning',
+                            examination: 'fa-pen-fancy text-danger',
+                            transport: 'fa-bus text-secondary',
+                            hostel: 'fa-bed text-secondary',
+                            sports: 'fa-futbol text-danger'
+                        };
+                        for (var i = 0; i < items.length; i++) {
+                            var name = items[i].name || '';
+                            if (!name) continue;
+                            var key = name.toLowerCase();
+                            var icon = iconMap[key] || 'fa-tag text-primary';
+                            html += '<a href="javascript:;" class="dropdown-item fee-filter-option py-2" data-filter="' + key + '"><i class="fas ' + icon + ' me-2"></i>' + name + '</a>';
+                        }
+                        $('#feeFilterMenu').html(html);
+                    },
+                    error: function () {
+                        // Keep default options on failure
+                    }
+                });
+            }
+
+            // ===== Filter click (event delegation — works for dynamically added items) =====
+            $(document).on('click', '.fee-filter-option', function (e) {
+                e.preventDefault();
+                var label = $(this).text();
+                var filter = $(this).data('filter');
+                $('#feeFilterLabel').text(label);
+                renderFeeCollectionChart(filter);
+            });
+
+            // ===== Leave Calendar (holidays + approved staff leaves) =====
+            // One month is shown by the datepicker itself. Navigating with the
+            // datepicker arrows reloads that month, and the previous/next months
+            // are fetched too so holidays of the days visible in the 6-week grid
+            // are always highlighted.
+            var calDate = new Date();
+            var calHolidayDates = {};
+            var calLeaveDates = {};
+            var calInitialised = false;
+
+            function calPad(n) { return (n < 10 ? '0' : '') + n; }
+            function calKey(date) {
+                return date.getFullYear() + '-' + calPad(date.getMonth() + 1) + '-' + calPad(date.getDate());
+            }
+
+            function initDatepicker() {
+                var $dp = $('#dashboard-datepicker');
+                if (!calInitialised) {
+                    try { $dp.datepicker('destroy'); } catch (e) { }
+                    $dp.datepicker({
+                        format: 'yyyy-mm-dd',
+                        todayHighlight: true,
+                        beforeShowDay: function (date) {
+                            var key = calKey(date);
+                            if (calHolidayDates[key]) return { classes: 'cal-holiday', tooltip: calHolidayDates[key] };
+                            if (calLeaveDates[key]) return { classes: 'cal-leave', tooltip: calLeaveDates[key] };
+                            return {};
+                        }
+                    }).on('changeMonth', function (e) {
+                        if (!e.date) return;
+                        calDate = new Date(e.date.getFullYear(), e.date.getMonth(), 1);
+                        loadCalendarEvents();
+                    });
+                    calInitialised = true;
+                }
+                try { $dp.datepicker('update', new Date(calDate.getFullYear(), calDate.getMonth(), 1)); } catch (e) { }
+            }
+
+            function fetchCalendarMonth(year, month) {
+                return $.ajax({
+                    url: '/Home/GetCalendarEvents',
+                    type: 'GET',
+                    data: { year: year, month: month },
+                    dataType: 'json'
+                });
+            }
+
+            function loadCalendarEvents() {
+                var year = calDate.getFullYear();
+                var month = calDate.getMonth() + 1;
+                var prev = month === 1 ? { y: year - 1, m: 12 } : { y: year, m: month - 1 };
+                var next = month === 12 ? { y: year + 1, m: 1 } : { y: year, m: month + 1 };
+
+                $('#calendarEventsContainer').html('<div class="text-muted text-center" style="font-size:11px; padding:8px;">Loading...</div>');
+
+                $.when(
+                    fetchCalendarMonth(prev.y, prev.m),
+                    fetchCalendarMonth(year, month),
+                    fetchCalendarMonth(next.y, next.m)
+                ).done(function (prevRes, currentRes, nextRes) {
+                    var currentMonthKey = year + '-' + calPad(month);
+                    var all = [];
+                    $.each([prevRes, currentRes, nextRes], function (_, res) {
+                        var rows = (res && res[0]) ? res[0] : (res || []);
+                        if (rows && rows.length) all = all.concat(rows);
+                    });
+
+                    calHolidayDates = {};
+                    calLeaveDates = {};
+                    var currentEvents = [];
+
+                    $.each(all, function (idx, evt) {
+                        var iso = evt.eventDate || '';
+                        if (!iso) return;
+
+                        var eventType = evt.eventType || 'Holiday';
+                        var title = evt.eventTitle || '';
+                        if (eventType === 'Holiday') calHolidayDates[iso] = title;
+                        else calLeaveDates[iso] = title;
+
+                        // The list under the calendar only describes this month.
+                        if (iso.substring(0, 7) === currentMonthKey) currentEvents.push(evt);
+                    });
+
+                    currentEvents.sort(function (a, b) { return (a.eventDate || '').localeCompare(b.eventDate || ''); });
+
+                    if (!currentEvents.length) {
+                        $('#calendarEventsContainer').html('<div class="text-muted text-center" style="font-size:11px; padding:8px;">No holidays or staff leaves this month</div>');
+                    } else {
+                        var html = '';
+                        $.each(currentEvents, function (idx, evt) {
+                            var dateStr = '';
+                            var iso = evt.eventDate || '';
+                            if (iso) {
+                                var parts = iso.split('-');
+                                if (parts.length === 3) {
+                                    var d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+                                    dateStr = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+                                }
+                            }
+
+                            var eventType = evt.eventType || 'Holiday';
+                            var eventClass = eventType === 'Holiday' ? 'holiday' : 'leave';
+                            var title = evt.eventTitle || '';
+
+                            html += '<div class="calendar-event-item ' + eventClass + '" title="' + (evt.eventDetail || '') + '">';
+                            html += '<span class="event-date">' + dateStr + '</span>';
+                            html += '<span class="event-title">' + title +
+                                    (evt.eventDetail ? '<span class="event-detail">' + evt.eventDetail + '</span>' : '') +
+                                    '</span>';
+                            html += '</div>';
+                        });
+                        $('#calendarEventsContainer').html(html);
+                    }
+
+                    initDatepicker();
+                }).fail(function () {
+                    initDatepicker();
+                    $('#calendarEventsContainer').html('<div class="text-muted text-center" style="font-size:11px; padding:8px;">Unable to load the leave calendar</div>');
+                });
+            }
+
+            // Load the leave calendar on page load
+            loadCalendarEvents();
+
+            // ===== Load Dashboard Stats (session-wise from topbar) =====
+            function loadDashboardStats() {
+                var sessionId = getCookie('SelectedSessionId') || '0';
+                console.log('[Dashboard] Loading stats for session:', sessionId);
+                $.ajax({
+                    url: '/Home/GetDashboardStats',
+                    type: 'GET',
+                    data: { sessionId: sessionId },
+                    dataType: 'json',
+                    success: function (d) {
+                        console.log('[Dashboard] Stats response:', d);
+                        if (!d) return;
+                        $('#statStudents').text(parseInt(d.totalStudents || 0).toLocaleString('en-IN'));
+                        $('#statTeachers').text(parseInt(d.totalTeachers || 0).toLocaleString('en-IN'));
+                        $('#statFees').text(d.totalFees || '0');
+                        $('#statToday').text(d.todayCollection || '0');
+                        $('#statDues').text(d.monthlyDues || '0');
+                    },
+                    error: function (e) {
+                        console.error('[Dashboard] Stats AJAX error:', e.status, e.statusText);
+                    }
+                });
+            }
+
+            // ===== Load Staff Counts =====
+            function loadDashboardStaff() {
+                $.ajax({
+                    url: '/Home/GetDashboardStaffCounts',
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function (d) {
+                        console.log('[Dashboard] Staff response:', d);
+                        if (!d) return;
+                        $('#staffAdmin').text(d.adminCount || 0);
+                        $('#staffAccountant').text(d.accountantCount || 0);
+                        $('#staffLibrarian').text(d.librarianCount || 0);
+                        $('#staffTotal').text(d.totalStaff || 0);
+                    },
+                    error: function (e) {
+                        console.error('[Dashboard] Staff AJAX error:', e.status, e.statusText);
+                    }
+                });
+            }
+
+            // ===== Load all =====
+            console.log('[Dashboard] Page loaded, cookie:', document.cookie);
+            loadFeeTypeFilterOptions();
+            renderFeeCollectionChart('all');
+            renderMonthlyDuesChart();
+            loadDashboardStats();
+            loadDashboardStaff();
+        });
+    </script>
+
+    <script>
+
+        $(document).ready(function() {
+            // ---- Desktop topbar: always keep the header fixed at the top ----
+            // The theme stores an 'app-header-fixed' cookie from the old Theme
+            // Panel toggle; if it was ever switched off, the header stops being
+            // fixed and scrolls/sticks with the page content. Re-apply the class
+            // on desktop and clear the stale cookie so it can't recur.
+            try { document.cookie = 'app-header-fixed=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'; } catch (e) { }
+            var $appEl = $('#app'), $hdr = $('#header');
+            if ($appEl.length && $hdr.length && window.innerWidth >= 768 && !$appEl.hasClass('app-header-fixed')) {
+                $appEl.addClass('app-header-fixed');
+            }
+
+            const $input = $('#menuSearchInput');
+        const $dropdown = $('#searchDropdown');
+        let debounceTimeout = null;
+
+        $input.on('keyup', function() {
+            clearTimeout(debounceTimeout);
+            const keyword = $.trim($input.val());
+            if (keyword.length < 2) {
+                $dropdown.hide().empty();
+                return;
+            }
+            debounceTimeout = setTimeout(() => {
+                $.getJSON(`/Menu/SearchSubMenu?keyword=${encodeURIComponent(keyword)}`)
+                    .done(function(data) {
+                        if (!$.isArray(data) || data.length === 0) {
+                            $dropdown.hide().empty();
+                            return;
+                        }
+                        let html = '';
+                        let lastMainMenu = '';
+                        $.each(data, function(index, item) {
+                            if (item.mainMenu !== lastMainMenu) {
+                                html += `<div style="font-weight:bold; background:#f8f9fa; padding:4px 8px;">${item.mainMenu}</div>`;
+                                lastMainMenu = item.mainMenu;
+                            }
+                            html += `<div style="padding-left:20px; padding:2px 8px; display:flex; align-items:center;">
+                                <a href="/${item.controller}/${item.action}" style="text-decoration:none; margin-right:8px;">${item.subMenu}</a>
+                                <button class="star-btn" data-controller="${item.controller}" data-action="${item.action}" title="Add to Favorites" style="background:none;border:none;cursor:pointer;font-size:18px;">&#9733;</button>
+                            </div>`;
+                        });
+                        $dropdown.html(html).show();
+
+                        $dropdown.find('.star-btn').off('click').on('click', function(e) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            const controller = $(this).data('controller');
+                            const action = $(this).data('action');
+                            $.ajax({
+                                url: '/Menu/AddFavorite',
+                                method: 'POST',
+                                contentType: 'application/json',
+                                data: JSON.stringify({ controller, action }),
+                                success: function(response) {
+                                    // Optional: show notification
+                                }
+                            });
+                        });
+                    })
+                    .fail(function() {
+                        $dropdown.hide().empty();
+                    });
+            }, 250);
+        });
+
+                $('#favoritesBtn').on('click', function() {
+            const $favDropdown = $('#favoritesDropdown');
+
+            if ($favDropdown.is(':visible')) {
+                $favDropdown.hide();
+                return;
+            }
+
+            $.getJSON('/Menu/GetFavorites')
+            .done(function(data) {
+                if (!$.isArray(data) || data.length === 0) {
+                    $favDropdown.html('<div class="dropdown-item">No favorites found</div>').show();
+                    return;
+                }
+
+                let html = '';
+                $.each(data, function(index, item) {
+                    html += `<a class="dropdown-item" href="/${item.controller}/${item.action}">
+                                ${item.subMenu}
+                            </a>`;
+                });
+
+                $favDropdown.html(html).show();
+            })
+            .fail(function() {
+                $favDropdown.html('<div class="dropdown-item text-danger">Failed to load favorites</div>').show();
+            });
+        });
+
+        // Optional: Hide dropdown when clicking outside
+        $(document).on('click', function(e) {
+            if (!$(e.target).closest('#favoritesBtn, #favoritesDropdown').length) {
+                $('#favoritesDropdown').hide();
+            }
+        });
+                
+        // window.addEventListener("load", function () {
+        //     document.getElementById("pagePreloader").style.display = "none";
+        // });
+
+            
+    
+        });
+    </script>
+
+    <!-- Session Idle Timeout: Auto-logout after 3 minutes of inactivity -->
+    <script>
+        (function () {
+            var IDLE_TIMEOUT = 1 * 60 * 1000; // 3 minutes in milliseconds
+            var timer = null;
+            var warningTimer = null;
+
+            function resetTimer() {
+                clearTimeout(timer);
+                clearTimeout(warningTimer);
+
+                // Show warning at 2.5 minutes (5 seconds before logout)
+                warningTimer = setTimeout(function () {
+                    if (typeof swal !== 'undefined') {
+                        swal({
+                            title: 'Session Expiring!',
+                            text: 'Your session will expire in 5 seconds due to inactivity.',
+                            type: 'warning',
+                            timer: 5000,
+                            showConfirmButton: false
+                        });
+                    }
+                }, IDLE_TIMEOUT - 5000);
+
+                // Logout at 3 minutes
+                timer = setTimeout(function () {
+                    window.location.href = '/Identity/Account/Login';
+                }, IDLE_TIMEOUT);
+            }
+
+            // Reset timer on user activity
+            ['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart', 'click'].forEach(function (evt) {
+                document.addEventListener(evt, resetTimer, { passive: true });
+            });
+
+            // Start timer on page load
+            resetTimer();
+        })();
+    </script>
+</body>
+</html>

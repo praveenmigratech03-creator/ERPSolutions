@@ -1,0 +1,437 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model ERPSolutions.Models.FeeStructureAssignmentVM
+@{
+    ViewBag.Title = "Create Fee Structure";
+}
+
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE">
+        <strong>Error!</strong> @TempData["Errormsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong> @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+    <strong id="ptag"> </strong>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+
+<div class="container-fluid p-4 bg-light @(ViewData.ModelState.ErrorCount > 0 ? "d-none" : "")" id="FeeStructureMListSection">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-primary">Fee Structure Mapping List</h3>
+        <button id="btnAddFeeStructureM" class="btn btn-primary">
+            ➕ Add Fee Structure Mapping
+        </button>
+    </div>
+
+    <!-- Search -->
+    <div class="mb-3">
+        <input type="text" class="form-control w-25" placeholder="Search...">
+    </div>
+    <!-- Card -->
+    <div class="card shadow-sm">
+        <div class="card-header  text-white fw-bold" style="background: #20252a;">
+            Fee Structure Mapping List
+        </div>
+        <div class="card-body">
+
+            <table class="table table-bordered text-center">
+                <thead class="table-light">
+                    <tr>
+                        <th>Action</th>
+                        <th>School</th>
+                        <th>Session</th>
+                        <th>Stream</th>
+                        <th>Wing</th>
+                        <th>Fee Structure</th>
+                        <th>Fee Type</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.AssignmentList)
+                    {
+                        <tr>
+                            <td>
+
+                                <i class="fa fa-pencil" onclick="viewAssignment(@item.AssignmentId)" aria-hidden="true" title="Share Reports" style="cursor: pointer;text-indent: 1em; "></i>
+                                <i class="fa fa-trash" onclick="DeleteAssignment(@item.AssignmentId)" aria-hidden="true" title="Delete Data" style="cursor: pointer;"></i>
+                            </td>
+                            <td>@item.SchoolName</td>
+                            <td>@item.SessionName</td>
+                            <td>@item.StreamName</td>
+                            <td>@item.WingName</td>
+                            <td>@item.StructureName</td>
+                            <td>@item.FeeTypeName</td>
+                            <td>@item.Amount</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+</div>
+
+
+
+
+<div id="feeStructureMSection" style="display:none;">
+    <br />
+    <div class="col-md-2">
+
+        <button id="btnBackFeeStructureM" class="btn btn-secondary mb-3">
+            ⬅ Back
+        </button>
+    </div>
+
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+        <strong id="ptag"> </strong>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="panel panel-inverse mb-4">
+        <div class="panel-heading">
+            <h4 class="panel-title">Fee Structure Mapping and Approval</h4>
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel-body p-4 border rounded-bottom bg-white">
+        <form asp-controller="FeesManagement" asp-action="SaveFeeStructureAssignment" method="post" id="frmFeeStructureM">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="AssignmentId" />
+            <div class="card shadow-sm mb-4">
+
+                <div class="card-header  text-white fw-bold" style="background: #20252a;">
+                    Select Criteria
+                </div>
+
+                <div class="card-body">
+                    <div class="row g-3">
+
+                        <!-- School -->
+                        <div class="col-md-4">
+                            <label class="form-label required">School</label>
+                            <select asp-for="SchoolId"
+                                    asp-items="@(new SelectList(Model.Schools, "SchoolId", "SchoolName"))"
+                                    class="form-select">
+                                <option value="">Select School</option>
+                            </select>
+                        </div>
+
+                        <!-- Academic Session -->
+                        <div class="col-md-4">
+                            <label class="form-label required">Academic Session</label>
+                            <select asp-for="AcademicSessionId"
+                                    asp-items="@(new SelectList(Model.SessionMasters, "SessionID", "SessionName"))"
+                                    class="form-select">
+                                <option value="">Select Session</option>
+                            </select>
+                        </div>
+
+                        <!-- Admission Category -->
+                        <div class="col-md-4">
+
+                            <label class="form-label" for="Stream">Admission Category</label>
+
+                            <select asp-for="AdmissionCategoryId"
+                                    asp-items="@(new SelectList(Model.AdmissionCategory, "CategoryID", "CategoryName"))"
+                                    class="form-select">
+                                <option value="">Select Stream</option>
+                            </select>
+                        </div>
+
+                        <!-- Stream -->
+                        <div class="col-md-4">
+                            <label class="form-label" for="Stream">Stream</label>
+                            <select asp-for="StreamId"
+                                    asp-items="@(new SelectList(Model.Stream, "streamId", "StreamName"))"
+                                    class="form-select">
+                                <option value="">Select Stream</option>
+                            </select>
+                        </div>
+
+                        <!-- Wing -->
+                        <div class="col-md-4">
+                            <label class="form-label required">Wing</label>
+                            <select asp-for="WingId"
+                                    asp-items="@(new SelectList(Model.Wing, "id", "wingName"))"
+                                    class="form-select">
+                                <option value="">Select Wing</option>
+                            </select>
+                        </div>
+
+                        <!-- Clear Button -->
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button id="BtnClearM" type="button" class="btn btn-secondary" onclick="clearFeeStructureForm()">Clear</button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div id="feeStructureSection" class="card shadow-sm mb-4 d-none">
+                <div class="card shadow-sm mb-4">
+
+                    <div class="card-header  text-white fw-bold" style="background: #20252a;">
+                        Fee Structure
+                    </div>
+                    <div class="card-body">
+                        <label class="form-label required">Fee Structure</label>
+                        <select asp-for="FeeStructureId" asp-items="@(new SelectList(Model.FeeStructures, "FeeStructureId", "StructureName"))"
+                                class="form-select">
+                            <option value="">Select Fee Structure</option>
+                        </select>
+                        <span asp-validation-for="FeeStructureId" class="text-danger"></span>
+                    </div>
+
+                </div>
+            </div>
+            <div id="classGridSection" class="card shadow-sm d-none">
+                <div class="card shadow-sm mb-4">
+
+                    <div class="card-header  text-white fw-bold" style="background: #20252a;">
+                        Class Grid
+                    </div>
+
+                    <div class="card-body p-0">
+                        <table class="table table-bordered text-center mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-start ps-3">Class Name</th>
+                                    <th>New Students</th>
+                                    <th>Old Students</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int i = 0; i < Model.ClassList.Count; i++)
+                                {
+                                    <tr>
+                                        <td class="text-start ps-3">
+                                            @Model.ClassList[i].ClassName
+                                            <input type="hidden" asp-for="ClassList[i].ClassId" />
+                                        </td>
+
+                                        <td>
+                                            <input type="checkbox"
+                                                   asp-for="ClassList[i].IsForNewStudents"
+                                                   id="ClassList_@(Model.ClassList[i].ClassId)_IsForNewStudents"
+                                                   class="form-check-input" />
+                                        </td>
+
+                                        <td>
+                                            <input type="checkbox"
+                                                   asp-for="ClassList[i].IsForOldStudents"
+                                                   id="ClassList_@(Model.ClassList[i].ClassId)_IsForOldStudents"
+                                                   class="form-check-input" />
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+
+                    </div>
+
+                </div>
+                <div class="text-end">
+
+                    <button type="submit"
+                            name="FormCommand"
+                            value="Assign"
+                            class="btn btn-primary" id="btnAssign">
+                        Save
+                    </button>
+                </div>
+
+            </div>
+
+        </form>
+    </div>
+    <input type="hidden" id="IsAllInstallments" name="IsAllInstallments" />
+
+</div>
+
+@section Scripts {
+
+    <script src="~/js/Scripts/FeesManagement.js"></script>
+    @* <script src="~/lib/jquery/dist/jquery.min.js"></script> *@
+    <script src="~/js/Scripts/CommanBinder.js"></script>
+    <script src="~/js/Scripts/SetUp.js"></script>
+
+
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+         $(document).ready(function () {
+        Pace.stop();
+       
+
+                   $(' #SchoolId,#AcademicSessionId, #AdmissionCategoryId, #StreamId, #WingId')
+                .on('change', function () {
+                    checkCriteriaCompleted();
+                });
+                        $('#SchoolId').on('change', function () {
+            var schoolId = $(this).val();
+           
+            $('#WingId').empty()
+                        .append($('<option>').val('').text('Select Wing'));
+
+            if (schoolId === '') return;
+
+            $.getJSON('/FeesManagement/GetWingsBySchool', { schoolId: schoolId })
+                .done(function (resp) {
+                    
+                    if (!resp.success) {
+                        console.error(resp.message);
+                        return;
+                    }
+                    
+                    var data = resp.data || [];
+
+                    if (data.length === 0) {
+                        $('#WingId').append(
+                            $('<option>').val('').text('No wings found')
+                        );
+                        return;
+                    }
+
+                    data.forEach(function (item) {
+                        $('#WingId').append(
+                            $('<option>').val(item.wingId).text(item.wingName)
+                        );
+                    });
+                })
+                .fail(function (err) {
+                    console.error('Error loading wings', err);
+                });
+        });
+
+
+
+            $('#FeeStructureId').on('change', function () {
+
+                if ($(this).val() !== '') {
+                    $('#classGridSection').removeClass('d-none');
+                } else {
+                    $('#classGridSection').addClass('d-none');
+                }
+            });
+
+              $("#btnAddFeeStructureM").click(function() {
+            $("#feeStructureMSection").slideDown();
+            $("#FeeStructureMListSection").slideUp();
+            $('#BtnClearM').hide();
+            clearFeeStructureForm();
+        });
+                function clearFeeStructureForm() {
+            $('#frmFeeStructureM select').val('');
+             $('#frmFeeStructureM select').prop('disabled', false);
+            $('#AssignmentId').val('');
+
+            $('#frmFeeStructureM input[type=checkbox]').prop('checked', false);
+
+            $('#classGridSection').addClass('d-none');
+            $('#feeStructureSection').addClass('d-none');
+
+            $('#showp').hide();
+        }
+
+        $("#btnBackFeeStructureM").click(function() {
+            $("#feeStructureMSection").slideUp();
+            $("#FeeStructureMListSection").slideDown();
+        });
+        function checkCriteriaCompleted() {
+            
+            let isCompleted =
+                $('#SchoolId').val() !== '' &&
+                $('#AcademicSessionId').val() !== '' &&
+                $('#AdmissionCategoryId').val() !== '' &&
+                $('#StreamId').val() !== '' &&
+                $('#WingId').val() !== '';
+
+            if (isCompleted) {
+                $('#feeStructureSection').removeClass('d-none');
+            } else {
+                $('#feeStructureSection').addClass('d-none');
+                $('#classGridSection').addClass('d-none'); // reset
+                $('#FeeStructureId').val('');
+            }
+            }
+
+        $(function () {
+            setTimeout(function () { $('.TEXTMESAGE').fadeOut('fast'); }, 5000);
+        });
+             function clearCriteria() {
+            $('select').val('');
+            $('input[type=checkbox]').prop('checked', false);
+        }
+
+
+
+                $(function () {
+            $('#SchoolId, #AcademicSessionId').on('change', loadFeeStructuresIntoSelect);
+
+             loadFeeStructuresIntoSelect();
+        });
+          function loadFeeStructuresIntoSelect() {
+            var sessionId = $('#AcademicSessionId').val() || '';
+            var schoolId = $('#SchoolId').val() || '';
+            
+            $.getJSON('/FeesManagement/GetFeeStructureListAjax', { sessionId: sessionId, SchoolId: schoolId })
+                .done(function (resp) {
+                    if (!resp.success) {
+                        console.error(resp.message);
+                        return;
+                    }
+
+                    var data = resp.data || [];
+                    var $select = $('#FeeStructureId');
+
+                    if (!$select.length) return;
+
+                    $select.empty();
+                    $select.append($('<option>').val('').text('Select Fee Structure'));
+
+                    if (data.length === 0) {
+                        $select.append($('<option>').val('').text('No structures found.'));
+                        $select.trigger('change');
+                        return;
+                    }
+                    
+                    data.forEach(function (item) {
+                        var opt = $('<option>')
+                            .val(item.feeStructureId || '')
+                            .text(item.structureName || '');
+                        $select.append(opt);
+                    });
+
+                    if ($select.val()) {
+                        $('#classGridSection').removeClass('d-none');
+                    } else {
+                        $('#classGridSection').addClass('d-none');
+                    }
+
+                    $select.trigger('change');
+                })
+                .fail(function (err) {
+                    console.error('Request failed', err);
+                });
+        }
+
+         })
+
+
+    </script>
+}

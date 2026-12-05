@@ -1,0 +1,305 @@
+@model CertificateDesignViewModel
+@using ERPSolutions.Services
+@{
+    ViewBag.Title = Model.Title;
+    var placeholders = ViewBag.Placeholders as IEnumerable<string> ?? CertificateRenderer.PlaceholderList();
+    string primary = string.IsNullOrWhiteSpace(Model.Template.PrimaryColor) ? "#0d3b66" : Model.Template.PrimaryColor;
+    string accent = string.IsNullOrWhiteSpace(Model.Template.AccentColor) ? "#c8a24a" : Model.Template.AccentColor;
+    string textColor = string.IsNullOrWhiteSpace(Model.Template.TextColor) ? "#1f2937" : Model.Template.TextColor;
+    string font = string.IsNullOrWhiteSpace(Model.Template.FontFamily) ? "Arial" : Model.Template.FontFamily;
+    int fontSize = Model.Template.FontSize > 0 ? Model.Template.FontSize : 12;
+    string previewUrl = "/Certificates/DesignPreview?type=" + Model.Type;
+    bool isIdCard = Model.Type == CertificateRenderer.IdCard;
+    string paperSize = string.IsNullOrWhiteSpace(Model.Template.PaperSize) ? "A4" : Model.Template.PaperSize.Trim().ToUpperInvariant();
+    string orientation = string.Equals(Model.Template.Orientation, "Landscape", StringComparison.OrdinalIgnoreCase) ? "Landscape" : "Portrait";
+}
+
+<div class="container-fluid p-4 bg-light">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h3 class="fw-bold text-primary mb-1"><i class="fa fa-paint-brush me-2"></i>Certificate Design</h3>
+            <div class="text-muted">Change the wording, colours, logo and signature for each document type. Only administrators can edit designs.</div>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="/Certificates/IdCards" class="btn btn-outline-secondary"><i class="fa fa-id-card"></i> ID Cards</a>
+            <a href="/Certificates/TransferCertificates" class="btn btn-outline-secondary"><i class="fa fa-file-text-o"></i> TC</a>
+            <a href="/Certificates/CharacterCertificates" class="btn btn-outline-secondary"><i class="fa fa-certificate"></i> CC</a>
+        </div>
+    </div>
+
+    <ul class="nav nav-pills mb-4 gap-2">
+        <li class="nav-item">
+            <a class="nav-link @(isIdCard ? "active" : "")" href="/Certificates/Design?type=IDCARD">Student ID Card</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(Model.Type == CertificateRenderer.TransferCertificate ? "active" : "")" href="/Certificates/Design?type=TC">Transfer Certificate</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(Model.Type == CertificateRenderer.CharacterCertificate ? "active" : "")" href="/Certificates/Design?type=CC">Character Certificate</a>
+        </li>
+    </ul>
+
+    @if (TempData["Successmsg"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"><i class="fa fa-check-circle"></i> @TempData["Successmsg"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    }
+    @if (TempData["Errormsg"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"><i class="fa fa-exclamation-circle"></i> @TempData["Errormsg"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    }
+
+    <div class="row g-4">
+        <div class="col-xl-7">
+            <form method="post" action="/Certificates/Design" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="DocumentType" value="@Model.Type" />
+
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header text-white fw-bold" style="background:#20252a;">
+                        <i class="fa fa-building"></i> School Header
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Design Name</label>
+                                <input type="text" name="TemplateName" class="form-control" value="@Model.Template.TemplateName" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Affiliation No. (CBSE)</label>
+                                <input type="text" name="AffiliationNo" class="form-control" value="@Model.Template.AffiliationNo" placeholder="@Model.School.AffiliationNo" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">School Name (optional override)</label>
+                                <input type="text" name="SchoolNameOverride" class="form-control" value="@Model.Template.SchoolNameOverride" placeholder="@Model.School.SchoolName" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">School Address (optional override)</label>
+                                <input type="text" name="SchoolAddressOverride" class="form-control" value="@Model.Template.SchoolAddressOverride" placeholder="@Model.School.Address" />
+                            </div>
+                        </div>
+
+                        <hr />
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">School Logo</label>
+                                @if (!string.IsNullOrWhiteSpace(Model.Template.LogoPath))
+                                {
+                                    <div class="mb-2"><img src="@Model.Template.LogoPath" alt="Logo" style="max-height:60px;max-width:180px;object-fit:contain;background:#fff;border:1px solid #dee2e6;padding:4px;" /></div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" name="removeLogo" value="true" id="removeLogo" />
+                                        <label class="form-check-label" for="removeLogo">Remove current logo</label>
+                                    </div>
+                                }
+                                <input type="file" name="logoFile" class="form-control" accept=".png,.jpg,.jpeg,.webp" />
+                                <div class="form-text">PNG/JPG/WEBP, max 2 MB. Printed at the top of the document.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Principal Signature Image</label>
+                                @if (!string.IsNullOrWhiteSpace(Model.Template.SignaturePath))
+                                {
+                                    <div class="mb-2"><img src="@Model.Template.SignaturePath" alt="Signature" style="max-height:60px;max-width:180px;object-fit:contain;background:#fff;border:1px solid #dee2e6;padding:4px;" /></div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" name="removeSignature" value="true" id="removeSignature" />
+                                        <label class="form-check-label" for="removeSignature">Remove current signature</label>
+                                    </div>
+                                }
+                                <input type="file" name="signatureFile" class="form-control" accept=".png,.jpg,.jpeg,.webp" />
+                                <div class="form-text">PNG with a transparent background works best.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Signature Label</label>
+                                <input type="text" name="SignatureLabel" class="form-control" value="@Model.Template.SignatureLabel" placeholder="Principal" />
+                            </div>
+                            <div class="col-md-6 d-flex align-items-end gap-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="ShowLogo" value="true" id="showLogo" @(Model.Template.ShowLogo ? "checked" : "") />
+                                    <label class="form-check-label" for="showLogo">Show logo</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="ShowSignature" value="true" id="showSignature" @(Model.Template.ShowSignature ? "checked" : "") />
+                                    <label class="form-check-label" for="showSignature">Show signature</label>
+                                </div>
+                                @if (isIdCard)
+                                {
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="ShowPhoto" value="true" id="showPhoto" @(Model.Template.ShowPhoto ? "checked" : "") />
+                                        <label class="form-check-label" for="showPhoto">Show photo</label>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header text-white fw-bold" style="background:#20252a;">
+                        <i class="fa fa-font"></i> Text &amp; Wording
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label class="form-label">Document Title</label>
+                                <input type="text" name="Title" class="form-control" value="@Model.Template.Title" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Font Size (pt)</label>
+                                <input type="number" name="FontSize" class="form-control" min="7" max="24" value="@fontSize" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Sub Title</label>
+                                <input type="text" name="SubTitle" class="form-control" value="@Model.Template.SubTitle" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Header Note</label>
+                                <input type="text" name="HeaderText" class="form-control" value="@Model.Template.HeaderText" placeholder="Optional line below the school address, e.g. Affiliated to CBSE" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">@(isIdCard ? "Back Side Instructions" : "Certificate Body")</label>
+                                <textarea name="BodyText" id="bodyText" class="form-control" rows="@(isIdCard ? 7 : 11)">@Model.Template.BodyText</textarea>
+                                <div class="form-text">
+                                    Use placeholders such as <code>{StudentName}</code>, <code>{FatherName}</code>, <code>{DOB}</code>, <code>{Class}</code>, <code>{Session}</code>, <code>{IssueDate}</code>.
+                                    Each line break is preserved.
+                                </div>
+                                <div class="mt-2">
+                                    @foreach (var placeholder in placeholders)
+                                    {
+                                        <button type="button" class="btn btn-sm btn-outline-secondary placeholder-chip me-1 mb-1" data-placeholder="@placeholder">@placeholder</button>
+                                    }
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Footer Note</label>
+                                <textarea name="FooterText" class="form-control" rows="2">@Model.Template.FooterText</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header text-white fw-bold" style="background:#20252a;">
+                        <i class="fa fa-palette"></i> Colours, Font &amp; Watermark
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label">Primary Colour</label>
+                                <input type="color" name="PrimaryColor" class="form-control form-control-color w-100" value="@primary" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Accent Colour</label>
+                                <input type="color" name="AccentColor" class="form-control form-control-color w-100" value="@accent" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Text Colour</label>
+                                <input type="color" name="TextColor" class="form-control form-control-color w-100" value="@textColor" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Font Family</label>
+                                <select name="FontFamily" class="form-select">
+                                    @foreach (var option in new[] { "Arial", "Georgia", "Times New Roman", "Verdana", "Tahoma", "Trebuchet MS", "Open Sans" })
+                                    {
+                                        if (font == option)
+                                        {
+                                            <option value="@option" selected>@option</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@option">@option</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            @if (!isIdCard)
+                            {
+                                <div class="col-md-3">
+                                    <label class="form-label">Paper Size</label>
+                                    <select name="PaperSize" class="form-select">
+                                        @foreach (var option in new[] { "A4", "A5", "Letter" })
+                                        {
+                                            if (string.Equals(paperSize, option, StringComparison.OrdinalIgnoreCase))
+                                            {
+                                                <option value="@option" selected>@option</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@option">@option</option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Orientation</label>
+                                    <select name="Orientation" class="form-select">
+                                        @foreach (var option in new[] { "Portrait", "Landscape" })
+                                        {
+                                            if (string.Equals(orientation, option, StringComparison.OrdinalIgnoreCase))
+                                            {
+                                                <option value="@option" selected>@option</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@option">@option</option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                            }
+                            else
+                            {
+                                <input type="hidden" name="PaperSize" value="A4" />
+                                <input type="hidden" name="Orientation" value="Portrait" />
+                            }
+                            <div class="col-md-6">
+                                <label class="form-label">Watermark Text</label>
+                                <input type="text" name="WatermarkText" class="form-control" value="@Model.Template.WatermarkText" placeholder="e.g. SCHOOL COPY" />
+                            </div>
+                            <div class="col-md-6 d-flex align-items-end">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="ShowWatermark" value="true" id="showWatermark" @(Model.Template.ShowWatermark ? "checked" : "") />
+                                    <label class="form-check-label" for="showWatermark">Show watermark</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mb-4">
+                    <a href="@previewUrl" target="_blank" class="btn btn-outline-primary"><i class="fa fa-eye"></i> Open Full Preview</a>
+                    <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Save Design</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-xl-5">
+            <div class="card shadow-sm position-sticky" style="top:80px;">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <span class="fw-bold"><i class="fa fa-eye"></i> Saved Design Preview</span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('designPreview').src='@previewUrl&t='+Date.now();">
+                        <i class="fa fa-sync"></i> Refresh
+                    </button>
+                </div>
+                <div class="card-body p-0" style="background:#e9ecef;">
+                    <iframe id="designPreview" src="@previewUrl" title="Design preview" style="width:100%;height:900px;border:0;display:block;"></iframe>
+                </div>
+                <div class="card-footer small text-muted">
+                    The preview uses a sample student and the <strong>last saved</strong> design. Save your changes and refresh the preview.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $('.placeholder-chip').on('click', function () {
+            var text = $(this).data('placeholder');
+            var box = document.getElementById('bodyText');
+            if (!box) return;
+            var start = box.selectionStart || 0;
+            var end = box.selectionEnd || 0;
+            box.value = box.value.substring(0, start) + text + box.value.substring(end);
+            box.focus();
+            box.selectionStart = box.selectionEnd = start + text.length;
+        });
+    </script>
+}

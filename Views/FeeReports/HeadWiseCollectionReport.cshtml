@@ -1,0 +1,125 @@
+﻿@model ERPSolutions.Models.StudentFeeERPViewModel
+<div class="row">
+    <div class="col-12">
+        <div class="panel panel-inverse">
+            <div class="panel-heading">
+                <h4 class="panel-title">Student Report</h4>
+            </div>
+
+            <div class="panel-body">
+                <!-- FILTERS -->
+                <div class="row mb-3">
+                    <div class="col-md-2">
+                        <label>Session</label>
+                        <select asp-items="@(new SelectList(Model.Sessions, "SessionID", "SessionName"))" asp-for="SessionId" class="form-select">
+                            <option>Session</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label>Class</label>
+                        <select asp-items="@(new SelectList(Model.ClassList, "ClassId", "ClassName"))" asp-for="ClassId" class="form-select">
+                            <option value="">Class</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label>Section</label>
+                        <select asp-items="@(new SelectList(Model.SecList, "SectionID", "SectionName"))" asp-for="SectionId" class="form-select">
+                            <option value="">Section</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label>From Date</label>
+                        <input type="date" id="fromDate" class="form-control">
+                    </div>
+
+                    <div class="col-md-2">
+                        <label>To Date</label>
+                        <input type="date" id="toDate" class="form-control">
+                    </div>
+
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button id="btnFilter" class="btn btn-primary w-100">
+                            <i class="fa fa-filter"></i> Filter
+                        </button>
+                    </div>
+                </div>
+
+                <!-- GRID -->
+                
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card mb-3">
+    <div class="card-header bg-dark text-white">
+        Report
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table id="reportTable" class="table table-bordered table-striped">
+                <thead></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script>
+    $('#btnFilter').on('click', function () {
+
+        let obj = {
+            SessionId: $('#ddlSession').val(),
+            ClassId: $('#ddlClass').val(),
+            SectionId: $('#ddlSection').val(),
+            FromDate: $('#fromDate').val(),
+            ToDate: $('#toDate').val()
+        };
+
+        $.ajax({
+            url: '/FeeReports/GetHeadWiseCollectionReport',   // MVC JSONResult
+            type: 'GET',
+            data: obj,
+            success: function (data) {
+                var a  = JSON.parse(data).Table
+                buildTable(a);
+            },
+            error: function () {
+                alert('Error loading report');
+            }
+        });
+    });
+
+    function buildTable(data) {
+        let thead = '';
+        let tbody = '';
+
+        if (data.length === 0) {
+            $('#reportTable thead').html('');
+            $('#reportTable tbody').html(
+                '<tr><td colspan="10" class="text-center">No records found</td></tr>'
+            );
+            return;
+        }
+
+        // Build Header
+        thead += '<tr>';
+        $.each(Object.keys(data[0]), function (i, key) {
+            thead += '<th>' + key + '</th>';
+        });
+        thead += '</tr>';
+
+        // Build Body
+        $.each(data, function (i, row) {
+            tbody += '<tr>';
+            $.each(row, function (key, value) {
+                tbody += '<td>' + (value ?? '') + '</td>';
+            });
+            tbody += '</tr>';
+        });
+
+        $('#reportTable thead').html(thead);
+        $('#reportTable tbody').html(tbody);
+    }
+</script>

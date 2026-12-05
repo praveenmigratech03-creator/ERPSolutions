@@ -1,0 +1,217 @@
+﻿@using System.Data
+@model ERPSolutions.Models.DocumentConfiguration;
+@{
+    ViewBag.Title = "Document Type Master";
+}
+
+
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong>
+        Something Went Wrong please try again.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong>
+        @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+    <strong id="ptag"> </strong>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Document Type Master</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+    <div class="widget-body  panel-body">
+        <form asp-controller="Common" asp-action="DocumentConfiguration" method="post">
+            <div class="row">
+                <h6 style="color:red">Please enter all mandatory fields</h6>
+                <div class="col col-9">
+                    <input type="hidden" asp-for="@Model.DocumentConfigurationID" id="DocumentConfigurationID" value="-1" />
+
+                    <label class="form-label" for="ApplicableFor">Applicable For</label><br />
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="ApplicableFor" id="ForStudent" value="1" checked>
+                        <label class="form-check-label" for="ApplicableFor">Student</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="ApplicableFor" id="ForStaff" value="2">
+                        <label class="form-check-label" for="ApplicableFor">Staff</label>
+                    </div>
+                </div>
+                <div class="col col-3">
+
+                </div>
+            </div>
+            </br>
+            <div class="row" >
+                <div class="col-sm-6 form-group" id="ShowStudentData">
+                    <label class="form-label" for="AdmissionCategory">Admission Category</label>
+                    <select id="AdmissionCategory" name="AdmissionCategory" class="form-select">
+                        <option value="-1">Please Select a Admission Category</option>
+                    </select>
+                </div>
+                <div class="col-sm-6 form-group" id="ShowEmployeeType">
+                    <label class="form-label" for="EmployeeType">Employee Type</label>
+                    <select id="EmployeeType" name="EmployeeType" class="form-select">
+                        <option value="-1">Please Select a Employee Type</option>
+                    </select>
+                </div>
+                <div class="col-sm-6 form-group">
+                    @*                     <input type="hidden" name="DocumentTypeIds" id="DocumentTypeIds" />
+ *@                    <label class="form-label" for="DocumentTypeIds">Documents</label>
+                    <select id="DocumentTypeIds" name="DocumentTypeIds" class="multiple-select2 form-select" data-live-search="true" multiple>
+                        <option value="-1">Please Select a Documents</option>
+                    </select>
+                </div>
+            </div>
+            <br />
+        @*     <div class="row">
+                <div class="col-sm-6 form-group">
+@*                     <input type="hidden" name="DocumentTypeIds" id="DocumentTypeIds" />
+                     <label class="form-label" for="DocumentTypeIds">Documents</label>
+                    <select id="DocumentTypeIds" name="DocumentTypeIds" class="multiple-select2 form-select" data-live-search="true" multiple>
+                        <option value="-1">Please Select a Documents</option>
+                    </select>
+                </div>
+            </div> *@
+            <div class="row">
+               <div class="col col-9">
+                    <label class="form-label" for="ApplicableFor">Requirement Type</label><br />
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="RequirementType" id="Mandatory" value="true" checked>
+                        <label class="form-check-label" for="RequirementType">Mandatory</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="RequirementType" id="Optional" value="false">
+                        <label class="form-check-label" for="Optional">Optional</label>
+                    </div>
+               </div>
+               <div class="col col-3"></div>
+
+               
+
+            </div>
+
+            <br />
+            <footer>
+                <div class="row">
+
+
+                    <div class="col-sm-12">
+                        <center>
+                            <button class="btn btn-primary" id="btnSave" type="submit" value="Save" name="FormCommand">
+                                <i class="fa fa-save"></i>
+                                Save
+                            </button>
+                            <button class="btn btn-default float-right" type="reset" value="reset">
+                                Clear
+                            </button>
+                        </center>
+                    </div>
+
+
+                </div>
+            </footer>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Document Configuration Details</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-default" data-toggle="panel-expand"><i class="fa fa-expand"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload"><i class="fa fa-redo"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+    <div class="panel-body">
+
+        <div class="table-responsive">
+            <table class="table table-hover" id=DocumentConfigDetails>
+                <thead>
+                    <tr>
+                        <th>Action</th>
+                        <th> Applicable For </th>
+                        <th>Admission Category</th>
+                        <th>Employee Type</th>
+                        <th>Documents</th>
+                        <th>Requirement Type </th>
+
+                    </tr>
+                </thead>
+                <tbody id="tbData"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/sweetalert/dist/sweetalert.min.js"></script>
+<script src="~/js/Scripts/Common.js"></script>
+<script src="~/js/Scripts/CommanBinder.js"></script>
+
+
+<link href="~/plugins/select2/dist/css/select2.min.css" rel="stylesheet" />
+<script src="~/plugins/select2/dist/js/select2.min.js"></script>
+<script>
+    $(document).ready(function() {
+        ListDocumentConfigType();
+            if (typeof $.fn.select2 === 'undefined') {
+            $.getScript('/plugins/select2/dist/js/select2.min.js', function () {
+                $(".multiple-select2").select2({
+                    placeholder: "Select a DocumentsType"
+                });
+            });
+        } else {
+            $(".multiple-select2").select2({
+                placeholder: "Select DocumentsType"
+            });
+        }
+            var applicableFor = $("input[name='ApplicableFor']:checked").val();
+
+        $("#ShowStudentData").show();
+        $("#ShowEmployeeType").hide();
+         loadEmployeeType();
+        loadAdmissionCategory();
+
+
+    toggleSection(applicableFor);
+    loadDocuments(applicableFor);
+
+    $("input[name='ApplicableFor']").change(function () {
+        var value = $(this).val();
+        toggleSection(value);
+        loadDocuments(value);
+    });
+
+  
+
+        //ListDocumentType();
+         Pace.stop();
+        $(function() {
+            setTimeout(function() {
+                $('.TEXTMESAGE').fadeOut('fast');
+            }, 5000); // <-- time in milliseconds
+
+        });
+
+    })
+
+</script>

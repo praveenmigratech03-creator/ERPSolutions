@@ -1,0 +1,53 @@
+﻿.image-card {
+    position: relative;
+    width: 130px;
+    height: 130px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    transition: transform 0.2s;
+}
+
+    .image-card:hover {
+        transform: scale(1.05);
+    }
+
+    .image-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+.image-card-new {
+    width: 130px;
+}
+
+.existing-image-box {
+    position: relative;
+    width: 130px;
+    height: 130px;
+    display: inline-block;
+    margin: 8px;
+}
+
+.existing-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.remove-btn {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: red;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 20px;
+}

@@ -1,0 +1,459 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model ERPSolutions.Models.FeeStructure
+@{
+    ViewBag.Title = "Create Fee Structure";
+}
+
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE">
+        <strong>Error!</strong> @TempData["Errormsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong> @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+    <strong id="ptag"> </strong>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+
+<div class="container-fluid p-4 bg-light @(ViewData.ModelState.ErrorCount > 0 ? "d-none" : "")" id="FeeStructureListSection">
+
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-primary">Fee Structure List</h3>
+        <button id="btnAddFeeStructure" class="btn btn-primary">
+            ➕ Add Fee Structure
+        </button>
+    </div>
+
+    <!-- Search -->
+    <div class="mb-3">
+        <input type="text" class="form-control w-25" placeholder="Search...">
+    </div>
+
+    <!-- Card -->
+    <div class="card shadow-sm">
+        <div class="card-header  text-white fw-bold" style="background: #20252a;">
+            Fee Structure List
+        </div>
+
+
+        <div class="card-body">
+            <table class="table table-bordered align-middle text-center" id="FeeStructureDetails">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 220px;">Action</th>
+                        <th>School</th>
+                        <th>Structure Name</th>
+                        <th>Fee Type</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tblFeeStructureDetail">
+                    <tr>
+                        <td>
+                            <button class="btn btn-info btn-sm text-white me-1">View</button>
+                            <button class="btn btn-warning btn-sm text-white me-1">Edit</button>
+                            <button class="btn btn-danger btn-sm">Delete</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<div id="feeStructureSetupSection" class="@(ViewData.ModelState.ErrorCount > 0 ? "" : "d-none")">
+
+    <br />
+    <div class="col-md-2">
+
+        <button id="btnStrucBack" class="btn btn-secondary mb-3">
+            ⬅ Back
+        </button>
+    </div>
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+        <strong id="ptag"> </strong>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    
+<div class="panel panel-inverse mb-4">
+    <div class="panel-heading">
+        <h4 class="panel-title">Fee Structure Details</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+
+    <div class="panel-body p-4 border rounded-bottom bg-white">
+        <form asp-controller="FeesManagement" asp-action="SaveFeeStructure" method="post" id="frmFeeStructure">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="FeeStructureId" />
+               
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="AcademicSessionId" class="form-label" style="display:none;"></label>
+                    <input type="hidden" asp-for="AcademicSessionId" id="AcademicSessionId" />
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="SchoolId" class="form-label required"></label>
+                    <select asp-for="SchoolId" asp-items="@(new Microsoft.AspNetCore.Mvc.Rendering.SelectList(Model.Schools, "SchoolId", "SchoolName"))" class="form-select">
+                        <option value="">Select School</option>
+                    </select>
+                        <span asp-validation-for="SchoolId" class="text-danger" id="valSchoolId"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="FeeTypeId" class="form-label required"></label>
+                    <select asp-for="FeeTypeId" asp-items="@(new Microsoft.AspNetCore.Mvc.Rendering.SelectList(Model.FeeTypes, "FeeTypeId", "FeeTypeName"))" class="form-select">
+                        <option value="">Select Fee Type</option>
+                    </select>
+                        <span asp-validation-for="FeeTypeId" class="text-danger" id="valFeeTypeId"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="StructureName" class="form-label required"></label>
+                    <input asp-for="StructureName" class="form-control" required />
+                    <span asp-validation-for="StructureName" id="valStructureName" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label required">Purpose Type</label>
+                    <div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" asp-for="Purpose" value="1" checked />
+                            <label class="form-check-label">School Fees</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" asp-for="Purpose" value="2" />
+                            <label class="form-check-label">Transport</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" asp-for="Purpose" value="3" />
+                            <label class="form-check-label">Optional</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr />
+
+            <div class="panel panel-inverse">
+                <div class="panel-heading">
+                    <h5 class="panel-title m-0">Add Head</h5>
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+                    </div>
+                </div>
+                <div class="panel-body p-3 border rounded-bottom bg-white">
+                    <div class="row g-3 align-items-center">
+                      
+                        <div class="col-md-4">
+                            <label asp-for="FeeHeadId" class="form-label required"></label>
+                            <select asp-for="FeeHeadId" asp-items="@(new Microsoft.AspNetCore.Mvc.Rendering.SelectList(Model.FeeHeads, "FeeHeadId", "FeeHead"))" class="form-select">
+                                    <option value="">Select Fee Head</option>
+                            </select>
+                                <span asp-validation-for="FeeHeadId" id="valFeeHeadId" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-2 form-check">
+                                <input id="chkInAll" asp-for="InAllInstallments" type="checkbox" class="form-check-input" />
+                            <label class="form-check-label" for="chkInAll">In All Installments</label>
+                        </div>
+
+                        <div class="col-md-2 form-check">
+                            <input id="chkInParticular" asp-for="InParticularInstallment" type="checkbox" class="form-check-input" />
+                            <label class="form-check-label" for="chkInParticular">In Particular Installment</label>
+                        </div>
+
+
+                    </div>
+
+                    
+                </div>
+            </div>
+
+
+            <div class="panel panel-inverse" id="divInstalldetail" style="display:none">
+                <div class="panel-heading">
+                    <h5 class="panel-title m-0">All Installments</h5>
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+                    </div>
+                </div>
+                <div class="panel-body p-3 border rounded-bottom bg-white">
+                    <div class="row g-3 align-items-center">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Installment</th>
+                                        <th>Head</th>
+                                        <th>DueDate</th>
+                                        <th>InvoiceDate</th>
+                                    <th>Amount</th>
+                                     
+
+                                </tr>
+                            </thead>
+                            <tbody id="tbInstallmentsAmt">
+                                <!-- JS rows -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+
+            <div id="divParticularInstallment" style="display:none" class="panel panel-inverse">
+                <div class="panel-heading">
+                    <h5 class="panel-title m-0">Particular Installment</h5>
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse">
+                            <i class="fa fa-minus"></i></a>
+                    </div>
+                </div>
+                <div class="row g-3 align-items-center">
+
+                    <div class="col-md-4">
+                <label>Installment</label>
+                        <select id="ddlInstallment" class="form-select" name="ParticularInstallmentId">
+                    <option value="">Select Installment</option>
+                </select>
+                    </div>                    <div class="col-md-4">
+                        <label></label>
+                        <input type="text" class="form-control mt-2" placeholder="Amount" name="ParticularAmount" />
+                    </div>
+            </div>
+            </div>
+            <div class="col-12 mt-2">
+                <button id="btnAdd" type="button" class="btn btn-primary">Add</button>
+                   @* 
+                <button id="btnClear" type="reset" class="btn btn-secondary" onclick="Clear()" >Clear</button> *@
+            </div>
+            <!-- REVIEW SECTION (HIDDEN BY DEFAULT) -->
+            <div id="reviewSection" style="display:none;" class="card mt-3">
+                <div class="card-header bg-success text-white">
+                    Review Fee Structure
+                </div>
+
+                <div class="card-body">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Fee Head</th>
+                                <th>Installment</th>
+                                <th>Amount</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reviewBody">
+                            <!-- rows dynamically add hongi -->
+                        </tbody>
+                    </table>
+                        
+                </div>
+            </div>
+                <div class="text-end">
+
+                    <button type="submit" id="btnSave"
+                            name="FormCommand"
+                            value="Save"
+                            class="btn btn-primary" style="display:none">
+                        Save
+                    </button>
+                </div>
+                
+        </form>
+    </div>
+    <input type="hidden" id="IsAllInstallments" name="IsAllInstallments" />
+
+    </div>
+</div>
+<!-- Modal for View Fee Structure -->
+<div class="modal fade" id="viewFeeStructureModal" tabindex="-1" role="dialog" aria-labelledby="viewFeeStructureModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+                <div class="card-header d-flex justify-content-between align-items-center text-white fw-bold" style="background:#20252a;">
+                    <span>Fee Structure Details (View Only)</span>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                
+            </div>
+            <div class="modal-body">
+                <!-- Header Information -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <table class="table table-bordered">
+                            <tr>
+                                <th>Session</th>
+                                <td id="viewSession"></td>
+                            </tr>
+                            <tr>
+                                <th>School</th>
+                                <td id="viewSchool"></td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-bordered">
+                            <tr>
+                                <th>Structure Name</th>
+                                <td id="viewStructureName"></td>
+                            </tr>
+                            <tr>
+                                <th>Fee Type</th>
+                                <td id="viewFeeType"></td>
+                            </tr>
+                            <tr>
+                                <th>Purpose</th>
+                                <td id="viewPurpose"></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Fee Head Details -->
+                <div class="mb-3">
+                    <h6>Fee Heads</h6>
+                    <table class="table table-bordered" id="tblFeeStructureHeads">
+                        <thead>
+                            <tr>
+                                <th>Fee Head</th>
+                                <th>Installment</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tblViewFeeHeads">
+                            <!-- Data will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Total Summary -->
+                <div class="row">
+                    <div class="col-md-4 offset-md-8">
+                        <table class="table table-bordered">
+                            <tr>
+                                <th>Total Amount</th>
+                                <td id="viewTotalAmount"></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+         
+        </div>
+    </div>
+</div>
+@section Scripts {
+
+   <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/Scripts/Common.js"></script>
+    <script src="~/js/Scripts/FeesManagement.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+         $(document).ready(function () {
+        Pace.stop();
+
+           // Set session from topbar cookie
+           var cookieSessionId = getCookie('SelectedSessionId');
+           if (cookieSessionId) {
+               $('#AcademicSessionId').val(cookieSessionId);
+           }
+
+           loadFeeStructure();
+
+        $(function () {
+            setTimeout(function () { $('.TEXTMESAGE').fadeOut('fast'); }, 5000);
+        });
+         })
+                $('#btnAddFeeStructure').on('click', function () {
+         
+            $('#frmFeeStructure')[0].reset();
+
+            
+            $('.installment-hidden-fields').remove();
+            $('#ddlInstallment').prop('disabled', false);
+           
+            $('#tbInstallmentsAmt').empty();
+           $('#chkInAll').prop('checked', false);
+            $('#chkInParticular').prop('checked', false);
+
+            $('#divInstalldetail').hide();
+            $('#divParticularInstallment').hide();
+            $('#reviewSection').hide();
+           // $('#btnAdd').prop('disabled', false);
+            
+            $('#btnSave').text('Save');
+       
+            $('#btnSave').hide();
+            $('#btnAdd').show();
+
+            $('#AcademicSessionId, #SchoolId, #FeeTypeId, #FeeHeadId, #chkInAll, #chkInParticular, [name="Purpose"],#StructureName,#ddlInstallment')
+                .prop('disabled', false);
+            $('#FeeStructureId').val('');
+
+            
+            $('#FeeStructureListSection').addClass('d-none');
+            $('#feeStructureSetupSection').removeClass('d-none');
+
+            
+            $('html,body').animate({ scrollTop: $('#feeStructureSetupSection').offset().top - 20 }, 300);
+        });
+
+        $('#btnStrucBack, #btnCancel').on('click', function () {
+
+            $('#feeStructureSetupSection').addClass('d-none');
+            $('#FeeStructureListSection').removeClass('d-none');
+        });
+
+        $("#chkInAll").change(function () {
+
+            if (this.checked) {
+                $("#chkInParticular").prop("checked", false);
+
+                $("#divInstalldetail").show();
+                $("#divParticularInstallment").hide();
+               // $('#btnSave').text('Update');
+               // $('#btnSave').show();
+                loadAllInstallments(); // ajax call
+            } else {
+                $("#divInstalldetail").hide();
+                $("#tbInstallmentsAmt").empty();
+            }
+
+        });
+        $("#chkInParticular").on("change", function () {
+
+            if (this.checked) {
+                $("#chkInAll").prop("checked", false);
+
+                $("#divParticularInstallment").show();
+                $("#divAllInstallments").hide();
+                $("#tbInstallmentsAmt").empty();
+               // $('#btnSave').text('Update');
+
+                loadParticularInstallments(); // dropdown bind
+            } else {
+                $("#divParticularInstallment").hide();
+            }
+
+
+            $('input[name="ParticularInstallmentId"]').prop('disabled', false);
+        });
+             $(document).on('click', '.deleteRow', function () {
+            $(this).closest('tr').remove();
+        });
+
+    </script>
+}

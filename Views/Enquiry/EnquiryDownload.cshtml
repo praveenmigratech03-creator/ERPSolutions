@@ -1,0 +1,261 @@
+﻿@using System.Data
+@model ERPSolutions.Models.EnquiryDownload
+@{
+    ViewBag.Title = "Enquiry Reciept";
+}
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Enquiry Form</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+
+    <div class="widget-body  panel-body" id="pdfDownlod">
+       <div class="row">
+           <div class="col-sm-3"><img src="@ViewBag.EnquiryDownload.SchoolLogo" class="dynamicImg" height="125" width="125"/></div>
+           <div class="col-sm-9">
+                <h2>@ViewBag.EnquiryDownload.SchoolName</h2>
+                <h5>@ViewBag.EnquiryDownload.SchoolAddress1,@ViewBag.EnquiryDownload.SchoolAddress2,</h5>
+                <h5>@ViewBag.EnquiryDownload.scity,@ViewBag.EnquiryDownload.sstate,@ViewBag.EnquiryDownload.scountry</h5>
+                <h5>@ViewBag.EnquiryDownload.ContactNo,@ViewBag.EnquiryDownload.Email</h5>
+
+           </div>
+       </div>
+        <div class="card">
+            <h5 class="card-header">Student Details</h5>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-12"><label class="form-label" >Enquiry Number : </label>  @ViewBag.EnquiryDownload.EnqNo</div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4 form-group">
+                        <label class="form-label">First Name : </label>  @ViewBag.EnquiryDownload.Stu_FName
+                    </div>
+                    <div class="col-sm-4 form-group">
+                        <label class="form-label" >Middle Name : </label> @ViewBag.EnquiryDownload.Stu_MName
+                    </div>
+                    <div class="col-sm-4 form-group">
+                        <label class="form-label" >Last Name : </label> @ViewBag.EnquiryDownload.stu_LName
+
+                    </div>
+                   
+                </div>
+                <div class="row">
+                    <div class="col-sm-4 form-group">
+                        <label class="form-label" >DOB : </label> @ViewBag.EnquiryDownload.Stu_DOB
+                    </div>      
+                        <div class="col-sm-4 form-group">
+                        <label class="form-label" >Gender : </label> @ViewBag.EnquiryDownload.Gender
+                    </div>
+                     <div class="col-sm-4 form-group">
+                        <label class="form-label" >Aadhar Number : </label>  @ViewBag.EnquiryDownload.Stu_AdharNo
+                    </div>
+                  
+                </div>
+                <div class="row">
+                      <div class="col-sm-4 form-group">
+                        <label class="form-label">Session : </label>  @ViewBag.EnquiryDownload.Session
+                    </div>
+                    <div class="col-sm-4 form-group">
+                        <label class="form-label">Class : </label> @ViewBag.EnquiryDownload.Class
+                    </div>
+                   <div class="col-sm-4 form-group">
+                        <label class="form-label" >Stream : </label>  @ViewBag.EnquiryDownload.Stream
+                    </div>
+                 
+                   
+                </div>
+                      <div class="row">
+                      <div class="col-sm-4 form-group">
+                        <label class="form-label">Contact No (For Communication) : </label>  @ViewBag.EnquiryDownload.Stu_MobileNo
+                    </div>
+                   <div class="col-sm-4 form-group">
+                        <label class="form-label">Email : </label>  @ViewBag.EnquiryDownload.Email
+
+                    </div>
+                    <div class="col-sm-4 form-group">
+                       
+                    </div>
+                   
+                </div>
+            </div>
+        </div>
+
+        <br />
+        <div class="row">
+            <div class="col-sm-6">
+                <div class="card">
+                    <h5 class="card-header">Father's Details</h5>
+                    <div class="card-body">
+                        <label class="form-label">Title : </label> @ViewBag.EnquiryDownload.FatherTitle <br />
+                        <label class="form-label">Name : </label> @ViewBag.EnquiryDownload.FatherName <br />
+                        <label class="form-label">Qualification :</label> @ViewBag.EnquiryDownload.FQualification <br />
+                        <label class="form-label">Occupation :</label> @ViewBag.EnquiryDownload.FOccupation <br />
+                        <label class="form-label">Contact No :</label> @ViewBag.EnquiryDownload.F_ContactNo <br />
+                        <label class="form-label">Email-ID :</label> @ViewBag.EnquiryDownload.F_Email <br />
+                            </div>
+                      
+                        </div>
+
+                    </div>
+            <div class="col-sm-6">
+                <div class="card">
+                    <h5 class="card-header">Mother's Details</h5>
+                    <div class="card-body">
+                        <label class="form-label">Title :</label>  @ViewBag.EnquiryDownload.MotherTitle <br />
+                        <label class="form-label">Name :</label>  @ViewBag.EnquiryDownload.MotherName <br />
+                        <label class="form-label">Qualification :</label>  @ViewBag.EnquiryDownload.MQualification <br />
+                        <label class="form-label">Occupation :</label>  @ViewBag.EnquiryDownload.MOccupation <br />
+                        <label class="form-label">Contact No :</label>  @ViewBag.EnquiryDownload.M_ContactNo <br />
+                        <label class="form-label"> Email-ID :</label>  @ViewBag.EnquiryDownload.M_Email <br />
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+
+
+        <br />
+        <br />
+        <div class="card">
+            <h5 class="card-header">Corresponding Address</h5>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-12 form-group">
+                        <label class="form-label">Address :</label> @ViewBag.EnquiryDownload.CAddress
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col col-4">
+                        <label class="form-label">Country :</label> @ViewBag.EnquiryDownload.CCountry
+                    </div>
+                    <div class="col col-4">
+                        <label class="form-label">State : </label> @ViewBag.EnquiryDownload.CState
+                    </div>
+                    <div class="col col-4">
+                        <label class="form-label">City : </label> @ViewBag.EnquiryDownload.CCity 
+
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label">Post :</label> @ViewBag.EnquiryDownload.CPost
+                    </div>
+
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label">Thana :</label> @ViewBag.EnquiryDownload.CThana
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label">Tahsil :</label>@ViewBag.EnquiryDownload.CTahsil
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label class="form-label">PinCode :</label>  @ViewBag.EnquiryDownload.CPincode
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br />
+        
+
+        <br />
+        <div class="card">
+            <h5 class="card-header">Other's' Details</h5>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-4 form-group">
+                        <label class="form-label">Source : </label> @ViewBag.EnquiryDownload.Source
+                    </div>
+
+                    <div class="col-sm-4 form-group">
+                        <label class="form-label">Sub Source : </label> @ViewBag.EnquiryDownload.SubSource
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label">Transport Required : </label> <span id="transport"></span>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <br />
+
+
+
+    </div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.js"></script>
+<script src="~/js/Scripts/FileSaver.js"></script>
+<script src="~/js/Scripts/jquery.wordexport.js"></script>
+
+<link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.common.min.css" />
+<link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.rtl.min.css" />
+<link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.silver.min.css" />
+<link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.mobile.all.min.css" />
+
+<script src="https://kendo.cdn.telerik.com/2022.1.301/js/jquery.min.js"></script>
+<script src="https://kendo.cdn.telerik.com/2022.1.301/js/kendo.all.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.0/FileSaver.min.js"></script>
+
+<script>
+    $(document).ready(function() {
+        var Enq = "@ViewBag.EnquiryDownload.EnqNo";
+        var transport = "@ViewBag.EnquiryDownload.Transport";
+        if (transport == "True") {
+            $('#transport').text("Yes")
+        }
+      else
+      {
+            $('#transport').text("No")
+        }
+
+        var Report = "@ViewBag.Message";
+        if (Report == "Download PDF") {
+            downloadPdf();
+              setTimeout(function () {
+               window.close();
+            }, 1000); 
+        }
+        else {
+            exportHTML();
+        }
+
+    })
+    function downloadPdf() {
+        kendo.drawing.drawDOM("#pdfDownlod", {
+            paperSize: "A4",
+            margin: { left: "0cm", top: "0cm", right: "0cm", bottom: "0cm" }
+        }).then(function(group) {
+            kendo.drawing.pdf.saveAs(group, "Student Enquiry.pdf");
+        });
+          var images = [];
+            $(".dynamicImg").each(function () {
+                if (images.indexOf($(this).attr('src')) < 0) {
+                    images.push($(this).attr('src'))
+                }
+            })
+            if (images != "") {
+                RemoveImages(images);
+
+            }
+    }
+    function exportHTML(){
+        $("#pdfDownlod").wordExport();
+    }
+    function RemoveImages(images) {
+    $.ajax({
+        type: "GET",
+        url: "/Enquiry/RemoveImages",
+        data: { Img: images.join("~") },
+        contentType: "application/json",
+        datatype: "json",
+        success: function (responseFromServer) {
+            console.log(responseFromServer)
+        }
+    });
+}
+</script>
+

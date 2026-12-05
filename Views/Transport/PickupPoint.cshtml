@@ -1,0 +1,265 @@
+@using System.Data
+@model ERPSolutions.Models.PickupPoint;
+@{
+    ViewBag.Title = "Pickup Point Master";
+}
+
+@if (TempData["Errormsg"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show TEXTMESAGE">
+        <strong>Error!</strong>
+        @TempData["Errormsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Successmsg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show TEXTMESAGE">
+        <strong>Success!</strong> @TempData["Successmsg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="alert alert-danger alert-dismissible fade show TEXTMESAGE" id="showp" style="display:none;">
+    <strong id="ptag"> </strong>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Pickup Point Master</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+    <div class="widget-body panel-body">
+        <form asp-controller="Transport" asp-action="PickupPoint" method="post" id="pickupPointForm">
+            <div class="card">
+                <h5 class="card-header">Pickup Point Details</h5>
+                <div class="card-body">
+                    <input type="hidden" asp-for="@Model.PickupPointId" id="PickupPointId" value="0" />
+
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            <label class="form-label" for="RouteId">Select Route</label>
+                            <select asp-for="@Model.RouteId" id="RouteId" class="form-select" data-parsley-required="true">
+                                <option value="-1">Please Select a Route</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label class="form-label" for="PickupPointName">Pickup Point</label>
+                            <input asp-for="@Model.PickupPointName" id="PickupPointName" class="form-control" placeholder="e.g. City Center" data-parsley-required="true" />
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label class="form-label" for="VehicleId">Vehicle</label>
+                            <select asp-for="@Model.VehicleId" id="VehicleId" class="form-select" data-parsley-required="true">
+                                <option value="-1">Please Select a Vehicle</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-8 form-group">
+                            <label class="form-label" for="Address">Pickup Point Address / Landmark</label>
+                            <input asp-for="@Model.Address" id="Address" class="form-control" maxlength="500"
+                                   placeholder="e.g. Sector 56, Noida, Uttar Pradesh" oninput="ClearCalculatedDistance()" />
+                            <small class="text-muted">Used by the free OpenStreetMap distance calculation.</small>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label class="form-label">School Origin</label>
+                            <div class="form-control bg-light" id="originAddressLabel" style="min-height:38px;">Not set</div>
+                            <small class="text-muted">Set it in <a href="@Url.Action("KmRate", "Transport")">Transport &rarr; Per Km Charges</a>.</small>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            <label class="form-label" for="Distance">Distance (Km)</label>
+                            <div class="input-group">
+                                <input asp-for="@Model.Distance" id="Distance" class="form-control" type="number" step="0.01" placeholder="e.g. 5.5" data-parsley-required="true"
+                                       oninput="RecalculateTransportFee()" />
+                                <button type="button" class="btn btn-outline-primary" id="btnCalculateDistance"
+                                        onclick="CalculatePickupDistance()" title="Calculate the driving distance from the school address">
+                                    <i class="fa fa-route"></i> Calculate
+                                </button>
+                            </div>
+                            <small class="text-muted" id="distanceHint">Enter the address, then click Calculate.</small>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label class="form-label" for="PickupTime">Pickup Time</label>
+                            <input asp-for="@Model.PickupTime" id="PickupTime" class="form-control" type="time" data-parsley-required="true" />
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label class="form-label" for="DropTime">Drop Time</label>
+                            <input asp-for="@Model.DropTime" id="DropTime" class="form-control" type="time" placeholder="Drop-off time" />
+                        </div>
+                    </div>
+                    <input type="hidden" asp-for="@Model.Latitude" id="Latitude" />
+                    <input type="hidden" asp-for="@Model.Longitude" id="Longitude" />
+
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            <label class="form-label" for="TransportFees">Transport Fees</label>
+                            <input asp-for="@Model.TransportFees" id="TransportFees" class="form-control" type="number" step="0.01" placeholder="e.g. 1000" data-parsley-required="true" />
+                            <small class="text-muted" id="perKmRateHint">
+                                Transport Fees = Distance (Km) &times; Rate per Km set in Transport &rarr; Per Km Charges.
+                            </small>
+                        </div>
+                        <div class="col-md-8 form-group">
+                            <label class="form-label">Monthly Transport Fees (April – March)</label>
+                            <div class="d-flex flex-wrap gap-3 mt-1">
+                                @{
+                                    var feeMonths = new[] {
+                                        new { n = 4,  name = "Apr" }, new { n = 5,  name = "May" }, new { n = 6,  name = "Jun" },
+                                        new { n = 7,  name = "Jul" }, new { n = 8,  name = "Aug" }, new { n = 9,  name = "Sep" },
+                                        new { n = 10, name = "Oct" }, new { n = 11, name = "Nov" }, new { n = 12, name = "Dec" },
+                                        new { n = 1,  name = "Jan" }, new { n = 2,  name = "Feb" }, new { n = 3,  name = "Mar" }
+                                    };
+                                    foreach (var m in feeMonths)
+                                    {
+                                        <div class="form-check">
+                                            <input type="checkbox" class="form-check-input" id="chkMonth_@m.n" name="FeeMonths" value="@m.n" />
+                                            <label class="form-check-label" for="chkMonth_@m.n">@m.name</label>
+                                        </div>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <br />
+            <footer>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <center>
+                            <button class="btn btn-primary" id="btnSave" type="submit" value="Save" name="FormCommand">
+                                <i class="fa fa-save"></i> Save
+                            </button>
+                            <button class="btn btn-default float-right" type="button" onclick="ResetPickupPointForm()">
+                                Clear
+                            </button>
+                        </center>
+                    </div>
+                </div>
+            </footer>
+        </form>
+    </div>
+</div>
+
+<div class="panel panel-inverse">
+    <div class="panel-heading">
+        <h4 class="panel-title">Pickup Point Details</h4>
+        <div class="panel-heading-btn">
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-default" data-toggle="panel-expand"><i class="fa fa-expand"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-success" data-toggle="panel-reload"><i class="fa fa-redo"></i></a>
+            <a href="javascript:;" class="btn btn-xs btn-icon btn-warning" data-toggle="panel-collapse"><i class="fa fa-minus"></i></a>
+        </div>
+    </div>
+    <div class="panel-body">
+        <br />
+        <div class="table-responsive">
+            <table class="table table-hover" id="PickupPointDetails">
+                <thead>
+                    <tr>
+                        <th>Action</th>
+                        <th>Route</th>
+                        <th>Pickup Point</th>
+                        <th>Address</th>
+                        <th>Vehicle</th>
+                        <th>Distance (Km)</th>
+                        <th>Pickup Time</th>
+                        <th>Drop Time</th>
+                        <th>Transport Fees</th>
+                    </tr>
+                </thead>
+                <tbody id="tbData"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/js/Scripts/Transport.js" asp-append-version="true"></script>
+<script src="~/lib/sweetalert/dist/sweetalert.min.js"></script>
+<script src="~/plugins/parsleyjs/dist/parsley.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        Pace.stop();
+        LoadRouteDropdownForPickup();
+        LoadVehicleDropdownForPickup();
+        ListPickupPointData();
+        // Per km rate: distance x rate fills the Transport Fees field.
+        LoadPickupPointPerKmRate();
+        LoadPickupOriginAddress();
+    });
+
+    // Show the saved school origin in the form.
+    function LoadPickupOriginAddress() {
+        $.ajax({
+            url: '/Transport/GetTransportOrigin',
+            type: 'GET',
+            dataType: 'json',
+            success: function (data) {
+                var rows = (typeof data === 'string') ? JSON.parse(data) : data;
+                if (rows && rows.length && rows[0].OriginAddress) {
+                    $('#originAddressLabel').text(rows[0].OriginAddress);
+                } else {
+                    $('#originAddressLabel').text('Not set - open Per Km Charges');
+                }
+            },
+            error: function () { $('#originAddressLabel').text('Not set'); }
+        });
+    }
+
+    // Editing the address invalidates the saved coordinates.
+    function ClearCalculatedDistance() {
+        $('#Latitude').val('');
+        $('#Longitude').val('');
+        $('#distanceHint').text('Enter the address, then click Calculate.');
+    }
+
+    // Free OSM/OSRM distance: school origin -> pickup point address.
+    function CalculatePickupDistance() {
+        var address = ($('#Address').val() || '').trim();
+        if (!address) {
+            alert('Please enter the pickup point address first.');
+            return;
+        }
+
+        var $btn = $('#btnCalculateDistance').prop('disabled', true);
+        $('#distanceHint').text('Calculating the driving distance...');
+
+        $.ajax({
+            url: '/Transport/CalculateDistance',
+            type: 'POST',
+            data: { pickupAddress: address },
+            dataType: 'json',
+            success: function (res) {
+                $btn.prop('disabled', false);
+                if (res && res.success) {
+                    $('#Distance').val(res.distanceKm);
+                    if (res.transportFees > 0) { $('#TransportFees').val(res.transportFees); }
+                    $('#Latitude').val(res.latitude);
+                    $('#Longitude').val(res.longitude);
+                    $('#distanceHint').text(res.message + ' (' + res.resolvedAddress + ')');
+                } else {
+                    $('#distanceHint').text('Distance not calculated.');
+                    alert((res && res.message) || 'Unable to calculate the distance.');
+                }
+            },
+            error: function () {
+                $btn.prop('disabled', false);
+                $('#distanceHint').text('Distance not calculated.');
+                alert('Unable to calculate the distance. Please try again.');
+            }
+        });
+    }
+
+    function ResetPickupPointForm() {
+        $('#PickupPointId').val(0);
+        $('#btnSave').text("Save");
+        $('input[name="FeeMonths"]').prop('checked', false);
+    }
+</script>

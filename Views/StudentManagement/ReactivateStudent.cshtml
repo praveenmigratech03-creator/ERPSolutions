@@ -1,0 +1,220 @@
+﻿@{
+    ViewBag.Title = "Reactivate Student";
+}
+
+<div class="container-fluid p-4 bg-light">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-primary">Reactivate Student</h3>
+    </div>
+
+    <!-- Card -->
+    <div class="card shadow-sm">
+        <div class="card-header text-white fw-bold d-flex justify-content-between align-items-center" style="background: #20252a;">
+            <span>Inactive Students</span>
+            <button type="button" class="btn btn-sm btn-outline-secondary" style="background:#1e2229;border-color:#4b5563;color:#e5e7eb;" id="btnRefreshInactiveList" onclick="loadInactiveStudents()">
+                <i class="fa fa-sync"></i> Refresh
+            </button>
+        </div>
+
+        <div class="card-body">
+
+            <div class="alert alert-warning py-2 mb-3" role="alert">
+                <i class="fa fa-info-circle"></i>
+                Students marked <strong>Inactive</strong> (left the school) are listed below.
+                When a student rejoins, click <strong>Reactivate</strong> to mark them Active again.
+            </div>
+
+            <!-- Filter row -->
+            <div class="row g-3 align-items-end mb-3">
+                <div class="col-md-3">
+                    <label class="form-label d-block">Session</label>
+                    <select id="ddlInactiveSession" class="form-select">
+                        <option value="-1">All Sessions</option>
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label">Search</label>
+                    <input type="text" id="txtInactiveSearch" class="form-control"
+                           placeholder="Search by Name or Admission No..." onkeydown="if (event.key === 'Enter') { loadInactiveStudents(); }" />
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <button type="button" class="btn btn-primary w-100" onclick="loadInactiveStudents()">
+                        <i class="fa fa-search"></i> Search
+                    </button>
+                </div>
+            </div>
+            <div class="row g-3 align-items-end mb-3">
+                <div class="col-12 text-md-end">
+                    <span class="text-muted" id="lblInactiveCount"></span>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle" id="tblInactiveStudents">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Admission No.</th>
+                            <th class="text-start ps-3">Name</th>
+                            <th>Class</th>
+                            <th>Section</th>
+                            <th>Session</th>
+                            <th>Status</th>
+                            <th style="width:130px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbInactiveStudentsBody">
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/Scripts/Common.js" asp-append-version="true"></script>
+    <script src="~/lib/sweetalert/dist/sweetalert.min.js"></script>
+    <script>
+        function loadSessionList() {
+            // Populate session dropdown from SessionMaster (same source the topbar uses).
+            $.ajax({
+                type: "GET",
+                url: "/SetUp/loadsession",
+                datatype: "json",
+                success: function (data) {
+                    var list = data;
+                    if (typeof list === 'string') { try { list = JSON.parse(list); } catch (e) {} }
+                    var sel = $('#ddlInactiveSession');
+                    sel.empty();
+                    sel.append('<option value="-1">All Sessions</option>');
+                    if (list && list.length) {
+                        // Show current session first
+                        var cur = list.find(s => String(s.SessionID || 0) === String($('#ddlFeesCollectionSession').val() || ''));
+                        if (cur) sel.append('<option value="' + cur.SessionID + '" selected>' + (cur.SessionName || '') + '</option>');
+                        for (var i = 0; i < list.length; i++) {
+                            var sid = list[i].SessionID || 0;
+                            if (sid === (cur ? cur.SessionID : null)) continue;
+                            sel.append('<option value="' + sid + '">' + (list[i].SessionName || '') + '</option>');
+                        }
+                    }
+                },
+                error: function () {
+                    $('#ddlInactiveSession').html('<option value="-1">All Sessions</option><option disabled>(session list unavailable)</option>');
+                }
+            });
+        }
+
+        function loadInactiveStudents() {
+            var ddlSessionId = $('#ddlInactiveSession').val();
+            var sessionId = (ddlSessionId && ddlSessionId !== '-1') ? parseInt(ddlSessionId, 10) || 0 : 0;
+            var searchText = $('#txtInactiveSearch').val() || '';
+            $('#tbInactiveStudentsBody').html('<tr><td colspan="7" class="text-center text-muted">Loading...</td></tr>');
+
+            $.ajax({
+                type: "GET",
+                url: "/StudentManagement/GetInactiveStudentList",
+                data: { sessionId: sessionId, searchText: searchText },
+                datatype: "json",
+                success: function (res) {
+                    var rows = (res && res.success) ? (res.data || []) : [];
+                    $('#lblInactiveCount').text('Total inactive students: ' + rows.length);
+
+                    if (!rows.length) {
+                        $('#tbInactiveStudentsBody').html('<tr><td colspan="7" class="text-center text-muted">' +
+                            (res && !res.success && res.message ? res.message : 'No inactive students found.') +
+                            '</td></tr>');
+                        return;
+                    }
+
+                    // Render per-session blocks. For 'All Sessions' mode each session gets its own
+                    // header row so you never see inactive students from different sessions dumped
+                    // into the same visual block.
+                    var html = '';
+                    var rowsBySession = {};
+                    for (var i = 0; i < rows.length; i++) {
+                        var r = rows[i];
+                        var key = (r.SessionName || 'No Session');
+                        if (!rowsBySession[key]) rowsBySession[key] = [];
+                        rowsBySession[key].push(r);
+                    }
+                    var sessionKeys = Object.keys(rowsBySession);
+                    // Order sessions newest-first (descending) so the current academic year sits on top.
+                    sessionKeys.sort(function (a, b) {
+                        return b.localeCompare(a);
+                    });
+                    for (var s = 0; s < sessionKeys.length; s++) {
+                        var sessName = sessionKeys[s];
+                        var sessRows = rowsBySession[sessName];
+                        html += '<tr class="session-group-header"><td colspan="7" style="background:#1e2229;color:#fff;font-weight:600;">' +
+                            '<i class="fa fa-calendar-alt" style="margin-right:6px;color:#4dd0e1;"></i>' +
+                            sessName + ' <span class="badge bg-white text-dark ms-2" style="font-size:11px;">' + sessRows.length + '</span></td></tr>';
+                        for (var r2 = 0; r2 < sessRows.length; r2++) {
+                            var r = sessRows[r2];
+                            html += '<tr>' +
+                                '<td>' + (r.AdmissionNumber || '') + '</td>' +
+                                '<td class="text-start ps-3 fw-semibold">' + (r.StudentName || '') + '</td>' +
+                                '<td>' + (r.ClassName || '') + '</td>' +
+                                '<td>' + (r.SectionName || '') + '</td>' +
+                                '<td>' + (r.SessionName || '') + '</td>' +
+                                '<td><span class="badge" style="background:#dc3545;">Inactive</span></td>' +
+                                '<td>' +
+                                '   <button type="button" class="btn btn-sm btn-success" onclick="ReactivateStudent(' + r.AdmissionID + ')">' +
+                                '       <i class="fa fa-user-plus"></i> Reactivate</button>' +
+                                '</td>' +
+                                '</tr>';
+                        }
+                    }
+                    $('#tbInactiveStudentsBody').html(html);
+                },
+                error: function () {
+                    $('#tbInactiveStudentsBody').html('<tr><td colspan="7" class="text-center text-danger">' +
+                        'Failed to load inactive students. Please try again.</td></tr>');
+                }
+            });
+        }
+
+        function ReactivateStudent(admissionId) {
+            swal({
+                title: 'Are you sure?',
+                text: 'Mark this student as ACTIVE (rejoined school)?',
+                icon: 'warning',
+                buttons: {
+                    confirm: { text: 'Yes, Reactivate', value: true, visible: true, className: 'btn btn-success', closeModal: true },
+                    cancel: { text: 'Cancel', value: null, visible: true, className: 'btn btn-default', closeModal: true }
+                }
+            }).then(function (result) {
+                if (!result) return;
+                $.ajax({
+                    url: "/StudentManagement/SetStudentActiveStatus",
+                    type: "POST",
+                    data: { admissionId: admissionId, isActive: 1 },
+                    success: function (res) {
+                        if (res && res.success) {
+                            swal({ title: 'Updated', text: res.message, icon: 'success' }).then(function () {
+                                loadInactiveStudents();
+                            });
+                        } else {
+                            swal('Error', (res && res.message) || 'Something went wrong. Please try again.', 'error');
+                        }
+                    },
+                    error: function () {
+                        swal('Error', 'Something went wrong. Please try again.', 'error');
+                    }
+                });
+            });
+        }
+
+        $(document).ready(function () {
+            if (typeof Pace !== 'undefined') Pace.stop();
+            loadSessionList();
+            loadInactiveStudents();
+            $('#ddlInactiveSession').change(loadInactiveStudents);
+        });
+    </script>
+}

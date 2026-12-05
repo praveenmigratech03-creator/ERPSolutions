@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <title>ERPSolutions | Register</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" />
+    <meta name="author" />
+    <meta name="keywords" />
+
+    
+
+    <!-- ================== BEGIN core-css ================== -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet" />
+    <link href="/css/vendor.min.css?v=_De41yRCNcG5droUoPYNxwP7cpdCvkIn4mNTmWDS3Bs" rel="stylesheet" />
+    <link href="/css/default/app.min.css?v=uBbT99lCmjoihOIAaRqPIiISf7HawO6uCHx3WitF_VU" rel="stylesheet" />
+    <link href="/plugins/datatables.net-bs5/css/dataTables.bootstrap5.css?v=9LqrdzxpP7bz0d_JdMYDhRyqWpz203gffMISRz8VkY8" rel="stylesheet" />
+    <link href="/css/default/Common.css?v=C2Qb3vUnDDwJGMEakWp95NqhKEaBMJIBMlubZMCqjl0" rel="stylesheet" />
+    <link href="/css/default/responsive.css?v=04_v3EZFNscqsCeGaYM35EzDJlTEKoXtcI0eDBggxVU" rel="stylesheet" />
+    <style>
+        html {
+            height: 100%;
+            overflow: auto;
+            scroll-behavior: smooth;
+        }
+        body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-y: auto !important;
+            min-height: 100vh;
+        }
+        #app {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        #content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        /* Footer styling — the footer is rendered INSIDE #content, so it
+           automatically respects the sidebar offset in every state (expanded,
+           minified, mobile) and never slides underneath the fixed sidebar.
+           Neutralize the theme's full-bleed margin (margin:0 -30px -20px)
+           and keep the footer flush with the LEFT edge of the content column
+           so it connects seamlessly to the side bar menu (no left gap), while
+           the right corners stay rounded to match the content panels. */
+        .app-footer {
+            background: #212529;
+            color: #fff;
+            padding: 15px 20px;
+            text-align: center;
+            font-size: 13px;
+            border-top: none;
+            flex-shrink: 0;
+            margin: 12px 0 8px 0;
+            border-radius: 0 10px 10px 0;
+            width: 100%;
+        }
+        @media (max-width: 767.98px) {
+            .app-footer {
+                margin: 12px 8px 8px 8px;
+                width: auto;
+            }
+        }
+        .app-footer a {
+            color: #fff;
+            text-decoration: none;
+        }
+        .app-footer a:hover {
+            text-decoration: underline;
+        }
+        /* Ensure scrollbars are always visible when needed */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+    <!-- ================== END core-css ================== -->
+    
+</head>
+<body class="pace-top">
+
+  
+
+
+    <!-- BEGIN #app -->
+    <div id="app" class="app   app-without-sidebar app-without-header app-content-full-height">
+
+
+
+
+            <div id="content" class="app-content p-0" >
+                <div id="preloader" style="display:none;">
+                    <div class="waviy">
+                        <span style="--i:1">L</span>
+                        <span style="--i:2">o</span>
+                        <span style="--i:3">a</span>
+                        <span style="--i:4">d</span>
+                        <span style="--i:5">i</span>
+                        <span style="--i:6">n</span>
+                        <span style="--i:7">g</span>
+                        <span style="--i:8">.</span>
+                        <span style="--i:9">.</span>
+                        <span style="--i:10">.</span>
+                    </div>
+                </div>
+
+                
+<div class="vh-100 d-flex align-items-center">
+	<div class="container-sm p-5">
+		<div class="row justify-content-center">
+			<div class="col-lg-4 col-md-6">
+				<h1 class="text-center">Register</h1>
+				<h6 class="text-center text-gray-600 lh-15">Create a new account.</h6>
+				<form method="post" action="/Identity/Account/Register">
+					<div class="text-danger-700 fw-bold mt-3 validation-summary-valid" data-valmsg-summary="true"><ul><li style="display:none"></li>
+</ul></div>
+					<div class="mb-3">
+						<div><label class="form-label" for="Input_FirstName">First Name</label> <span class="text-danger">*</span></div>
+						<input id="FirstName" class="form-control form-control-lg py-10px fs-13px" placeholder="e.g username@address.com" type="text" data-val="true" data-val-required="The First Name field is required." name="Input.FirstName" value="" />
+						<div class="mt-1"><span class="text-danger-700 fw-bold field-validation-valid" data-valmsg-for="Input.FirstName" data-valmsg-replace="true"></span></div>
+					</div>
+					<div class="mb-3">
+						<div><label for="email" class="form-label">Last Name</label> <span class="text-danger">*</span></div>
+						<input id="LastName" class="form-control form-control-lg py-10px fs-13px" placeholder="e.g username@address.com" type="text" data-val="true" data-val-required="The Last Name field is required." name="Input.LastName" value="" />
+						<div class="mt-1"><span class="text-danger-700 fw-bold field-validation-valid" data-valmsg-for="Input.LastName" data-valmsg-replace="true"></span></div>
+					</div>
+					<div class="mb-3">
+						<div><label class="form-label" for="Input_Gender">Gender</label> <span class="text-danger">*</span></div>
+						<select id="Gender" class="form-control" data-val="true" data-val-required="The Gender field is required." name="Input.Gender">
+							<option value="">--select--</option>
+							<option value="Male">Male</option>
+							<option value="Female">Female</option>
+							<option value="Other">Other</option>
+						</select>
+						
+						<div class="mt-1"><span class="text-danger-700 fw-bold field-validation-valid" data-valmsg-for="Input.Gender" data-valmsg-replace="true"></span></div>
+					</div>
+					<div class="mb-3">
+						<div><label for="email" class="form-label">Job Title</label> <span class="text-danger">*</span></div>
+						<input id="jobTitle" class="form-control form-control-lg py-10px fs-13px" placeholder="e.g username@address.com" type="text" data-val="true" data-val-required="The Job Title field is required." name="Input.jobTitle" value="" />
+						<div class="mt-1"><span class="text-danger-700 fw-bold field-validation-valid" data-valmsg-for="Input.jobTitle" data-valmsg-replace="true"></span></div>
+					</div>
+
+					<div class="mb-3">
+						<div><label for="email" class="form-label">Email</label> <span class="text-danger">*</span></div>
+						<input id="email" class="form-control form-control-lg py-10px fs-13px" placeholder="e.g username@address.com" type="email" data-val="true" data-val-email="The Email field is not a valid e-mail address." data-val-required="The Email field is required." name="Input.Email" value="" />
+						<div class="mt-1"><span class="text-danger-700 fw-bold field-validation-valid" data-valmsg-for="Input.Email" data-valmsg-replace="true"></span></div>
+					</div>
+					<div class="mb-3">
+						<div><label class="form-label" for="Input_Password">Password</label> <span class="text-danger">*</span></div>
+						<input class="form-control form-control-lg py-10px fs-13px" type="password" data-val="true" data-val-length="The Password must be at least 6 and at max 100 characters long." data-val-length-max="100" data-val-length-min="6" data-val-required="The Password field is required." id="Input_Password" maxlength="100" name="Input.Password" />
+						<div class="mt-1"><span class="text-danger-700 fw-bold field-validation-valid" data-valmsg-for="Input.Password" data-valmsg-replace="true"></span></div>
+					</div>
+					<div class="mb-3">
+						<div><label class="form-label" for="Input_ConfirmPassword">Confirm password</label> <span class="text-danger">*</span></div>
+						<input class="form-control form-control-lg py-10px fs-13px" type="password" data-val="true" data-val-equalto="The password and confirmation password do not match." data-val-equalto-other="*.Password" id="Input_ConfirmPassword" name="Input.ConfirmPassword" />
+						<div class="mt-1"><span class="text-danger-700 fw-bold field-validation-valid" data-valmsg-for="Input.ConfirmPassword" data-valmsg-replace="true"></span></div>
+					</div>
+					<button type="submit" class="btn btn-primary d-block btn-lg w-100 mb-3 py-10px">Register</button>
+					<div class="text-muted text-center fw-bold">
+						Already have an Admin ID? <a href="/Identity/Account/Login">Login</a>
+					</div>
+				<input name="__RequestVerificationToken" type="hidden" value="CfDJ8KX_zlEwsT5BkuY21m68bpxUHUA2sHQUb9Ek3Iy7i8dnyyNjwaLXlrrDlx3vqLIC6z3WghCG7ei9OGG7WE6PDfa6oznbBXbOn3NX2UseV1KD9NGPpaozbIPbzeBJjAjFiJ6Jb9qC6uAP9X02mElCz3s" /></form>
+				<hr class="my-4 bg-gray-500" />
+				<section>
+					<b>Use another service to register.</b>
+								<div>
+									<p>
+										There are no external authentication services configured. See <a href="https://go.microsoft.com/fwlink/?LinkID=532715">this article</a>
+										for details on setting up this ASP.NET application to support logging in via external services.
+									</p>
+								</div>
+				</section>
+			</div>
+		</div>
+</div>
+</div>
+
+
+
+                <!-- Footer: rendered INSIDE the content column so it always
+                     respects the sidebar offset (expanded / minified / mobile)
+                     and never slides underneath the fixed sidebar menu. -->
+                <footer class="app-footer">
+                    <div class="container-fluid">
+                        <div class="row">
+                            <div class="col-12 text-center">
+                                &copy; 2026 - Nice Preparatory Public School. All rights reserved.
+                            </div>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+       
+
+        
+    </div>
+    <!-- END #app -->
+    <!-- ================== BEGIN core-js ================== -->
+    <script>
+        // Measure the REAL fixed-header height and publish it as a CSS variable.
+        // The theme reserves a hard-coded 50px for .app-header-fixed, but this app's
+        // header (two-line session picker) is taller, so responsive.css reserves
+        // var(--app-header-h) + 2px instead. Re-measures on resize and after fonts
+        // load so the reservation always matches the visible header.
+        (function () {
+            function measureHeader() {
+                var h = document.getElementById('header');
+                if (!h) return;
+                var height = Math.round(h.getBoundingClientRect().height);
+                if (height > 0) {
+                    document.documentElement.style.setProperty('--app-header-h', height + 'px');
+                }
+            }
+            document.addEventListener('DOMContentLoaded', measureHeader);
+            window.addEventListener('load', measureHeader);
+            window.addEventListener('resize', measureHeader);
+            if (document.fonts && document.fonts.ready) { document.fonts.ready.then(measureHeader); }
+        })();
+    </script>
+    <script src="/lib/jquery/dist/jquery.min.js?v=o88AwQnZB-VDvE9tvIXrMQaPlFFSUTR-nldQm1LuPXQ"></script>
+    <script src="/js/vendor.min.js?v=kmmXBT_AZKkDDzEHTRLBL4KPnIgLDnldU_oG9iWe_xU"></script>
+    <script src="/js/app.min.js?v=8O4hdhIkW7gcZrLDdjHlN-IjORwsFLzbqgObs47ifZM"></script>
+    <script src="/js/Scripts/SetUp.js?v=INZn70qceSFJWL0cZLjO5ytw3rYn3n_euNguUYX5n6o"></script>
+    <script src="/plugins/datatables.net/js/jquery.dataTables.min.js?v=hMOOju_zavxcwBsZt0hWn5kBaKk6QOfAKiAUgCJvUi0"></script>
+    <script src="/plugins/datatables.net-bs5/js/dataTables.bootstrap5.js?v=EJU3ep3zEnIJG3defPTDCYT-VuEay23sA7pDISNW9eM"></script>
+    <script src="/plugins/parsleyjs/dist/parsley.min.js?v=pEdn_pJ2tyT37axbEIPkyUUfuG1yXR0-YV-h-jphem4"></script>
+    <script src="/js/Scripts/loader.js?v=ZV3RnKjf7n4ahgyNhD6rZscXi7VyLuYK7r-FSRH2aeo"></script>
+
+    <!-- ================== END core-js ================== -->
+    
+  
+    <script src="/Identity/lib/jquery-validation/dist/jquery.validate.js"></script>
+    <script src="/Identity/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js"></script>
+
+
+
+
+    <script>
+
+        $(document).ready(function() {
+            // ---- Desktop topbar: always keep the header fixed at the top ----
+            // The theme stores an 'app-header-fixed' cookie from the old Theme
+            // Panel toggle; if it was ever switched off, the header stops being
+            // fixed and scrolls/sticks with the page content. Re-apply the class
+            // on desktop and clear the stale cookie so it can't recur.
+            try { document.cookie = 'app-header-fixed=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'; } catch (e) { }
+            var $appEl = $('#app'), $hdr = $('#header');
+            if ($appEl.length && $hdr.length && window.innerWidth >= 768 && !$appEl.hasClass('app-header-fixed')) {
+                $appEl.addClass('app-header-fixed');
+            }
+
+            const $input = $('#menuSearchInput');
+        const $dropdown = $('#searchDropdown');
+        let debounceTimeout = null;
+
+        $input.on('keyup', function() {
+            clearTimeout(debounceTimeout);
+            const keyword = $.trim($input.val());
+            if (keyword.length < 2) {
+                $dropdown.hide().empty();
+                return;
+            }
+            debounceTimeout = setTimeout(() => {
+                $.getJSON(`/Menu/SearchSubMenu?keyword=${encodeURIComponent(keyword)}`)
+                    .done(function(data) {
+                        if (!$.isArray(data) || data.length === 0) {
+                            $dropdown.hide().empty();
+                            return;
+                        }
+                        let html = '';
+                        let lastMainMenu = '';
+                        $.each(data, function(index, item) {
+                            if (item.mainMenu !== lastMainMenu) {
+                                html += `<div style="font-weight:bold; background:#f8f9fa; padding:4px 8px;">${item.mainMenu}</div>`;
+                                lastMainMenu = item.mainMenu;
+                            }
+                            html += `<div style="padding-left:20px; padding:2px 8px; display:flex; align-items:center;">
+                                <a href="/${item.controller}/${item.action}" style="text-decoration:none; margin-right:8px;">${item.subMenu}</a>
+                                <button class="star-btn" data-controller="${item.controller}" data-action="${item.action}" title="Add to Favorites" style="background:none;border:none;cursor:pointer;font-size:18px;">&#9733;</button>
+                            </div>`;
+                        });
+                        $dropdown.html(html).show();
+
+                        $dropdown.find('.star-btn').off('click').on('click', function(e) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            const controller = $(this).data('controller');
+                            const action = $(this).data('action');
+                            $.ajax({
+                                url: '/Menu/AddFavorite',
+                                method: 'POST',
+                                contentType: 'application/json',
+                                data: JSON.stringify({ controller, action }),
+                                success: function(response) {
+                                    // Optional: show notification
+                                }
+                            });
+                        });
+                    })
+                    .fail(function() {
+                        $dropdown.hide().empty();
+                    });
+            }, 250);
+        });
+
+                $('#favoritesBtn').on('click', function() {
+            const $favDropdown = $('#favoritesDropdown');
+
+            if ($favDropdown.is(':visible')) {
+                $favDropdown.hide();
+                return;
+            }
+
+            $.getJSON('/Menu/GetFavorites')
+            .done(function(data) {
+                if (!$.isArray(data) || data.length === 0) {
+                    $favDropdown.html('<div class="dropdown-item">No favorites found</div>').show();
+                    return;
+                }
+
+                let html = '';
+                $.each(data, function(index, item) {
+                    html += `<a class="dropdown-item" href="/${item.controller}/${item.action}">
+                                ${item.subMenu}
+                            </a>`;
+                });
+
+                $favDropdown.html(html).show();
+            })
+            .fail(function() {
+                $favDropdown.html('<div class="dropdown-item text-danger">Failed to load favorites</div>').show();
+            });
+        });
+
+        // Optional: Hide dropdown when clicking outside
+        $(document).on('click', function(e) {
+            if (!$(e.target).closest('#favoritesBtn, #favoritesDropdown').length) {
+                $('#favoritesDropdown').hide();
+            }
+        });
+                
+        // window.addEventListener("load", function () {
+        //     document.getElementById("pagePreloader").style.display = "none";
+        // });
+
+            
+    
+        });
+    </script>
+
+    <!-- Session Idle Timeout: Auto-logout after 3 minutes of inactivity -->
+    <script>
+        (function () {
+            var IDLE_TIMEOUT = 1 * 60 * 1000; // 3 minutes in milliseconds
+            var timer = null;
+            var warningTimer = null;
+
+            function resetTimer() {
+                clearTimeout(timer);
+                clearTimeout(warningTimer);
+
+                // Show warning at 2.5 minutes (5 seconds before logout)
+                warningTimer = setTimeout(function () {
+                    if (typeof swal !== 'undefined') {
+                        swal({
+                            title: 'Session Expiring!',
+                            text: 'Your session will expire in 5 seconds due to inactivity.',
+                            type: 'warning',
+                            timer: 5000,
+                            showConfirmButton: false
+                        });
+                    }
+                }, IDLE_TIMEOUT - 5000);
+
+                // Logout at 3 minutes
+                timer = setTimeout(function () {
+                    window.location.href = '/Identity/Account/Login';
+                }, IDLE_TIMEOUT);
+            }
+
+            // Reset timer on user activity
+            ['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart', 'click'].forEach(function (evt) {
+                document.addEventListener(evt, resetTimer, { passive: true });
+            });
+
+            // Start timer on page load
+            resetTimer();
+        })();
+    </script>
+</body>
+</html>
