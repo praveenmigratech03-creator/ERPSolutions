@@ -1821,3 +1821,4 @@ C:\Users\hp\OneDrive\Desktop\New folder (2)\ERPSolutions-master\ERPSolutions\obj
 C:\Users\hp\OneDrive\Desktop\New folder (2)\ERPSolutions-master\ERPSolutions\obj\Debug\net6.0\ERPSolut.065C3D99.Up2Date
 C:\Users\hp\OneDrive\Desktop\New folder (2)\ERPSolutions-master\ERPSolutions\obj\Debug\net6.0\ERPSolutions.genruntimeconfig.cache
 C:\Users\hp\OneDrive\Desktop\New folder (2)\ERPSolutions-master\ERPSolutions\obj\Debug\net6.0\ref\ERPSolutions.dll
+C:\Users\hp\OneDrive\Desktop\New folder (2)\ERPSolutions-master\ERPSolutions\obj\Debug\net6.0\ERPSolutions.sourcelink.json

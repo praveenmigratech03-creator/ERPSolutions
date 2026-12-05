@@ -15,7 +15,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ERPSolutions")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4db5c21cc2265d9b6f2139becb29a97459037c8c")]
 [assembly: System.Reflection.AssemblyProductAttribute("ERPSolutions")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ERPSolutions")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
